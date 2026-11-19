@@ -20,10 +20,14 @@ Laboratório de experimentação criativa para identidade visual, branding, desi
 
 Como complemento, cada briefing ganha público-alvo, arquétipo de marca, uma restrição criativa e a lista de entregáveis adequada ao segmento.
 
-- **Cadeado** em cada carta: mantém aquele item nos próximos sorteios.
-- **Seta circular** em cada carta: sorteia de novo só aquele item.
-- **Copiar link**: a combinação fica no endereço da página (código após o `#`), então o link reabre exatamente o mesmo briefing.
-- **Imprimir / salvar PDF**: imprime só a folha do briefing, em A4 (2 páginas), com campos para anotações, designer, prazo e aprovação.
+A tela imita uma máquina de sorteio: cada item aparece num módulo com tela escura de letras âmbar.
+
+- **Travar** mantém aquele item nos próximos sorteios (a luz "TRAVA" acende). **Girar** sorteia de novo só aquele item.
+- **Sortear** (botão redondo laranja) sorteia tudo o que não está travado.
+- **Cartucho**: *Marca completa* usa os 6 módulos; *Expresso* usa só produto, nome e paleta.
+- **Imprimir briefing** faz o briefing sair como um recibo pela fenda da máquina. O recibo traz as 6 seções, um teste de contraste e uso da paleta (60/30/10), público, arquétipo, restrição criativa, entregáveis e um campo de notas. Nele ficam os botões **Imprimir / PDF** (folha A4), **Copiar texto** e **Copiar link**.
+- **Remover sorteados ao imprimir**: com a chave ligada, os itens que já saíram num briefing impresso não voltam ao sorteio. Cada tela mostra quantos itens restam.
+- **Arquivo** guarda os briefings impressos neste navegador para reabrir depois.
 
 Para ampliar os bancos de sorteio, edite as listas `PRODUTOS`, `NOMES`, `PALETAS`, `GRAFISMOS`, `REFERENCIAS` e `TIPOS` no início do script.
 
