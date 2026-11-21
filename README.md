@@ -13,10 +13,10 @@ Laboratório de experimentação criativa para identidade visual, branding, desi
 
 1. **Produto** — 55 negócios de 10 segmentos, com descrição.
 2. **Nome da marca** — 90 nomes inventados, com monograma.
-3. **Paleta** — 30 paletas de 5 cores com HEX e papel de cada cor (clique na cor para copiar o HEX).
+3. **Paleta** — gerada na hora a partir de qualquer cor do espectro: um matiz base de 0 a 360°, um esquema harmônico (monocromática, análoga, complementar, complementar dividida, tríade, tétrade, quadrada ou acento isolado) e um perfil (vibrante, pastel, terrosa, profunda, neon, dessaturada, clássica ou solar). São 5 cores com HEX e papel de cada uma (clique na cor para copiar o HEX).
 4. **Grafismos** — 28 linguagens gráficas, com uma prévia gerada na hora com as cores da paleta sorteada.
 5. **Referência** — 38 movimentos e escolas visuais, com características e o que pesquisar.
-6. **Tipografia** — 24 pares de fontes do Google Fonts (títulos + texto), com o nome da marca já aplicado.
+6. **Tipografia** — qualquer uma das 1.835 famílias do Google Fonts com acentos do português (sem serifa, serifada, display, manuscrita e monoespaçada) para títulos, combinada com uma fonte de texto legível, com o nome da marca já aplicado e link para baixar.
 
 Como complemento, cada briefing ganha público-alvo, arquétipo de marca, uma restrição criativa e a lista de entregáveis adequada ao segmento.
 
@@ -29,7 +29,7 @@ A tela imita uma máquina de sorteio: cada item aparece num módulo com tela esc
 - **Remover sorteados ao imprimir**: com a chave ligada, os itens que já saíram num briefing impresso não voltam ao sorteio. Cada tela mostra quantos itens restam.
 - **Arquivo** guarda os briefings impressos neste navegador para reabrir depois.
 
-Para ampliar os bancos de sorteio, edite as listas `PRODUTOS`, `NOMES`, `PALETAS`, `GRAFISMOS`, `REFERENCIAS` e `TIPOS` no início do script.
+Para ampliar os bancos de sorteio, edite as listas `PRODUTOS`, `NOMES`, `GRAFISMOS` e `REFERENCIAS` no início do script. As fontes ficam em `FONTS_RAW` (gerada a partir do pacote npm `google-font-metadata`) e as regras das paletas em `ESQUEMAS`, `PERFIS` e `genPalette`.
 
 ---
 
