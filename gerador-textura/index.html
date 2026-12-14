@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerador de textura seamless</title>
+<meta name="claude:search" content="Gerador gratuito de texturas seamless (sem emendas) para 3D. Envie uma foto ou gere padrões procedurais como ruído, mármore, madeira, tijolos e azulejos, veja a repetição em grade e exporte mapas PBR: cor, normal, altura, rugosidade e oclusão de ambiente. Interface escura com prévia iluminada pelo mouse, parecida com ferramentas de materiais.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--mut:light-dark(#5c5c5c,#a3a3a3);--line:light-dark(#e3e3e3,#262626);--panel:light-dark(#f6f6f6,#141414);--mint:#b8f5d0;--mintInk:light-dark(#0b0b0b,#b8f5d0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.05}
+header{background:var(--mint);color:#0b0b0b;padding:18px 20px}
+header .in{max-width:1400px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+header h1{font-size:clamp(28px,4vw,44px)}
+header p{margin:0;font-size:15px;max-width:60ch}
+main{max-width:1400px;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+@media(max-width:880px){main{grid-template-columns:minmax(0,1fr)}aside{order:2}}
+aside{display:grid;gap:12px;align-content:start}
+section.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+section.box h2{font-size:17px;margin-bottom:10px}
+label.row{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:2px 8px;font-size:14px;margin:8px 0;align-items:center}
+label.row input[type=range]{grid-column:1/-1}
+label.row output{text-align:end;color:var(--mut);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px}
+select,button,input[type=color]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px}
+input[type=color]{padding:4px;width:100%}
+button{cursor:pointer;font-weight:600}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #3ddc84;outline-offset:2px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.tabs button[aria-pressed=true]{background:var(--mint);color:#0b0b0b;border-color:var(--mint)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.check{display:flex;gap:10px;align-items:center;font-size:14px;min-height:36px}
+.check input{width:20px;height:20px;accent-color:var(--ink)}
+#drop{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;font-size:14px;color:var(--mut);cursor:pointer}
+#drop.on{border-color:var(--ink);color:var(--ink)}
+.stage{display:grid;gap:12px;align-content:start}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{min-width:44px;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#view{width:100%;aspect-ratio:1;max-height:72vh;display:block;margin:auto;border-radius:10px;background:#000;image-rendering:auto;touch-action:none}
+.wrap{position:relative}
+#busy{position:absolute;inset:auto 10px 10px auto;background:var(--mint);color:#0b0b0b;font-size:13px;padding:4px 10px;border-radius:20px;display:none}
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.map{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;gap:6px}
+.map[aria-current=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--mint)}
+.map canvas{width:100%;aspect-ratio:1;border-radius:6px;cursor:pointer;display:block}
+.map b{font-size:14px}
+.map button{min-height:36px;font-size:14px}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+#msg{font-size:13px;color:var(--mut);min-height:1.2em}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>Gerador de textura seamless</h1>
+<p>Envie uma foto ou gere um padrão, elimine as emendas e exporte os mapas PBR. Grátis, tudo roda no seu navegador.</p>
+</div></header>
+
+<main>
+<aside>
+  <section class="box">
+    <h2>Fonte</h2>
+    <div class="tabs">
+      <button id="tImg" aria-pressed="false">Imagem</button>
+      <button id="tProc" aria-pressed="true">Procedural</button>
+    </div>
+    <div id="pImg" hidden>
+      <div id="drop" tabindex="0" role="button">Arraste uma imagem aqui<br>ou toque para escolher</div>
+      <input id="file" type="file" accept="image/*" hidden>
+      <label class="check"><input type="checkbox" id="seam" checked> Tornar sem emendas</label>
+      <label class="row">Suavização da borda <output id="oBlend"></output><input type="range" id="blend" min="5" max="50" value="25"></label>
+      <label class="row">Deslocar X <output id="oOffx"></output><input type="range" id="offx" min="0" max="100" value="0"></label>
+      <label class="row">Deslocar Y <output id="oOffy"></output><input type="range" id="offy" min="0" max="100" value="0"></label>
+    </div>
+    <div id="pProc">
+      <label class="row" style="grid-template-columns:1fr">Padrão
+        <select id="pat">
+          <option value="ruido">Ruído / nuvens</option>
+          <option value="marmore">Mármore</option>
+          <option value="madeira">Madeira</option>
+          <option value="celulas">Células / pedra</option>
+          <option value="tijolos" selected>Tijolos</option>
+          <option value="azulejos">Azulejos</option>
+          <option value="concreto">Concreto</option>
+        </select></label>
+      <label class="row">Escala <output id="oScale"></output><input type="range" id="scale" min="1" max="16" value="4"></label>
+      <label class="row">Detalhe <output id="oOct"></output><input type="range" id="oct" min="1" max="8" value="5"></label>
+      <label class="row">Distorção <output id="oTurb"></output><input type="range" id="turb" min="0" max="100" value="35"></label>
+      <label class="row">Junta / rejunte <output id="oGap"></output><input type="range" id="gap" min="0" max="30" value="6"></label>
+      <div class="two">
+        <label style="font-size:14px">Cor 1<input type="color" id="c1" value="#5b2a1c"></label>
+        <label style="font-size:14px">Cor 2<input type="color" id="c2" value="#b8664a"></label>
+      </div>
+      <label style="font-size:14px;display:block;margin-top:8px">Cor da junta<input type="color" id="c3" value="#c9c2b6"></label>
+      <div class="two" style="margin-top:10px">
+        <button id="rand">Aleatório</button>
+        <button id="seedB">Nova semente</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="box">
+    <h2>Ajustes de cor</h2>
+    <label class="row">Brilho <output id="oBri"></output><input type="range" id="bri" min="-100" max="100" value="0"></label>
+    <label class="row">Contraste <output id="oCon"></output><input type="range" id="con" min="-100" max="100" value="0"></label>
+    <label class="row">Saturação <output id="oSat"></output><input type="range" id="sat" min="-100" max="100" value="0"></label>
+  </section>
+
+  <section class="box">
+    <h2>Mapas PBR</h2>
+    <label class="row">Força da normal <output id="oNstr"></output><input type="range" id="nstr" min="1" max="100" value="30"></label>
+    <label class="check"><input type="checkbox" id="dx"> Normal DirectX (inverter verde)</label>
+    <label class="row">Suavizar altura <output id="oHblur"></output><input type="range" id="hblur" min="0" max="10" value="1"></label>
+    <label class="row">Contraste da altura <output id="oHcon"></output><input type="range" id="hcon" min="-100" max="100" value="0"></label>
+    <label class="check"><input type="checkbox" id="hinv"> Inverter altura</label>
+    <label class="row">Rugosidade base <output id="oRough"></output><input type="range" id="rough" min="0" max="100" value="70"></label>
+    <label class="row">Variação da rugosidade <output id="oRvar"></output><input type="range" id="rvar" min="0" max="100" value="40"></label>
+    <label class="row">Intensidade da AO <output id="oAo"></output><input type="range" id="ao" min="0" max="100" value="50"></label>
+  </section>
+
+  <section class="box">
+    <h2>Exportar</h2>
+    <label class="row" style="grid-template-columns:1fr">Resolução
+      <select id="size">
+        <option>256</option><option selected>512</option><option>1024</option><option>2048</option>
+      </select></label>
+    <button class="pri" id="zip" style="width:100%;margin-top:6px">Baixar todos os mapas (.zip)</button>
+    <p id="msg"></p>
+  </section>
+</aside>
+
+<div class="stage">
+  <div class="bar">
+    <div class="seg" id="modes" aria-label="Visualização">
+      <button data-m="lit" aria-pressed="true">Material iluminado</button>
+      <button data-m="map" aria-pressed="false">Mapa selecionado</button>
+    </div>
+    <div class="seg" id="reps" aria-label="Repetições">
+      <button data-r="1" aria-pressed="false">1×1</button>
+      <button data-r="2" aria-pressed="true">2×2</button>
+      <button data-r="3" aria-pressed="false">3×3</button>
+      <button data-r="4" aria-pressed="false">4×4</button>
+    </div>
+  </div>
+  <div class="wrap"><canvas id="view" width="900" height="900"></canvas><span id="busy">Processando…</span></div>
+  <p class="hint">No modo iluminado, mova o mouse ou o dedo sobre a prévia para mudar a direção da luz.</p>
+  <div class="maps" id="maps"></div>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const MAPS=[['color','Cor (albedo)'],['normal','Normal'],['height','Altura'],['rough','Rugosidade'],['ao','Oclusão (AO)']];
+const cv={};
+$('maps').innerHTML=MAPS.map(([k,n])=>`<div class="map" data-k="${k}"><canvas id="m_${k}" width="160" height="160"></canvas><b>${n}</b><button data-dl="${k}">Baixar PNG</button></div>`).join('');
+for(const [k] of MAPS){cv[k]=document.createElement('canvas')}
+
+const S={src:'proc',img:null,sel:'color',mode:'lit',rep:2,seed:7,light:[0.5,-0.6]};
+const PRESETS={ruido:['#2d3a2a','#8da36b','#3d3a35'],marmore:['#e9e6e0','#5a5a5e','#999'],madeira:['#6b3e1f','#c48a52','#3a2412'],celulas:['#4a4a48','#9c978d','#2b2b2a'],tijolos:['#5b2a1c','#b8664a','#c9c2b6'],azulejos:['#1f5f7a','#9fd3e0','#f1efe9'],concreto:['#6f6d69','#b3b0aa','#555']};
+
+/* ---------- labels ---------- */
+const outs={blend:['oBlend','%'],offx:['oOffx','%'],offy:['oOffy','%'],scale:['oScale',''],oct:['oOct',''],turb:['oTurb','%'],gap:['oGap',''],bri:['oBri',''],con:['oCon',''],sat:['oSat',''],nstr:['oNstr',''],hblur:['oHblur',''],hcon:['oHcon',''],rough:['oRough','%'],rvar:['oRvar','%'],ao:['oAo','%']};
+const val=id=>+$(id).value;
+function labels(){for(const k in outs)$(outs[k][0]).textContent=$(k).value+outs[k][1]}
+
+/* ---------- periodic noise ---------- */
+let P;
+function seedPerm(s){P=new Uint16Array(512);const a=[...Array(256).keys()];let x=s*9301+49297;for(let i=255;i>0;i--){x=(x*16807)%2147483647;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]]}for(let i=0;i<512;i++)P[i]=a[i&255]}
+const h2=(x,y)=>P[P[x&255]+(y&255)]/255;
+const sm=t=>t*t*(3-2*t);
+function vnoise(x,y,p){const xi=Math.floor(x),yi=Math.floor(y),fx=sm(x-xi),fy=sm(y-yi);const x0=((xi%p)+p)%p,y0=((yi%p)+p)%p,x1=(x0+1)%p,y1=(y0+1)%p;
+ const a=h2(x0,y0),b=h2(x1,y0),c=h2(x0,y1),d=h2(x1,y1);return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy}
+function fbm(u,v,p,oct){let s=0,amp=.5,t=0,f=1;for(let i=0;i<oct;i++){s+=amp*vnoise(u*p*f+i*17,v*p*f+i*31,p*f);t+=amp;amp*=.5;f*=2}return s/t}
+function worley(u,v,n){const x=u*n,y=v*n,xi=Math.floor(x),yi=Math.floor(y);let d1=9,d2=9,id=0;
+ for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const cx=((xi+i)%n+n)%n,cy=((yi+j)%n+n)%n;const px=xi+i+h2(cx,cy+101),py=yi+j+h2(cx+57,cy);const d=Math.hypot(px-x,py-y);if(d<d1){d2=d1;d1=d;id=h2(cx+13,cy+7)}else if(d<d2)d2=d}
+ return [d1,d2,id]}
+const hex=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const cl=x=>x<0?0:x>1?1:x;
+
+function procedural(N){
+ seedPerm(S.seed);
+ const pat=$('pat').value,sc=val('scale'),oct=val('oct'),tb=val('turb')/100,gap=val('gap')/100;
+ const C1=hex($('c1').value),C2=hex($('c2').value),C3=hex($('c3').value);
+ const id=new ImageData(N,N),d=id.data;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const u=x/N,v=y/N;let c,n=fbm(u,v,Math.max(2,sc*2),oct);
+  if(pat==='ruido'){c=mix(C1,C2,cl((n-.25)*2))}
+  else if(pat==='concreto'){const w=fbm(u,v,sc*8,oct);const pits=worley(u,v,sc*6)[0];c=mix(C1,C2,cl((n*.6+w*.6-.3)*1.4));if(pits<.12*(1+gap*3))c=mix(c,C3,.6)}
+  else if(pat==='marmore'){const t=.5+.5*Math.sin(2*Math.PI*(u*sc+v*sc)+n*tb*24);c=mix(C1,C2,Math.pow(1-t,3)*(.7+.3*n))}
+  else if(pat==='madeira'){const r=v*sc*3+n*tb*6+fbm(u,v,2,3)*2;const t=r-Math.floor(r);const g=fbm(u,v*.05,Math.max(2,sc*16),3);c=mix(C2,C1,cl(sm(t)*.8+g*.4));if(t>1-gap*.4)c=mix(c,C3,.7)}
+  else if(pat==='celulas'){const ww=worley(u+(n-.5)*tb*.15,v+(n-.5)*tb*.15,sc*2);const edge=ww[1]-ww[0];c=mix(C1,C2,cl(ww[2]*.6+n*.6));c=mix(c,C2,cl(1-ww[0]*1.2)*.3);if(edge<gap*.5)c=mix(C3,c,edge/(gap*.5+1e-6))}
+  else{ // tijolos / azulejos
+   const bricks=pat==='tijolos';const rows=bricks?sc*2:sc,cols=sc;let ry=v*rows,ri=Math.floor(ry);let rx=u*cols+(bricks&&ri%2?.5:0);let ci=Math.floor(rx);
+   const fx=rx-ci,fy=ry-ri;const gx=gap*(bricks?.5:.6),gy=gap*(bricks?.5:.6)*(bricks?cols/rows*2:1);
+   const cid=h2(((ci%cols)+cols)%cols+ri*7,ri*13);const ex=Math.min(fx,1-fx),ey=Math.min(fy,1-fy);
+   const m=Math.min(ex/(gx+1e-6),ey/(gy+1e-6));
+   c=mix(C1,C2,cl(cid*.7+n*.5-.1));
+   if(!bricks){const bev=cl(Math.min(ex,ey)*8);c=mix(mix(c,[255,255,255],.12),c,bev)}
+   if(m<1)c=mix(mix(C3,[0,0,0],n*.3),c,sm(cl((m-.6)/.4)));
+  }
+  const i=(y*N+x)*4;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255}
+ return id;
+}
+
+/* ---------- image source ---------- */
+function fromImage(N){
+ const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');const im=S.img;
+ const s=Math.min(im.width,im.height);g.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,N,N);
+ let id=g.getImageData(0,0,N,N);
+ const ox=Math.round(val('offx')/100*N),oy=Math.round(val('offy')/100*N);
+ if(ox||oy)id=shift(id,N,ox,oy);
+ if($('seam').checked)id=seamless(id,N,val('blend')/100);
+ return id;
+}
+function shift(id,N,ox,oy){const o=new ImageData(N,N),a=id.data,b=o.data;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const s=(((y+oy)%N)*N+(x+ox)%N)*4,t=(y*N+x)*4;b[t]=a[s];b[t+1]=a[s+1];b[t+2]=a[s+2];b[t+3]=255}return o}
+/* Blend the image with a half-offset copy of itself: the original wins in the middle,
+   the offset copy (whose own seam sits in the middle) wins near the borders, so edges wrap cleanly. */
+function seamless(id,N,bl){
+ const off=shift(id,N,N>>1,N>>1),a=id.data,b=off.data,o=new ImageData(N,N),r=o.data,B=bl*N;
+ for(let y=0;y<N;y++){const dy=Math.min(y,N-1-y);for(let x=0;x<N;x++){const dx=Math.min(x,N-1-x);const w=sm(cl(Math.min(dx,dy)/B));const i=(y*N+x)*4;
+  for(let k=0;k<3;k++)r[i+k]=b[i+k]+(a[i+k]-b[i+k])*w;r[i+3]=255}}
+ return o;
+}
+
+/* ---------- color adjust ---------- */
+function adjust(id){
+ const br=val('bri')/100*255,ct=val('con')/100,sa=1+val('sat')/100,f=(1+ct)/(1-ct*.99),d=id.data;
+ if(!br&&!ct&&sa===1)return id;
+ for(let i=0;i<d.length;i+=4){let r=d[i],g=d[i+1],b=d[i+2];const l=.299*r+.587*g+.114*b;r=l+(r-l)*sa;g=l+(g-l)*sa;b=l+(b-l)*sa;
+  d[i]=(r-128)*f+128+br;d[i+1]=(g-128)*f+128+br;d[i+2]=(b-128)*f+128+br}
+ return id;
+}
+
+/* ---------- maps ---------- */
+function blurWrap(a,N,r){if(r<1)return a;let s=a,t=new Float32Array(a.length);const w=2*r+1;
+ for(let pass=0;pass<2;pass++){
+  for(let y=0;y<N;y++){let acc=0;const row=y*N;for(let k=-r;k<=r;k++)acc+=s[row+((k%N)+N)%N];for(let x=0;x<N;x++){t[row+x]=acc/w;acc+=s[row+(x+r+1)%N]-s[row+((x-r)%N+N)%N]}}
+  for(let x=0;x<N;x++){let acc=0;for(let k=-r;k<=r;k++)acc+=t[((k%N)+N)%N*N+x];for(let y=0;y<N;y++){s===a&&(s=new Float32Array(a.length));s[y*N+x]=acc/w;acc+=t[((y+r+1)%N)*N+x]-t[((y-r)%N+N)%N*N+x]}}
+ }return s}
+function put(k,N,fn){const c=cv[k];c.width=c.height=N;const g=c.getContext('2d'),id=g.createImageData(N,N),d=id.data;for(let i=0,p=0;p<N*N;p++,i+=4){const v=fn(p);d[i]=v[0];d[i+1]=v[1];d[i+2]=v[2];d[i+3]=255}g.putImageData(id,0,0)}
+
+function build(){
+ const N=+$('size').value;
+ let id=S.src==='img'&&S.img?fromImage(N):procedural(N);
+ id=adjust(id);
+ const c=cv.color;c.width=c.height=N;c.getContext('2d').putImageData(id,0,0);
+ const d=id.data;let h=new Float32Array(N*N);
+ for(let p=0;p<N*N;p++)h[p]=(.299*d[p*4]+.587*d[p*4+1]+.114*d[p*4+2])/255;
+ const sc=N/512;h=blurWrap(h,N,Math.round(val('hblur')*sc));
+ const hc=val('hcon')/100,hf=(1+hc)/(1-hc*.99),inv=$('hinv').checked;
+ let mn=1,mx=0;for(const v of h){if(v<mn)mn=v;if(v>mx)mx=v}const rg=mx-mn||1;
+ for(let p=0;p<N*N;p++){let v=(h[p]-mn)/rg;v=cl((v-.5)*hf+.5);h[p]=inv?1-v:v}
+ put('height',N,p=>{const v=h[p]*255;return[v,v,v]});
+ const st=val('nstr')/10*sc,dx=$('dx').checked?-1:1,at=(x,y)=>h[((y+N)%N)*N+(x+N)%N];
+ const nrm=new Float32Array(N*N*3);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const gx=(at(x+1,y-1)+2*at(x+1,y)+at(x+1,y+1))-(at(x-1,y-1)+2*at(x-1,y)+at(x-1,y+1));
+  const gy=(at(x-1,y+1)+2*at(x,y+1)+at(x+1,y+1))-(at(x-1,y-1)+2*at(x,y-1)+at(x+1,y-1));
+  let nx=-gx*st,ny=gy*st,nz=1;const l=Math.hypot(nx,ny,nz);const p=(y*N+x)*3;nrm[p]=nx/l;nrm[p+1]=ny/l;nrm[p+2]=nz/l}
+ put('normal',N,p=>[(nrm[p*3]*.5+.5)*255,(nrm[p*3+1]*dx*.5+.5)*255,(nrm[p*3+2]*.5+.5)*255]);
+ const rb=val('rough')/100,rv=val('rvar')/100;
+ put('rough',N,p=>{const v=cl(rb+(.5-h[p])*rv)*255;return[v,v,v]});
+ const big=blurWrap(h,N,Math.max(2,Math.round(10*sc))),ai=val('ao')/100*4;
+ const aoArr=new Float32Array(N*N);for(let p=0;p<N*N;p++)aoArr[p]=cl(1-Math.max(0,big[p]-h[p])*ai);
+ put('ao',N,p=>{const v=aoArr[p]*255;return[v,v,v]});
+ for(const [k] of MAPS){const t=$('m_'+k),g=t.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(cv[k],0,0,160,160)}
+ prepLit();draw();
+}
+
+/* ---------- preview ---------- */
+const view=$('view'),vg=view.getContext('2d');let L=null;
+function prepLit(){
+ const R=256,g=(k)=>{const c=document.createElement('canvas');c.width=c.height=R;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cv[k],0,0,R,R);return x.getImageData(0,0,R,R).data};
+ L={R,c:g('color'),n:g('normal'),r:g('rough'),a:g('ao'),out:new ImageData(R,R),cv:document.createElement('canvas')};L.cv.width=L.cv.height=R;
+}
+function lit(){
+ const {R,c,n,r,a,out}=L,o=out.data,dxs=$('dx').checked?-1:1;
+ let lx=S.light[0],ly=-S.light[1],lz=.75;const ll=Math.hypot(lx,ly,lz);lx/=ll;ly/=ll;lz/=ll;
+ const hx=lx,hy=ly,hz=lz+1,hl=Math.hypot(hx,hy,hz);
+ for(let i=0;i<R*R*4;i+=4){
+  const nx=n[i]/127.5-1,ny=(n[i+1]/127.5-1)*dxs,nz=n[i+2]/127.5-1;
+  const dif=Math.max(0,nx*lx+ny*ly+nz*lz),ao=a[i]/255,rg=r[i]/255;
+  const nh=Math.max(0,(nx*hx+ny*hy+nz*hz)/hl),sp=Math.pow(nh,2+(1-rg)*80)*(1-rg)*.9*255;
+  const k=(.18*ao+dif*.95);
+  o[i]=c[i]*k+sp;o[i+1]=c[i+1]*k+sp;o[i+2]=c[i+2]*k+sp;o[i+3]=255}
+ L.cv.getContext('2d').putImageData(out,0,0);return L.cv;
+}
+function draw(){
+ const r=view.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(r.width*dpr)||900;
+ if(view.width!==W){view.width=view.height=W}
+ const src=S.mode==='lit'?lit():cv[S.sel],t=W/S.rep;
+ vg.imageSmoothingQuality='high';
+ for(let y=0;y<S.rep;y++)for(let x=0;x<S.rep;x++)vg.drawImage(src,Math.floor(x*t),Math.floor(y*t),Math.ceil(t),Math.ceil(t));
+}
+const ro=new ResizeObserver(()=>L&&draw());ro.observe(view);
+let raf=0;
+view.addEventListener('pointermove',e=>{const r=view.getBoundingClientRect();S.light=[(e.clientX-r.left)/r.width*2-1,(e.clientY-r.top)/r.height*2-1];if(S.mode==='lit'&&!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})});
+
+/* ---------- scheduling ---------- */
+let tm=0;
+function rebuild(){labels();$('busy').style.display='block';clearTimeout(tm);tm=setTimeout(()=>{try{build()}catch(e){$('msg').textContent='Erro: '+e.message}$('busy').style.display='none';save()},60)}
+document.querySelectorAll('aside input,aside select').forEach(el=>{if(el.id!=='file')el.addEventListener(el.type==='range'?'input':'change',rebuild)});
+$('pat').addEventListener('change',()=>{const p=PRESETS[$('pat').value];['c1','c2','c3'].forEach((k,i)=>$(k).value=p[i]);rebuild()});
+
+function tab(src){S.src=src;$('tImg').setAttribute('aria-pressed',src==='img');$('tProc').setAttribute('aria-pressed',src==='proc');$('pImg').hidden=src!=='img';$('pProc').hidden=src!=='proc';rebuild()}
+$('tImg').onclick=()=>tab('img');$('tProc').onclick=()=>tab('proc');
+$('seedB').onclick=()=>{S.seed=1+Math.floor(Math.random()*99999);rebuild()};
+$('rand').onclick=()=>{const ks=Object.keys(PRESETS),k=ks[Math.floor(Math.random()*ks.length)];$('pat').value=k;const p=PRESETS[k];['c1','c2','c3'].forEach((id,i)=>$(id).value=p[i]);
+ $('scale').value=2+Math.floor(Math.random()*8);$('turb').value=Math.floor(Math.random()*80);$('gap').value=2+Math.floor(Math.random()*12);S.seed=1+Math.floor(Math.random()*99999);rebuild()};
+
+const drop=$('drop');
+drop.onclick=()=>$('file').click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('on')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,()=>drop.classList.remove('on')));
+drop.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)load(f)});
+$('file').onchange=e=>{const f=e.target.files[0];if(f)load(f)};
+function load(f){const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{S.img=im;drop.textContent=f.name+' — toque para trocar';rebuild()};im.onerror=()=>{$('msg').textContent='Não foi possível abrir essa imagem.'};im.src=u}
+
+$('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;for(const x of $('modes').children)x.setAttribute('aria-pressed',x===b);draw()};
+$('reps').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.rep=+b.dataset.r;for(const x of $('reps').children)x.setAttribute('aria-pressed',x===b);draw()};
+function select(k){S.sel=k;document.querySelectorAll('.map').forEach(m=>m.setAttribute('aria-current',m.dataset.k===k));S.mode='map';for(const x of $('modes').children)x.setAttribute('aria-pressed',x.dataset.m==='map');draw()}
+$('maps').onclick=e=>{const dl=e.target.closest('[data-dl]');if(dl){saveMap(dl.dataset.dl);return}const m=e.target.closest('.map');if(m)select(m.dataset.k)};
+
+/* ---------- export ---------- */
+let DL=null;
+(async()=>{try{if(window.claude&&claude.use)DL=await claude.use('downloads')}catch(e){}})();
+const base=()=>`textura_${S.src==='img'?'imagem':$('pat').value}_${$('size').value}`;
+const blobOf=k=>new Promise(r=>cv[k].toBlob(r,'image/png'));
+async function give(name,blob){
+ if(DL){try{await DL.save({filename:name,data:blob});$('msg').textContent='Salvo: '+name}catch(e){$('msg').textContent=e&&e.code==='declined'?'Download cancelado.':'Não foi possível salvar aqui ('+(e&&e.code||'erro')+').'}return}
+ if(window.claude&&window.claude.use&&!DL){$('msg').textContent='Downloads indisponíveis nesta visualização.';}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+async function saveMap(k){give(`${base()}_${k}.png`,await blobOf(k))}
+$('zip').onclick=async()=>{
+ if(!window.JSZip){$('msg').textContent='Compactador não carregou; use os botões de cada mapa.';return}
+ $('msg').textContent='Gerando .zip…';const z=new JSZip();for(const [k] of MAPS)z.file(`${base()}_${k}.png`,await blobOf(k));
+ give(base()+'.zip',await z.generateAsync({type:'blob'}));
+};
+
+/* ---------- remember settings ---------- */
+const KEY='gerador-textura-v1';
+function save(){try{const o={seed:S.seed,src:S.src};document.querySelectorAll('aside input,aside select').forEach(el=>{if(el.id&&el.id!=='file')o[el.id]=el.type==='checkbox'?el.checked:el.value});localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){for(const k in o){const el=$(k);if(!el||k==='file')continue;if(el.type==='checkbox')el.checked=o[k];else el.value=o[k]}S.seed=o.seed||7}}catch(e){}
+labels();select('color');S.mode='lit';for(const x of $('modes').children)x.setAttribute('aria-pressed',x.dataset.m==='lit');
+rebuild();
+}
+</script>
+</body>
+</html>
