@@ -84,21 +84,25 @@
     autoSintese: true       // relatório final: gerar a síntese integrada automaticamente
   };
 
-  /* ┌─ PESQUISA ONLINE + REFERÊNCIAS VISUAIS ─┐
-     A IA pesquisa inovações gráficas e arquitetônicas do nicho da marca e
-     devolve referências com imagem ilustrativa, descrição e aplicação.
-     • A busca online real acontece quando algum provedor aberto serve um
-       modelo com acesso à web; se não houver, a IA usa o próprio repertório
-       e o relatório avisa isso claramente — nunca finge que pesquisou.
-     • As imagens são ILUSTRATIVAS: geradas por IA a partir da descrição, sem
-       chave. Cada referência traz links (Pinterest, Behance, ArchDaily,
-       Google Imagens) para ver projetos reais. */
+  /* ┌─ PESQUISA DE INOVAÇÃO & REFERÊNCIAS — 100% LOCAL, SEM ACESSAR NADA EXTERNO ─┐
+     Antes esta seção dependia de IA (com busca na web ou não) e de um gerador de
+     imagem aberto. Agora ela é uma BIBLIOTECA LOCAL, embutida neste arquivo
+     (ver REFERENCIAS_LOCAIS mais abaixo, perto do motor de análise): técnicas e
+     tendências REAIS de design gráfico e arquitetura comercial, levantadas a
+     partir de premiações e publicações reconhecidas do setor — Pentawards, Red
+     Dot Award, A' Design Award, Dieline Awards (design gráfico/embalagem);
+     World Architecture Festival, Restaurant & Bar Design Awards, Dezeen
+     Awards, IIDA e SBID (arquitetura e interiores comerciais).
+     • A ferramenta escolhe as referências mais relevantes para o segmento que
+       a marca informou (igual ao resto do motor local: nenhuma chamada de
+       rede, resultado instantâneo e sempre disponível).
+     • Não há imagem gerada: cada referência traz um cartão com as cores da
+       própria paleta da marca e links de busca (Pinterest, Behance, ArchDaily,
+       Google Imagens) para quem quiser ver projetos reais e atuais — esses
+       links só abrem se a pessoa clicar, o programa não carrega nada sozinho. */
   var RESEARCH_CONFIG = {
-    autoPesquisa: true,     // gerar a pesquisa automaticamente ao final do diagnóstico
-    web: true,              // tentar busca online real quando algum provedor permitir
-    imagens: true,          // gerar imagens ilustrativas para cada referência
-    qtdReferencias: 6,      // quantas referências pedir (4 a 10)
-    imgW: 768, imgH: 512    // tamanho das imagens ilustrativas
+    autoPesquisa: true,     // montar a pesquisa automaticamente ao final do diagnóstico
+    qtdReferencias: 6       // quantas referências mostrar (4 a 10)
   };
 
   /* ┌─ ACESSO DO ADMINISTRADOR (coleta central obrigatória) ─┐
@@ -347,12 +351,8 @@ body{
 .pq-src{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.06em;color:var(--ink-3);margin:8px 0 0;}
 .refs{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:16px;}
 .ref{background:var(--paper-2);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;}
-.ref-img{position:relative;aspect-ratio:3/2;background:var(--card);overflow:hidden;}
-.ref-img img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .45s;}
-.ref-img img.on{opacity:1;}
-.ref-img .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
-  background:repeating-linear-gradient(135deg,var(--card),var(--card) 10px,var(--paper-2) 10px,var(--paper-2) 20px);}
+.ref-img{position:relative;aspect-ratio:3/2;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.ref-icon{font-size:40px;color:rgba(255,255,255,.55);line-height:1;}
 .ref-cat{position:absolute;top:9px;left:9px;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;
   text-transform:uppercase;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;backdrop-filter:blur(3px);}
 .ref-cat.graf{background:var(--accent);}
@@ -510,11 +510,9 @@ var state = { phase:"home", mode:null, step:0, answers:{}, novaAnswers:{}, resul
   adminAuthed:false, adminToken:"", adminRecords:[], adminError:"", adminLoading:false, fromAdmin:false, viewAnswers:null,
   /* --- camada de IA (consulta às IAs gratuitas, sempre em segundo plano, sem escolha do usuário) --- */
   recId:"", sinteseLoading:false, sinteseError:"",
-  pesquisaLoading:false, pesquisaError:"",
   chat:[], chatDraft:"", chatBusy:false };
 function resetAILayer(){
   state.recId=""; state.sinteseLoading=false; state.sinteseError="";
-  state.pesquisaLoading=false; state.pesquisaError="";
   state.chat=[]; state.chatDraft=""; state.chatBusy=false;
 }
 try{ var saved = localStorage.getItem("diag_marca"); if(saved) state.answers = JSON.parse(saved); }catch(e){}
@@ -959,9 +957,11 @@ async function runGenerateNova(){
   var recN = saveSubmission("nova", state.novaAnswers, res);
   state.recId = recN ? recN.id : "";
   state.result = res; state.phase="result"; scrollTop(); render();
-  // síntese e pesquisa são consultas independentes: rodam mesmo que a direção
-  // principal tenha saído do motor local, para maximizar o que a IA consegue somar.
+  // síntese é uma consulta à IA (roda mesmo com a direção principal vinda do
+  // motor local); pesquisa é 100% local e instantânea — as duas são
+  // independentes entre si, nenhuma depende da outra para rodar.
   if(AI_CONFIG.autoSintese !== false) runSintese(true);
+  if(RESEARCH_CONFIG.autoPesquisa !== false) runPesquisa(true);
 }
 
 function buildAIPromptNova(a){
@@ -999,9 +999,11 @@ async function runGenerate(){
   var rec = saveSubmission("consolidada", state.answers, res);
   state.recId = rec ? rec.id : "";
   state.result = res; state.phase="result"; scrollTop(); render();
-  // síntese e pesquisa são consultas independentes: rodam mesmo que o resumo
-  // principal tenha saído do motor local, para maximizar o que a IA consegue somar.
+  // síntese é uma consulta à IA (roda mesmo com o resumo principal vindo do
+  // motor local); pesquisa é 100% local e instantânea — as duas são
+  // independentes entre si, nenhuma depende da outra para rodar.
   if(AI_CONFIG.autoSintese !== false) runSintese(true);
+  if(RESEARCH_CONFIG.autoPesquisa !== false) runPesquisa(true);
 }
 
 function buildAIPrompt(a){
@@ -1329,7 +1331,7 @@ function reportContextText(){
   if(r.pesquisa){
     var PQ = r.pesquisa;
     L.push("");
-    L.push("PESQUISA DE INOVAÇÃO E REFERÊNCIAS" + (PQ.grounded ? " (busca online)" : " (repertório da IA)") + ":");
+    L.push("PESQUISA DE INOVAÇÃO E REFERÊNCIAS (biblioteca local, sem acesso à internet):");
     if(PQ.panorama) L.push("Panorama: " + PQ.panorama);
     (PQ.referencias||[]).forEach(function(x){
       L.push("Referência [" + (x.categoria||"") + "] " + (x.titulo||"") + ": " + (x.descricao||"")
@@ -1391,7 +1393,6 @@ async function runSintese(force){
     state.sinteseError = "erro";
     render();
   }
-  if(RESEARCH_CONFIG.autoPesquisa !== false && !state.result.pesquisa) runPesquisa(true);
 }
 function renderSintese(idx){
   var r = state.result || {}, S = r.sintese;
@@ -1513,190 +1514,385 @@ function updateSubmissionResult(id, result){
 
 
 /* ============================================================== *
- *  PESQUISA ONLINE + REFERÊNCIAS VISUAIS
- *  A IA busca na web inovações gráficas e arquitetônicas do nicho
- *  da marca, cruza com o briefing e devolve referências ilustradas.
+ *  PESQUISA DE INOVAÇÃO & REFERÊNCIAS — BIBLIOTECA LOCAL
+ *  Nada aqui depende de internet: é uma biblioteca de técnicas e
+ *  tendências REAIS de design gráfico e arquitetura comercial,
+ *  levantada a partir de premiações e publicações reconhecidas do
+ *  setor (ver cada "fonte" abaixo), embutida neste arquivo. A
+ *  ferramenta escolhe localmente as referências mais relevantes para
+ *  o segmento que a marca informou — resultado instantâneo, sem
+ *  nenhuma chamada de rede.
  * ============================================================== */
 
-/* ---- chamada com BUSCA WEB real (quando o provedor permite) ---- */
-async function aiWebSearch(prompt, maxTokens){
-  var prov  = AI_CONFIG.embeddedProvider;
-  var key   = (AI_CONFIG.embeddedKey || "").trim();
-  var model = AI_CONFIG.embeddedModel || modeloPadraoChave(prov);
+/* cada entrada: titulo, categoria ("grafica" ou "arquitetonica"),
+   descricao (o que é a técnica/tendência), aplicar (como usar na
+   prática), fonte (premiação/publicação real de onde vem) e busca
+   (termos em inglês para quem quiser ver projetos atuais nos links
+   de Pinterest/Behance/ArchDaily/Google Imagens — esses links só
+   abrem se a pessoa clicar, o programa não carrega nada sozinho). */
+var REFERENCIAS_LOCAIS = {
 
-  // 1) proxy próprio — repassa o pedido de busca ao backend
-  if(AI_CONFIG.proxyUrl){
-    var rp = await fetch(AI_CONFIG.proxyUrl,{ method:"POST", headers:{"content-type":"application/json"},
-      body: JSON.stringify({ prompt:prompt, max_tokens:maxTokens, web_search:true }) });
-    if(!rp.ok) throw new Error("proxy HTTP "+rp.status);
-    var dp = await rp.json();
-    return { text: dp.text || dp.content || "", grounded: dp.web_search !== false };
+  gastronomia: [
+    { categoria:"grafica", titulo:"Embalagem monomaterial e sistemas de refil",
+      descricao:"Rótulos e embalagens feitos de um único material (sem camadas mistas coladas) facilitam a reciclagem, e sistemas de refil ou retorno vêm sendo premiados por reduzir descarte sem abrir mão do design.",
+      aplicar:"Reveja embalagens de produtos próprios (molhos, cafés, docerias) trocando combinações de materiais por uma opção monomaterial, mesmo que mais simples.",
+      fonte:"Tendência destacada pelo Pentawards 2025 (prêmio internacional de design de embalagens)", busca:"monomaterial sustainable food packaging design" },
+    { categoria:"grafica", titulo:"Identidade retrô-moderna simplificada",
+      descricao:"Marcas de alimentação vêm resgatando elementos de identidades antigas (tipografia, paleta, símbolos) redesenhados com mais espaço em branco e menos ruído visual — equilíbrio entre nostalgia e clareza.",
+      aplicar:"Se a marca já tem história, busque um elemento antigo (cor, símbolo, nome) para reinterpretar de forma mais limpa, em vez de substituir tudo.",
+      fonte:"Rebrand da Burger King (2021, agência Jones Knowles Ritchie), marco amplamente estudado na categoria", busca:"retro modern fast food rebrand design" },
+    { categoria:"grafica", titulo:"Cardápios e sinalização tipografia-first",
+      descricao:"Em vez de fotos de prato, cardápios e placas usam tipografia grande e hierarquizada como principal elemento visual — reduz custo de produção e envelhece melhor que fotografia.",
+      aplicar:"No cardápio e na fachada, teste substituir imagens genéricas por uma hierarquia tipográfica forte com 2-3 tamanhos de fonte bem definidos.",
+      fonte:"Tendência recorrente em estudos de caso do Dieline Awards (prêmio de embalagem e identidade de alimentos)", busca:"typography driven restaurant menu signage design" },
+    { categoria:"grafica", titulo:"Cor vibrante como assinatura de marca",
+      descricao:"Depois de anos de paletas pastel e neutras no setor, marcas de alimentação vêm voltando a usar cores saturadas e contrastantes como principal elemento de reconhecimento à distância.",
+      aplicar:"Escolha uma cor de assinatura bem saturada e use-a de forma consistente em uniforme, embalagem e fachada — não só no logotipo.",
+      fonte:"Cobertura de tendências de varejo 2025 do Modern Retail sobre o fim do \"millennial monochrome\"", busca:"bold color branding food retail 2025" },
+    { categoria:"arquitetonica", titulo:"Cozinha como palco (show kitchen)",
+      descricao:"A cozinha deixa de ficar escondida e vira o centro visual do salão, com bancadas abertas, iluminação de destaque sobre o preparo e circulação pensada para o cliente acompanhar o processo.",
+      aplicar:"Se o layout permitir, abra ao menos um trecho da cozinha ou do preparo para a área de atendimento, com luz direcionada sobre a bancada.",
+      fonte:"Categoria recorrente nos Restaurant & Bar Design Awards", busca:"open kitchen restaurant design chefs table" },
+    { categoria:"arquitetonica", titulo:"Biofilia aplicada a salões e fachadas",
+      descricao:"Madeira crua, pedra, plantas e luz natural abundante substituem acabamentos industriais — associados a maior tempo de permanência e percepção de frescor e qualidade.",
+      aplicar:"Adicione plantas de verdade (não só decorativas), amplie a entrada de luz natural e troque um acabamento sintético por madeira ou pedra natural.",
+      fonte:"Design biofílico confirmado como tendência por premiações recentes (IIDA, Dezeen Awards)", busca:"biophilic restaurant interior design natural materials" },
+    { categoria:"arquitetonica", titulo:"Iluminação cênica em camadas",
+      descricao:"Combinação de luz geral baixa com pontos de luz quente e direcionada sobre mesas e balcão cria clima sem perder funcionalidade — técnica recorrente em espaços premiados de bar e restaurante.",
+      aplicar:"Separe a iluminação em pelo menos 3 camadas: geral baixa, pontual sobre a mesa/balcão e de destaque em um elemento da marca.",
+      fonte:"Restaurant & Bar Design Awards, categoria de iluminação", busca:"layered lighting design restaurant bar award" },
+    { categoria:"arquitetonica", titulo:"Fachada como comunicação visual",
+      descricao:"Fachadas de vidro amplo com grafismo aplicado diretamente no vidro (em vez de placa separada) integram arquitetura e identidade visual num só elemento.",
+      aplicar:"Avalie aplicar o grafismo da marca direto no vidro da fachada (adesivo, jateado) em vez de somente uma placa pendurada.",
+      fonte:"Estudos de caso do World Architecture Festival, categoria Bars & Restaurants", busca:"glass facade graphic signage restaurant storefront" }
+  ],
+
+  varejo_moda: [
+    { categoria:"grafica", titulo:"Sistemas de identidade modulares",
+      descricao:"Em vez de um logotipo único e rígido, marcas adotam sistemas com variações controladas (cores, composições, recortes) que se adaptam a cada aplicação sem perder reconhecimento.",
+      aplicar:"Defina 2-3 elementos fixos da marca (cor, forma, tipografia) e permita variação controlada no restante, em vez de um logo único e imutável.",
+      fonte:"Abordagem consolidada por marcas como Spotify e Airbnb, hoje referência em cursos de identidade visual", busca:"flexible modular brand identity system design" },
+    { categoria:"grafica", titulo:"Embalagem pensada para o unboxing",
+      descricao:"Caixas e sacolas de varejo são desenhadas para o momento de abertura ser compartilhável — camadas, mensagens internas, texturas — e não só para proteger o produto.",
+      aplicar:"Adicione um elemento surpresa na embalagem (mensagem, textura, dobradura) pensado para o momento em que o cliente abre a compra.",
+      fonte:"Categoria recorrente nos Pentawards e no Dieline Awards", busca:"unboxing experience retail packaging design" },
+    { categoria:"grafica", titulo:"Tipografia de grande escala como sinalização",
+      descricao:"Paredes e vitrines usam palavras-chave da marca em tipografia enorme como elemento decorativo e informativo ao mesmo tempo, substituindo placas tradicionais.",
+      aplicar:"Escolha uma palavra ou frase-chave da marca e aplique em escala grande numa parede visível da loja.",
+      fonte:"Tendência de varejo experiencial apontada pela consultoria de tendências Stylus (2025)", busca:"oversized typography retail wall signage" },
+    { categoria:"grafica", titulo:"Maximalismo cromático no ponto de venda",
+      descricao:"Contraponto ao minimalismo dos anos anteriores: combinações de cor mais ousadas e texturas misturadas para criar lojas memoráveis e fotografáveis.",
+      aplicar:"Se a marca comporta, combine 2-3 cores saturadas num mesmo ambiente em vez de uma paleta só neutra.",
+      fonte:"Tendência 2025 \"a ascensão do maximalismo no varejo\" (Retail TouchPoints)", busca:"maximalist retail store color design 2025" },
+    { categoria:"arquitetonica", titulo:"Loja-conceito como destino, não só ponto de venda",
+      descricao:"Flagships reduzem a quantidade de produto exposto e aumentam áreas de experiência (eventos, oficinas, descanso), tratando a visita como motivo em si, não só a compra.",
+      aplicar:"Reserve um canto da loja para uma experiência sem venda direta (prova, oficina, descanso) mesmo em espaço pequeno.",
+      fonte:"Tendência \"experiência antes da transação\" descrita em estudos de varejo 2025 (Retail TouchPoints, Manypixels)", busca:"experiential retail flagship store design" },
+    { categoria:"arquitetonica", titulo:"Mobiliário modular de troca rápida",
+      descricao:"Estruturas de exposição desenhadas para serem remontadas em poucas horas, permitindo que a loja física mude de layout conforme coleção ou campanha.",
+      aplicar:"Invista em expositores modulares (trilhos, módulos empilháveis) em vez de móveis fixos, para poder reorganizar a loja sem obra.",
+      fonte:"Enquadramento \"cinco faces da loja\" da consultoria Deloitte (2025)", busca:"modular flexible retail store fixtures design" },
+    { categoria:"arquitetonica", titulo:"Materiais reaproveitados como acabamento principal",
+      descricao:"Madeira de demolição, metal recuperado e revestimentos certificados aparecem como acabamento visível (não escondido), comunicando o compromisso ambiental da marca pelo próprio ambiente.",
+      aplicar:"Use um material reaproveitado ou certificado de forma visível (balcão, prateleira) em vez de escondê-lo como estrutura.",
+      fonte:"Tendência de sustentabilidade em design de varejo 2025 (relatório Havwoods)", busca:"reclaimed materials sustainable retail interior" },
+    { categoria:"arquitetonica", titulo:"Vitrine como cenografia de curta duração",
+      descricao:"Vitrines tratadas como pequenas instalações de arte, trocadas em ciclos curtos (semanas), funcionando como atração para quem passa na rua.",
+      aplicar:"Planeje um calendário simples de troca de vitrine a cada poucas semanas, mesmo com poucos elementos.",
+      fonte:"Categoria Retail do World Architecture Festival (WAF Interiors)", busca:"rotating window display storefront design" }
+  ],
+
+  beleza_bemestar: [
+    { categoria:"grafica", titulo:"Paleta terrosa e texturas táteis",
+      descricao:"Marcas de beleza natural vêm trocando rosa/branco genéricos por paletas terrosas (terracota, areia, verde-oliva) associadas a ingredientes naturais e bem-estar.",
+      aplicar:"Revise a paleta da marca em direção a tons terrosos se o posicionamento for natural, orgânico ou artesanal.",
+      fonte:"Tendência \"beleza inclusiva\" e de materiais naturais apontada pelo Pentawards 2025", busca:"earthy natural beauty brand color palette" },
+    { categoria:"grafica", titulo:"Embalagem de refil e beleza inclusiva",
+      descricao:"Sistemas de refil e embalagens pensadas para diferentes tipos de pele/corpo (não um padrão único) ganharam destaque nas premiações recentes de embalagem de beleza.",
+      aplicar:"Avalie oferecer refil em pelo menos uma linha de produto, e revisar fotos/materiais para representar diversidade real de clientes.",
+      fonte:"Pentawards 2025 — destaque para \"beleza inclusiva\" e embalagem regenerativa", busca:"inclusive beauty refill packaging design" },
+    { categoria:"grafica", titulo:"Fotografia de pele real, sem retoque pesado",
+      descricao:"Marcas de estética e cuidados pessoais vêm usando fotografia com textura de pele real em vez de retoque extremo, como forma de gerar confiança.",
+      aplicar:"Na comunicação visual, prefira fotos com luz natural e retoque leve a imagens de banco totalmente idealizadas.",
+      fonte:"Tendência de autenticidade visual discutida em publicações de branding de beleza", busca:"authentic skin photography beauty brand" },
+    { categoria:"arquitetonica", titulo:"Ambiente \"spa-like\" mesmo fora do spa tradicional",
+      descricao:"Clínicas de estética e salões vêm trocando o visual clínico (branco, metal frio) por ambientes com curvas suaves, texturas naturais e clima de spa.",
+      aplicar:"Troque um elemento frio (metal, branco puro) por uma textura quente (madeira, fibra, cerâmica) na sala de atendimento.",
+      fonte:"Projeto premiado Skin Center Westlake (International Architecture & Design Awards 2025, categoria Spa/Fitness)", busca:"spa like clinic interior design natural" },
+    { categoria:"arquitetonica", titulo:"Iluminação quente substituindo luz clínica branca",
+      descricao:"A luz branca fria, associada a ambientes clínicos, vem sendo trocada por luz quente e difusa mesmo em espaços de procedimento, sem perder a precisão necessária ao trabalho.",
+      aplicar:"Troque lâmpadas de luz branca fria por luz quente nas áreas de recepção e espera, mantendo luz técnica só onde é indispensável.",
+      fonte:"Tendência de design de bem-estar confirmada por premiações como o SBID Awards", busca:"warm lighting wellness clinic interior" },
+    { categoria:"arquitetonica", titulo:"Zona de espera como ritual de transição",
+      descricao:"A sala de espera é tratada como parte da experiência (cheiro, som ambiente, luz), preparando o cliente para o atendimento, em vez de ser só um corredor de passagem.",
+      aplicar:"Cuide de pelo menos um sentido além da visão na espera: aromatização leve, som ambiente ou conforto térmico.",
+      fonte:"Abordagem recorrente em projetos de bem-estar cobertos pela Hospitality Design", busca:"wellness waiting area ritual design" }
+  ],
+
+  saude: [
+    { categoria:"grafica", titulo:"Identidade menos clínica, mais humana",
+      descricao:"Clínicas e consultórios vêm trocando o azul/branco puro tradicional por paletas mais quentes e humanas, sem perder a leitura de confiança e higiene.",
+      aplicar:"Mantenha uma cor que remeta a limpeza/confiança, mas combine com um tom mais quente para suavizar a leitura clínica.",
+      fonte:"Tendência de humanização no design de saúde apontada pela IIDA (2025)", busca:"humanized healthcare brand identity warm" },
+    { categoria:"grafica", titulo:"Sinalização por cor para orientar o paciente",
+      descricao:"Em vez de placas só com texto, clínicas usam cores diferentes por setor/andar para orientar o fluxo de pacientes de forma mais intuitiva.",
+      aplicar:"Se a clínica tem mais de uma sala/especialidade, atribua uma cor de apoio para cada área na sinalização.",
+      fonte:"Projeto Quality HealthCare Flagship Clinic (BLT Built Design Awards 2025) — zonas de vidro coloridas para guiar o fluxo", busca:"color coded wayfinding clinic signage" },
+    { categoria:"grafica", titulo:"Tipografia de alta legibilidade e ícones simples",
+      descricao:"Comunicação visual de saúde vem priorizando tipografia grande e ícones simples, pensando em acessibilidade para públicos de diferentes idades e capacidades visuais.",
+      aplicar:"Revise o tamanho mínimo de letra nos materiais impressos e troque textos longos por ícones simples quando possível.",
+      fonte:"Diretriz de acessibilidade recorrente em design de comunicação de saúde", busca:"accessible healthcare signage icon design" },
+    { categoria:"arquitetonica", titulo:"Design biofílico em clínicas",
+      descricao:"Plantas, luz natural e materiais naturais em salas de atendimento vêm sendo associados à redução de estresse do paciente — uma das tendências mais citadas em saúde para 2025.",
+      aplicar:"Posicione pelo menos uma planta de verdade e maximize a luz natural na sala de espera e nos consultórios.",
+      fonte:"Tendência líder apontada pela IIDA em \"5 tendências em design de saúde\" (2025)", busca:"biophilic healthcare clinic interior design" },
+    { categoria:"arquitetonica", titulo:"Zonas de vidro colorido para orientação de fluxo",
+      descricao:"Divisórias de vidro com cor aplicada substituem paredes opacas, mantendo luminosidade e ajudando na orientação visual do espaço.",
+      aplicar:"Considere divisórias de vidro com uma cor de apoio da marca em vez de paredes cegas entre setores.",
+      fonte:"Projeto Quality HealthCare Flagship Clinic (BLT Built Design Awards 2025)", busca:"colored glass partition clinic interior" },
+    { categoria:"arquitetonica", titulo:"Formas curvas no lugar de quinas retas",
+      descricao:"Mobiliário e divisórias com cantos arredondados vêm substituindo o padrão quadrado/retilíneo clínico, associados a uma percepção mais acolhedora do espaço.",
+      aplicar:"Ao renovar mobiliário de recepção ou espera, prefira peças com cantos arredondados às quinas retas tradicionais.",
+      fonte:"Projeto Sunny Wellness (SBID Awards 2025, categoria Healthcare & Wellness)", busca:"curved furniture clinic reception design" }
+  ],
+
+  hospitalidade: [
+    { categoria:"grafica", titulo:"Identidade local aplicada à papelaria e amenities",
+      descricao:"Hotéis e pousadas vêm trazendo elementos gráficos da cultura/região local para papelaria, amenities e sinalização, em vez de um visual genérico de rede.",
+      aplicar:"Incorpore um elemento gráfico (padrão, cor, símbolo) ligado à região onde a marca está, na papelaria e nos amenities.",
+      fonte:"Tendência de identidade regional em hospitalidade coberta pela Hospitality Design", busca:"local identity hotel amenities branding" },
+    { categoria:"grafica", titulo:"Sinalização minimalista e multilíngue",
+      descricao:"Sinalização de hospedagem vem reduzindo texto e aumentando uso de ícones e pictogramas simples, facilitando a leitura por hóspedes de diferentes idiomas.",
+      aplicar:"Troque placas só em texto por ícones simples combinados com o mínimo de palavras necessárias.",
+      fonte:"Boas práticas recorrentes de wayfinding em hospitalidade internacional", busca:"minimalist multilingual hotel signage design" },
+    { categoria:"grafica", titulo:"Amenities com embalagem sustentável",
+      descricao:"Sabonetes, shampoos e amenities em formato sólido ou com embalagem retornável vêm substituindo os frascos de uso único nos hotéis mais bem avaliados.",
+      aplicar:"Avalie trocar amenities de uso único por versões sólidas ou dispensers recarregáveis com a identidade da marca.",
+      fonte:"Tendência de sustentabilidade em hospitalidade discutida pela Hospitality Design", busca:"sustainable hotel amenities packaging design" },
+    { categoria:"arquitetonica", titulo:"Materiais e mão de obra local na ambientação",
+      descricao:"Hospedagens vêm priorizando materiais e técnicas construtivas da própria região em vez de acabamentos padronizados, criando identidade única por localização.",
+      aplicar:"Identifique um material ou técnica tradicional da sua região e use-o como acabamento de destaque em uma área comum.",
+      fonte:"Categoria Hotels do World Architecture Festival (WAF Interiors)", busca:"local materials hotel architecture design" },
+    { categoria:"arquitetonica", titulo:"Áreas comuns como \"terceiro lugar\"",
+      descricao:"Lobbies e áreas comuns são desenhados para funcionar como um espaço de convívio da própria vizinhança (não só de hóspedes), aumentando o uso do espaço ao longo do dia.",
+      aplicar:"Pense na área comum como um espaço que moradores locais também usariam (café, coworking, eventos), não só hóspedes.",
+      fonte:"Tendência de design de hospitalidade coberta pela Hospitality Design (\"projetos que unem cura, hospitalidade e alto design\")", busca:"third place hotel lobby community design" },
+    { categoria:"arquitetonica", titulo:"Iluminação circadiana ao longo do dia",
+      descricao:"Sistemas de luz que mudam de intensidade e temperatura de cor ao longo do dia (mais fria de manhã, mais quente à noite) vêm sendo usados para melhorar o conforto do hóspede.",
+      aplicar:"Mesmo sem automação, varie manualmente a temperatura de luz entre áreas de dia (mais neutra) e de noite (mais quente).",
+      fonte:"Tendência de bem-estar aplicada à hospitalidade, recorrente em publicações do setor", busca:"circadian lighting hotel wellness design" }
+  ],
+
+  educacao: [
+    { categoria:"grafica", titulo:"Identidade lúdica e modular por faixa etária",
+      descricao:"Escolas e cursos vêm usando um sistema de identidade com variações de cor/forma por série ou público, mantendo uma base gráfica comum reconhecível.",
+      aplicar:"Mantenha logotipo e tipografia fixos, mas permita uma cor de apoio diferente por turma, curso ou faixa etária.",
+      fonte:"Abordagem de sistemas modulares de identidade aplicada à educação", busca:"playful modular education brand identity" },
+    { categoria:"grafica", titulo:"Sinalização wayfinding colorida por área",
+      descricao:"Prédios educacionais vêm usando cor como principal ferramenta de orientação espacial, reduzindo a dependência de texto nas placas.",
+      aplicar:"Atribua uma cor a cada bloco, andar ou área do espaço e aplique de forma consistente na sinalização.",
+      fonte:"Boas práticas de wayfinding recorrentes em projetos educacionais premiados", busca:"color coded wayfinding school signage design" },
+    { categoria:"grafica", titulo:"Tipografia de alta legibilidade",
+      descricao:"Materiais educacionais vêm priorizando fontes com alta legibilidade (inclusive para dislexia) em vez de tipografias decorativas em textos longos.",
+      aplicar:"Reserve tipografias decorativas para títulos curtos e use uma fonte simples e espaçada em todo texto corrido.",
+      fonte:"Diretriz de acessibilidade tipográfica recorrente em design educacional", busca:"accessible dyslexia friendly typography education" },
+    { categoria:"arquitetonica", titulo:"Salas flexíveis e reconfiguráveis",
+      descricao:"Mobiliário modular e paredes móveis permitem transformar uma sala de aula tradicional em formatos de roda, grupo ou auditório rapidamente.",
+      aplicar:"Troque ao menos parte do mobiliário fixo por peças leves e empilháveis que permitam reorganizar a sala.",
+      fonte:"Categoria Education do World Architecture Festival (WAF Interiors)", busca:"flexible reconfigurable classroom design" },
+    { categoria:"arquitetonica", titulo:"Espaços externos integrados ao aprendizado",
+      descricao:"Pátios e áreas externas deixam de ser só recreação e passam a ter infraestrutura para aula e trabalho em grupo ao ar livre.",
+      aplicar:"Avalie equipar uma área externa com bancos, sombra e tomadas para viabilizar atividades fora da sala.",
+      fonte:"Tendência de espaços híbridos indoor-outdoor em projetos educacionais premiados", busca:"outdoor learning space education architecture" },
+    { categoria:"arquitetonica", titulo:"Acústica tratada em ambientes coletivos",
+      descricao:"Espaços de coworking educacional e salas compartilhadas vêm recebendo tratamento acústico específico (painéis, forros) para permitir múltiplas atividades simultâneas sem ruído excessivo.",
+      aplicar:"Se há mais de uma atividade acontecendo no mesmo ambiente, invista em painel acústico mesmo que simples, em vez de só dividir visualmente o espaço.",
+      fonte:"Boas práticas de design acústico recorrentes em espaços educacionais compartilhados", busca:"acoustic treatment shared learning space design" }
+  ],
+
+  servicos_corporativo: [
+    { categoria:"grafica", titulo:"Identidade monocromática com um acento de cor",
+      descricao:"Marcas de serviços e tecnologia vêm adotando uma base quase monocromática (preto, branco, cinza) com uma única cor de destaque, reforçando sobriedade com personalidade.",
+      aplicar:"Reduza a paleta principal a 2 tons neutros e 1 cor de destaque, usada só em pontos estratégicos (CTA, ícone, detalhe).",
+      fonte:"Abordagem recorrente em identidades de tecnologia e consultoria, consolidada como referência de mercado", busca:"monochrome accent color tech brand identity" },
+    { categoria:"grafica", titulo:"Sistema tipográfico único",
+      descricao:"Em vez de combinar 3-4 fontes diferentes, marcas corporativas vêm unificando toda a comunicação em uma única família tipográfica com variações de peso.",
+      aplicar:"Reduza o número de fontes usadas na comunicação da marca para uma só família, variando peso (bold/regular) em vez de trocar de fonte.",
+      fonte:"Boas práticas de sistemas de identidade corporativa recorrentes no setor", busca:"single typeface system corporate brand design" },
+    { categoria:"grafica", titulo:"Papelaria com acabamento premium discreto",
+      descricao:"Cartões e papelaria corporativa vêm priorizando acabamentos táteis discretos (relevo seco, papel texturizado) em vez de muita cor ou informação, como sinal de qualidade.",
+      aplicar:"Em vez de adicionar mais informação ao cartão de visita, invista num acabamento de papel diferenciado.",
+      fonte:"Tendência de \"luxo silencioso\" aplicada à papelaria corporativa", busca:"premium minimal business card finish design" },
+    { categoria:"arquitetonica", titulo:"Zonas de foco e zonas colaborativas separadas",
+      descricao:"Escritórios vêm dividindo claramente áreas de concentração individual e áreas de colaboração em grupo, em vez de um layout aberto único para tudo.",
+      aplicar:"Reserve ao menos um espaço silencioso para trabalho individual, separado da área de reunião/colaboração.",
+      fonte:"Categoria Workplace do World Architecture Festival (WAF Interiors)", busca:"focus collaboration zones office design" },
+    { categoria:"arquitetonica", titulo:"Biofilia em ambientes corporativos",
+      descricao:"Plantas, luz natural e materiais naturais vêm sendo usados em escritórios para reduzir percepção de estresse e aumentar bem-estar da equipe — mesma tendência observada em saúde e varejo.",
+      aplicar:"Posicione plantas de verdade perto das estações de trabalho e maximize a luz natural nas áreas de maior permanência.",
+      fonte:"Tendência de design biofílico confirmada em múltiplas premiações (IIDA, Dezeen Awards)", busca:"biophilic office workplace interior design" },
+    { categoria:"arquitetonica", titulo:"Recepção como primeira impressão de marca",
+      descricao:"A recepção deixa de ser só um balcão funcional e passa a concentrar os principais elementos de identidade da marca (cor, material, tipografia aplicada ao ambiente).",
+      aplicar:"Aplique a cor e a tipografia da marca fisicamente na recepção (parede, balcão), não só em materiais impressos.",
+      fonte:"Boas práticas recorrentes em projetos de escritório premiados", busca:"branded reception office interior design" }
+  ],
+
+  generico: [
+    { categoria:"grafica", titulo:"Sistemas de identidade modulares",
+      descricao:"Em vez de um logotipo único e rígido, marcas adotam sistemas com variações controladas que se adaptam a cada aplicação sem perder reconhecimento.",
+      aplicar:"Defina 2-3 elementos fixos da marca e permita variação controlada no restante, em vez de um padrão único e imutável.",
+      fonte:"Abordagem consolidada por marcas como Spotify e Airbnb, hoje referência em identidade visual", busca:"flexible modular brand identity system design" },
+    { categoria:"grafica", titulo:"Paleta consistente em todos os pontos de contato",
+      descricao:"Marcas bem avaliadas aplicam a mesma paleta de cor com rigor em todos os materiais (digital, impresso, ambiente), em vez de variações soltas por canal.",
+      aplicar:"Audite os últimos materiais publicados pela marca e verifique se as cores usadas realmente batem com a paleta oficial.",
+      fonte:"Boa prática recorrente de gestão de identidade de marca", busca:"consistent color palette brand touchpoints" },
+    { categoria:"grafica", titulo:"Tipografia como elemento de marca",
+      descricao:"Em vez de tratar a fonte só como suporte de leitura, marcas usam a tipografia escolhida como parte reconhecível da identidade visual, com aplicações de destaque.",
+      aplicar:"Escolha uma fonte de título marcante e use-a de forma consistente e em destaque, não só em corpo de texto.",
+      fonte:"Princípio recorrente de design de identidade visual", busca:"typography as brand element design" },
+    { categoria:"grafica", titulo:"Embalagem/papelaria com acabamento diferenciado",
+      descricao:"Um acabamento simples mas bem escolhido (textura de papel, cor de borda, selo) aumenta a percepção de cuidado da marca sem grande custo adicional.",
+      aplicar:"Escolha um único acabamento diferenciado (papel, cor, selo) para aplicar de forma consistente nos materiais físicos da marca.",
+      fonte:"Boa prática recorrente em design de papelaria e embalagem", busca:"distinctive finish packaging stationery design" },
+    { categoria:"arquitetonica", titulo:"Biofilia e luz natural como diferencial",
+      descricao:"Plantas, materiais naturais e aproveitamento de luz natural vêm sendo associados a maior bem-estar e permanência em praticamente todos os tipos de espaço comercial.",
+      aplicar:"Avalie o espaço atual: há plantas de verdade? A luz natural está sendo aproveitada ao máximo? Pequenos ajustes aqui já fazem diferença.",
+      fonte:"Tendência de design biofílico confirmada por múltiplas premiações (IIDA, Dezeen Awards)", busca:"biophilic interior design natural light" },
+    { categoria:"arquitetonica", titulo:"Sinalização integrada à arquitetura",
+      descricao:"Em vez de placas soltas, a sinalização é projetada junto com o ambiente (grafismo em paredes, vidro ou piso), reforçando a identidade sem parecer um elemento adicional.",
+      aplicar:"Avalie aplicar elementos gráficos da marca diretamente em superfícies do ambiente, em vez de só pendurar placas.",
+      fonte:"Boas práticas recorrentes em projetos de arquitetura comercial premiados", busca:"integrated signage commercial interior design" },
+    { categoria:"arquitetonica", titulo:"Materiais naturais como linguagem de marca",
+      descricao:"A escolha consistente de um mesmo conjunto de materiais (madeira, pedra, metal) em todos os pontos físicos da marca cria reconhecimento tátil, além do visual.",
+      aplicar:"Defina 2-3 materiais de referência para a marca e procure usá-los de forma consistente sempre que houver reforma ou nova unidade.",
+      fonte:"Princípio recorrente de design de ambientes comerciais", busca:"consistent natural materials brand environment" },
+    { categoria:"arquitetonica", titulo:"Iluminação em camadas para criar atmosfera",
+      descricao:"Combinar luz geral, pontual e de destaque (em vez de uma única fonte de luz forte) é uma técnica simples e recorrente para dar personalidade a qualquer ambiente comercial.",
+      aplicar:"Verifique se o espaço depende de uma única fonte de luz geral; adicione pelo menos um ponto de luz de destaque em um elemento da marca.",
+      fonte:"Técnica recorrente em projetos premiados de arquitetura comercial (Restaurant & Bar Design Awards, WAF Interiors)", busca:"layered lighting commercial interior design" }
+  ]
+};
+
+/* panorama (visão geral) por categoria — uma síntese do que a pesquisa real
+   mostrou para aquele segmento, citando as fontes reais consultadas */
+var PANORAMA_LOCAL = {
+  gastronomia: "No design gráfico de marcas de alimentação, premiações como o Pentawards e o Dieline Awards vêm valorizando embalagens monomaterial, sistemas de refil e identidades retrô-modernas mais limpas. Na arquitetura, os Restaurant & Bar Design Awards e o World Architecture Festival têm premiado cozinhas expostas, uso de materiais naturais e iluminação em camadas como forma de aumentar a permanência e a percepção de qualidade.",
+  varejo_moda: "O varejo vem sendo puxado por duas forças: de um lado, sistemas de identidade modulares e embalagens pensadas para o unboxing (Pentawards, Dieline Awards); de outro, uma virada para lojas tratadas como destino experiencial, com layouts modulares e materiais reaproveitados (Deloitte, World Architecture Festival). A paleta também muda — depois de anos de minimalismo, cores mais vibrantes voltam a ganhar espaço.",
+  beleza_bemestar: "Marcas de beleza e bem-estar vêm adotando paletas terrosas, embalagens de refil e fotografia mais autêntica (Pentawards). Nos ambientes físicos, clínicas e salões se aproximam da linguagem de spa — curvas suaves, luz quente e materiais naturais — como mostram projetos premiados pelo International Architecture & Design Awards e pelo SBID Awards.",
+  saude: "No design de saúde, a tendência mais citada por entidades como a IIDA é a humanização: identidades visuais menos clínicas, sinalização por cor para orientar o paciente e, na arquitetura, biofilia (plantas, luz natural) e formas curvas no lugar das quinas retas tradicionais — como em projetos recentes premiados pelo BLT Built Design Awards e pelo SBID Awards.",
+  hospitalidade: "Hotéis e pousadas bem avaliados vêm reforçando identidade local na papelaria e nos amenities, com sinalização mais simples e sustentável. Na arquitetura, o uso de materiais e mão de obra da própria região, áreas comuns que funcionam como \"terceiro lugar\" da vizinhança e iluminação circadiana aparecem como destaque em categorias do World Architecture Festival e em coberturas da Hospitality Design.",
+  educacao: "Em educação, a identidade visual vem ficando mais modular e acessível (tipografia de alta legibilidade, sinalização por cor). Nos espaços físicos, a categoria Education do World Architecture Festival tem premiado salas flexíveis e reconfiguráveis, além de ambientes externos integrados ao aprendizado e tratamento acústico em espaços compartilhados.",
+  servicos_corporativo: "Marcas de serviços e tecnologia vêm simplificando a identidade — paleta quase monocromática com um acento de cor, sistema tipográfico único — como forma de transmitir solidez. No ambiente de trabalho, a categoria Workplace do World Architecture Festival reforça a separação entre zonas de foco e colaboração, além da biofilia também presente em outros segmentos.",
+  generico: "Pesquisas recentes de design gráfico (Pentawards, Red Dot Award, A' Design Award) e de arquitetura comercial (World Architecture Festival, Dezeen Awards, IIDA) convergem em alguns pontos, independente do segmento: sistemas de identidade modulares em vez de um logo rígido, biofilia e luz natural nos ambientes físicos, e sinalização pensada junto com a arquitetura em vez de aplicada depois."
+};
+
+/* classificação do segmento/nicho informado em texto livre para uma das
+   categorias da biblioteca — mesma lógica de perfilNova(), por palavras-chave */
+var SEGMENTO_SETS = {
+  gastronomia: ["restaurante","bar ","cafe","cafeteria","padaria","confeitaria","gastronom","culinaria","bistro","hamburgueria","pizzaria","doceria","cervejaria","food","lanchonete","sorveteria"],
+  varejo_moda: ["moda","loja","varejo","boutique","vestuario","roupa","calcado","acessorio","joia","concept store","multimarcas","confeccao"],
+  beleza_bemestar: ["salao","estetica","spa","bem estar","bem-estar","beleza","barbearia","cosmetic","manicure","nail","terapia","massagem"],
+  saude: ["clinica","consultorio","odontolog","dentista","saude","medic","fisioterapia","psicolog","nutricao","veterinari","fonoaudiolog"],
+  hospitalidade: ["hotel","pousada","hostel","hospedagem","turismo","resort","airbnb","bed and breakfast"],
+  educacao: ["escola","curso","educa","ensino","coworking","creche","idioma","faculdade","colegio","universidad"],
+  servicos_corporativo: ["escritorio","consultoria","advocacia","contabil","tecnologia","startup","agencia","corporativo","imobiliaria","financeira","servico","software","juridic"]
+};
+function categorizarNicho(a){
+  var t = deaccent([val(a,"segmento"), val(a,"nicho")].join(" ").toLowerCase());
+  for(var k in SEGMENTO_SETS){
+    var termos = SEGMENTO_SETS[k];
+    for(var i=0;i<termos.length;i++){ if(t.indexOf(termos[i])>=0) return k; }
   }
-  // 2) Anthropic (chave própria embutida) — ferramenta web_search do servidor
-  if(prov==="anthropic" && key){
-    var ra = await fetch("https://api.anthropic.com/v1/messages",{
-      method:"POST",
-      headers:{ "content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true" },
-      body: JSON.stringify({ model:model, max_tokens:maxTokens,
-        tools:[{ type:"web_search_20250305", name:"web_search", max_uses:6 }],
-        messages:[{role:"user",content:prompt}] })
-    });
-    if(!ra.ok) throw new Error("HTTP "+ra.status);
-    var da = await ra.json();
-    var used = (da.content||[]).some(function(b){ return b.type==="server_tool_use" || b.type==="web_search_tool_result"; });
-    return { text:(da.content||[]).map(function(b){return b.type==="text"?b.text:"";}).join(""), grounded:used };
-  }
-  // 3) OpenAI (chave própria embutida) — Responses API com web_search
-  if(prov==="openai" && key){
-    var ro = await fetch("https://api.openai.com/v1/responses",{
-      method:"POST", headers:{ "content-type":"application/json","authorization":"Bearer "+key },
-      body: JSON.stringify({ model:model, input:prompt, tools:[{type:"web_search"}] })
-    });
-    if(!ro.ok) throw new Error("HTTP "+ro.status);
-    var dobj = await ro.json();
-    var txt = "", grounded = false;
-    (dobj.output||[]).forEach(function(o){
-      if(o.type==="web_search_call") grounded = true;
-      (o.content||[]).forEach(function(c){ if(c.type==="output_text" && c.text) txt += c.text; });
-    });
-    return { text:txt, grounded:grounded };
-  }
-  // 4) provedores abertos: alguns servem modelos com busca embutida
-  if(AI_CONFIG.keyless){
-    var msgs = [
-      {role:"system",content:"Você pesquisa na web e responde APENAS com JSON válido em português do Brasil, sem markdown e sem texto extra."},
-      {role:"user",content:prompt}
-    ];
-    var provsB = provedoresOrdenados();
-    for(var i=0;i<provsB.length;i++){
-      var p = provsB[i];
-      var comBusca = (p.preferidos||[]).concat(["searchgpt","sonar","perplexity","search"]);
-      try{
-        // procura explicitamente um modelo de busca no catálogo do provedor
-        var rm = await fetchTimeout(p.base + "/models", { headers: provHeaders(p) }, 12000);
-        if(!rm.ok) continue;
-        var dm = await rm.json();
-        var ids = ((dm && (dm.data || dm.models || dm)) || []).map(function(m){
-          return typeof m === "string" ? m : (m && (m.id || m.name)) || "";
-        }).filter(Boolean);
-        var alvo = "";
-        ["searchgpt","sonar","perplexity","search","online"].forEach(function(termo){
-          if(alvo) return;
-          for(var j=0;j<ids.length;j++){ if(ids[j].toLowerCase().indexOf(termo)>=0){ alvo = ids[j]; return; } }
-        });
-        if(!alvo) continue;   // este provedor não tem modelo com busca
-        var rb = await fetchTimeout(p.base + "/chat/completions", {
-          method:"POST", headers: provHeaders(p),
-          body: JSON.stringify({ model:alvo, messages:msgs, max_tokens:maxTokens })
-        });
-        if(!rb.ok) continue;
-        var db = await rb.json();
-        var tb = (db && db.choices && db.choices[0] && db.choices[0].message) ? db.choices[0].message.content
-               : (db && (db.text||db.content)) || "";
-        if(tb && String(tb).trim()) return { text:tb, grounded:true };
-      }catch(e){ /* tenta o próximo provedor */ }
-    }
-  }
-  throw new Error("busca web indisponível");
+  return "generico";
 }
 
-/* ---- prompt da pesquisa ---- */
-function briefingTopicsText(){
-  var A = currentAnswers(), STP = currentSteps(), out = [];
-  STP.forEach(function(sec){
-    var vals = sec.fields.map(function(f){ var v=(A[f.id]||"").trim(); return v ? f.label+": "+v : ""; }).filter(Boolean);
-    if(vals.length) out.push("• " + sec.title + " → " + vals.join(" | "));
-  });
-  return out.join("\n");
-}
-function buildPesquisaPrompt(){
-  var A = currentAnswers();
-  var nicho = (A.segmento || A.nicho || A.ramo || "").trim();
-  var pal = ((state.result&&state.result.paletas)||[]).slice(0,2).map(function(p){
-    return (p.nome||"") + " (" + (p.cores||[]).map(function(c){return c.hex;}).join(", ") + ")";
-  }).join(" / ");
-  var n = Math.max(4, Math.min(10, RESEARCH_CONFIG.qtdReferencias||6));
-  return "Você é pesquisador de tendências de design gráfico e arquitetura comercial. PESQUISE NA INTERNET o que há de mais atual "
-    + "e inovador em IDENTIDADE VISUAL / DESIGN GRÁFICO e em ARQUITETURA DE AMBIENTES COMERCIAIS para o segmento desta marca, "
-    + "e traga referências reais e verificáveis (estúdios, projetos, marcas, prêmios, publicações de design). "
-    + "Priorize o que é RECENTE e o que representa inovação de verdade, não lugar-comum.\n\n"
-    + "MARCA: " + brandName() + (nicho ? "\nSEGMENTO/NICHO: " + nicho : "")
-    + (pal ? "\nPALETAS JÁ DEFINIDAS NO DIAGNÓSTICO: " + pal : "")
-    + "\n\nTÓPICOS DO BRIEFING (a pesquisa deve COMPLEMENTAR cada um deles, não repeti-los):\n"
-    + (briefingTopicsText() || "(sem briefing)")
-    + "\n\nDIAGNÓSTICO JÁ GERADO (para não repetir o que já foi dito):\n" + reportContextText()
-    + "\n\nResponda SOMENTE com um objeto JSON válido (sem markdown, sem cercas de código, sem texto antes ou depois) neste schema:\n"
-    + '{ "panorama":"3 a 5 frases sobre o que está acontecendo agora no design gráfico e na arquitetura comercial deste segmento, com o que a pesquisa encontrou", '
-    + '"referencias":[{"titulo":"nome curto da ideia ou inovação","categoria":"grafica" ou "arquitetonica","descricao":"2 a 3 frases descrevendo a inovação: o que é, materiais, técnica, efeito visual","porque":"1 a 2 frases ligando explicitamente a uma resposta do briefing desta marca","aplicar":"como aplicar de forma concreta e viável nesta marca","prompt_visual":"descrição visual em INGLÊS, rica e concreta, para gerar uma imagem ilustrativa da ideia (cenário, materiais, luz, cores, ângulo). Sem texto, sem letras, sem logotipos na imagem","busca":"3 a 6 palavras de busca em inglês para achar projetos reais","fonte":"estúdio, projeto, marca ou publicação real de onde vem a referência (ou vazio se não houver)"}], '
-    + '"complementos":[{"topico":"nome do tópico do briefing","texto":"o que a pesquisa acrescenta a este tópico que ainda não foi dito","acao":"desdobramento prático"}], '
-    + '"fontes":["url ou nome da fonte consultada"] }\n'
-    + "Regras: exatamente " + n + " itens em 'referencias', sendo pelo menos " + Math.ceil(n*0.6) + " da categoria \"grafica\" "
-    + "(identidade, tipografia, sinalização, embalagem, papelaria, vitrine gráfica, aplicações digitais) e o restante \"arquitetonica\" "
-    + "(fachada, layout, iluminação, materiais, mobiliário, experiência no espaço); 'complementos' com 3 a 5 itens amarrados a tópicos que "
-    + "realmente aparecem no briefing; 'fontes' com o que foi efetivamente consultado (lista vazia se não houve consulta online). "
-    + "Nunca invente fontes: se não pesquisou, deixe 'fontes' vazio. Seja específico ao segmento e coerente com as paletas já definidas.";
+/* liga uma referência da biblioteca à marca específica (nome, segmento,
+   público) sem depender de nenhuma consulta externa */
+function gerarPorqueLocal(a, item){
+  var nome = brandName(), seg = val(a,"segmento") || val(a,"nicho"), pub = val(a,"publico");
+  var partes = [];
+  partes.push(seg ? "conecta com o segmento de " + seg.toLowerCase() + " em que " + nome + " atua" : "pode ser adaptado à realidade de " + nome);
+  if(pub) partes.push("reforça a leitura para o público que você descreveu (" + pub.toLowerCase() + ")");
+  return "Isso " + partes.join(" e ") + ".";
 }
 
-/* ---- execução ---- */
-async function runPesquisa(force){
-  if(state.pesquisaLoading) return;
+/* escolhe 'qtd' referências do segmento (com fallback no genérico se faltar),
+   mantendo a mesma proporção de categorias do schema anterior (~60% gráfica) */
+function selecionarReferenciasLocais(a, qtd){
+  var cat = categorizarNicho(a);
+  var pool = (REFERENCIAS_LOCAIS[cat] || []).slice();
+  if(cat !== "generico") pool = pool.concat(REFERENCIAS_LOCAIS.generico);
+  // embaralha (Fisher-Yates) para variar a cada "Nova pesquisa"
+  for(var i=pool.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=pool[i]; pool[i]=pool[j]; pool[j]=tmp; }
+  var grafica = pool.filter(function(x){return x.categoria==="grafica";});
+  var arquit  = pool.filter(function(x){return x.categoria==="arquitetonica";});
+  var nGraf = Math.max(1, Math.round(qtd*0.6)), nArq = qtd - nGraf;
+  var sel = grafica.slice(0,nGraf).concat(arquit.slice(0,nArq));
+  if(sel.length < qtd) sel = sel.concat(pool.filter(function(x){return sel.indexOf(x)<0;}).slice(0, qtd-sel.length));
+  return { cat:cat, itens: sel.slice(0,qtd).map(function(it){
+    return { titulo:it.titulo, categoria:it.categoria, descricao:it.descricao, aplicar:it.aplicar,
+      fonte:it.fonte, busca:it.busca, porque: gerarPorqueLocal(a, it) };
+  }) };
+}
+
+/* complementos ligados às respostas reais do briefing (não a texto fixo) */
+function montarComplementosLocais(a){
+  var comp = [];
+  var amb = val(a,"ambiente_comunica");
+  if(amb && amb!=="Sim, com clareza"){
+    comp.push({ topico:"Ambiente físico", texto:"Seu briefing indica que o espaço físico ainda não comunica a marca com clareza — as referências de arquitetura acima (iluminação, materiais, sinalização integrada) são pontos de partida concretos para isso.",
+      acao:"Escolha 1 referência de arquitetura acima e avalie como ela se aplicaria no seu espaço atual." });
+  }
+  var idAt = val(a,"identidade_atual");
+  if(idAt && idAt!=="Sim, totalmente"){
+    comp.push({ topico:"Identidade visual", texto:"Como a identidade atual ainda não representa totalmente a marca, as referências gráficas acima (sistemas modulares, paleta, tipografia) ajudam a mapear o que vale repensar primeiro.",
+      acao:"Priorize a referência gráfica mais alinhada à personalidade descrita no briefing." });
+  }
+  if(!comp.length){
+    comp.push({ topico:"Próximo passo", texto:"Com a marca já bem definida, as referências acima servem para testar pequenas evoluções sem perder a consistência já conquistada.",
+      acao:"Escolha 1 referência por vez para não descaracterizar o que já funciona." });
+  }
+  return comp;
+}
+
+/* monta a pesquisa inteira a partir da biblioteca local — instantâneo,
+   sem nenhuma chamada de rede */
+function montarPesquisaLocal(a){
+  var qtd = Math.max(4, Math.min(10, RESEARCH_CONFIG.qtdReferencias||6));
+  var escolha = selecionarReferenciasLocais(a, qtd);
+  var fontes = [];
+  escolha.itens.forEach(function(it){ if(it.fonte && fontes.indexOf(it.fonte)<0) fontes.push(it.fonte); });
+  return {
+    panorama: PANORAMA_LOCAL[escolha.cat] || PANORAMA_LOCAL.generico,
+    referencias: escolha.itens,
+    complementos: montarComplementosLocais(a),
+    fontes: fontes,
+    local: true,
+    ts: Date.now()
+  };
+}
+
+/* ---- execução: instantânea, sempre com resultado, sem rede ---- */
+function runPesquisa(force){
   if(state.result && state.result.pesquisa && !force) return;
-  state.pesquisaLoading = true; state.pesquisaError = ""; render();
-  var prompt = buildPesquisaPrompt(), ultimoErro = null, TENTATIVAS_PESQUISA = 5;
-  // até 5 tentativas completas (busca web + retorno sem busca), com pausas
-  // crescentes — mesma lógica da síntese: roda em segundo plano, então vale
-  // insistir bastante antes de deixar essa parte do relatório sem resposta.
-  for(var tentativa=1; tentativa<=TENTATIVAS_PESQUISA; tentativa++){
-    try{
-      var raw = "", grounded = false;
-      if(RESEARCH_CONFIG.web !== false){
-        try{
-          var w = await aiWebSearch(prompt, 3200);
-          if(w && w.text && String(w.text).trim()){ raw = w.text; grounded = !!w.grounded; }
-        }catch(e){ /* cai para o modo sem busca */ }
-      }
-      if(!raw){ raw = await aiComplete(prompt, 3200); grounded = false; }
-      var txt = String(raw).replace(/```json/gi,"").replace(/```/g,"").trim();
-      var f = txt.indexOf("{"), l = txt.lastIndexOf("}");
-      if(f<0||l<0) throw new Error("formato inesperado");
-      var d = JSON.parse(txt.slice(f,l+1));
-      if(!d || !(d.referencias && d.referencias.length)) throw new Error("nenhuma referência retornada");
-      d.grounded = grounded;
-      d.ts = Date.now();
-      state.result.pesquisa = d;
-      state.pesquisaLoading = false;
-      updateSubmissionResult(state.recId, state.result);
-      render();
-      return;
-    }catch(e){
-      ultimoErro = e;
-      if(tentativa<TENTATIVAS_PESQUISA){
-        var esperasPesquisa = [2000, 4000, 7000, 12000];
-        await new Promise(function(r){ setTimeout(r, esperasPesquisa[Math.min(tentativa-1, esperasPesquisa.length-1)]); });
-      }
-    }
-  }
-  // mesmo com as tentativas, não veio resposta desta vez — sem expor erro
-  // técnico, mas com um jeito simples de tentar de novo (ver renderPesquisa).
-  state.pesquisaLoading = false;
-  state.pesquisaError = "erro";
+  state.result.pesquisa = montarPesquisaLocal(currentAnswers());
+  updateSubmissionResult(state.recId, state.result);
   render();
 }
 
-/* ---- imagem ilustrativa + links de busca ---- */
-function refSeed(str){ var h=0, x=String(str||""); for(var i=0;i<x.length;i++){ h=(h*31 + x.charCodeAt(i))|0; } return Math.abs(h)%99999; }
-function refImgUrl(item){
-  var base = (item.prompt_visual || item.descricao || item.titulo || "design reference").toString().slice(0,320);
-  var pal = ((state.result&&state.result.paletas&&state.result.paletas[0]&&state.result.paletas[0].cores)||[])
-              .slice(0,3).map(function(c){return c.hex;}).join(", ");
-  var q = base + ". Editorial design photography, realistic, high detail, natural light"
-        + (pal ? ", color palette " + pal : "") + ". No text, no letters, no logos, no watermark.";
-  var qs = "?width=" + (RESEARCH_CONFIG.imgW||768) + "&height=" + (RESEARCH_CONFIG.imgH||512)
-         + "&nologo=true&seed=" + refSeed(item.titulo);
-  // gerador de imagem aberto, sem chave; se estiver indisponível o card mostra
-  // "imagem indisponível" e o restante do relatório continua inteiro
-  return "https://image.pollinations.ai/prompt/" + encodeURIComponent(q) + qs;
+/* ---- cartão visual local (sem gerar nem buscar nenhuma imagem) ---- */
+function refVisualHtml(item, idx){
+  var arq = deaccent(String(item.categoria||"")).indexOf("arq")===0;
+  var cores = ((state.result&&state.result.paletas&&state.result.paletas[0]&&state.result.paletas[0].cores)||[]);
+  var c1 = (cores[idx % (cores.length||1)]||{}).hex || (arq ? "#6e2a33" : "#b5562f");
+  var c2 = (cores[(idx+2) % (cores.length||1)]||{}).hex || (arq ? "#3d4832" : "#4c5a3e");
+  return '<div class="ref-img" style="background:linear-gradient(135deg,'+c1+' 0%,'+c2+' 100%)">'
+    + '<span class="ref-icon">'+(arq?'⌂':'◆')+'</span>'
+    + '<span class="ref-cat '+(arq?'arq':'graf')+'">'+(arq?'Arquitetura':'Gráfico')+'</span></div>';
 }
+
+/* ---- links de busca (abrem só se a pessoa clicar — não é o programa
+   acessando nada sozinho, é um atalho para quem quiser ver projetos atuais) ---- */
 function refLinks(item){
   var q = (item.busca || item.titulo || "").toString().trim();
   if(!q) return "";
@@ -1713,43 +1909,21 @@ function refLinks(item){
 /* ---- render ---- */
 function renderPesquisa(idx){
   var r = state.result || {}, P = r.pesquisa;
-  if(!state.pesquisaLoading && !P && !state.pesquisaError) return ""; // ainda não foi tentado
+  if(!P) return "";
   var head = '<div class="block"><h3><span class="idx">'+idx+'</span> Pesquisa de inovação &amp; referências visuais</h3>';
-  var open = '<div class="aiwrap">';
-
-  if(state.pesquisaLoading){
-    return head + open + '<div class="ai-loading"><div class="spin"></div><span>Pesquisando inovações gráficas e arquitetônicas para o seu segmento e montando as referências visuais…</span></div></div></div>';
-  }
-  if(!P){
-    return head + open + '<p class="ai-msg">Não foi possível buscar referências agora. O restante do relatório já é completo por conta própria.</p>'
-      + '<div class="no-print" style="margin-top:12px"><button class="ai-mini primary" data-pesquisa="1">Tentar de novo</button></div></div></div>';
-  }
-
-  var html = head + open;
+  var html = head + '<div class="aiwrap">';
   if(P.panorama) html += '<p class="pq-pan">'+esc(P.panorama)+'</p>';
-  html += P.grounded
-    ? '<p class="pq-src">Referências levantadas em busca online no momento da geração.</p>'
-    : '<p class="pq-src">Sem acesso de busca no momento: referências vindas do repertório da IA — confirme os projetos citados antes de usar como fonte.</p>';
+  html += '<p class="pq-src">Biblioteca local de técnicas e tendências reais de design, com base em premiações e publicações do setor — nada aqui foi buscado na internet para gerar o relatório.</p>';
 
   if(P.referencias && P.referencias.length){
-    html += '<div class="refs">' + P.referencias.map(function(it){
-      var arq = deaccent(String(it.categoria||"")).indexOf("arq")===0;
-      var img = "";
-      if(RESEARCH_CONFIG.imagens !== false){
-        img = '<div class="ref-img"><div class="ph">gerando imagem…</div>'
-            + '<img loading="lazy" alt="Referência ilustrativa: '+esc(it.titulo||"")+'" src="'+esc(refImgUrl(it))+'" '
-            + 'onload="this.classList.add(\'on\');var p=this.parentNode.querySelector(\'.ph\');if(p)p.style.display=\'none\';" '
-            + 'onerror="this.style.display=\'none\';var p=this.parentNode.querySelector(\'.ph\');if(p)p.textContent=\'imagem indisponível\';">'
-            + '<span class="ref-cat '+(arq?'arq':'graf')+'">'+(arq?'Arquitetura':'Gráfico')+'</span></div>';
-      }
+    html += '<div class="refs">' + P.referencias.map(function(it, i){
       var body = '<div class="ref-body"><h4>'+esc(it.titulo||"")+'</h4>';
-      if(!img) body += '<span class="ref-lab">'+(arq?'Arquitetura':'Gráfico')+'</span>';
       if(it.descricao) body += '<p>'+esc(it.descricao)+'</p>';
       if(it.porque)    body += '<p class="why">'+esc(it.porque)+'</p>';
       if(it.aplicar)   body += '<p><span class="ref-lab">Como aplicar</span><br>'+esc(it.aplicar)+'</p>';
       if(it.fonte)     body += '<div class="ref-fonte">Ref.: '+esc(it.fonte)+'</div>';
       body += refLinks(it) + '</div>';
-      return '<div class="ref">'+img+body+'</div>';
+      return '<div class="ref">'+refVisualHtml(it,i)+body+'</div>';
     }).join("") + '</div>';
   }
 
@@ -1762,18 +1936,12 @@ function renderPesquisa(idx){
   }
 
   if(P.fontes && P.fontes.length){
-    html += '<div class="ai-sub"><h5>Fontes consultadas</h5><ul class="pq-fontes">'
-      + P.fontes.map(function(f){
-          var v = String(f||"");
-          return '<li>' + (/^https?:\/\//.test(v) ? '<a href="'+esc(v)+'" target="_blank" rel="noopener">'+esc(v)+'</a>' : esc(v)) + '</li>';
-        }).join("") + '</ul></div>';
+    html += '<div class="ai-sub"><h5>Fontes consultadas na curadoria</h5><ul class="pq-fontes">'
+      + P.fontes.map(function(f){ return '<li>'+esc(String(f||""))+'</li>'; }).join("") + '</ul></div>';
   }
 
-  if(RESEARCH_CONFIG.imagens !== false)
-    html += '<p class="pq-src">As imagens são ilustrações geradas por IA para representar a ideia — use os links de cada card para ver projetos reais.'
-          + ' Se alguma aparecer como “imagem indisponível”, é o gerador aberto fora do ar no momento — os links continuam funcionando.</p>';
-
-  html += '<div class="no-print" style="margin-top:14px"><button class="ai-mini" data-pesquisa="1">↻ Nova pesquisa</button></div>';
+  html += '<p class="pq-src">Os links de cada card (Pinterest, Behance, ArchDaily, Google Imagens) só abrem se você clicar — servem para ver projetos atuais de verdade além desta biblioteca.</p>';
+  html += '<div class="no-print" style="margin-top:14px"><button class="ai-mini" data-pesquisa="1">↻ Sortear outras referências</button></div>';
 
   return html + '</div></div>';
 }
