@@ -1,0 +1,1404 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Sorteio de Briefing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" />
+<style>
+/* Layout: uma máquina de sorteio de plástico claro sobre uma mesa cinza pontilhada.
+   Seis módulos com telas escuras de texto âmbar; o briefing sai impresso como recibo pela fenda inferior. */
+:root{
+  --room:#c6beb7;
+  --room-dot:rgba(60,45,35,.10);
+  --shell:#efece7;
+  --shell-2:#e5e1db;
+  --shell-edge:#d3cdc5;
+  --key:#fbfaf7;
+  --ink:#1f1b18;
+  --ink-2:#6d655e;
+  --screen:#17120f;
+  --amber:#f3a43b;
+  --amber-dim:rgba(243,164,59,.32);
+  --orange:#ec5a2a;
+  --paper:#f3f0ea;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background-color:var(--room);background-image:radial-gradient(var(--room-dot) 1px,transparent 1.2px);background-size:18px 18px;color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 60px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.mono{font-family:var(--f-mono);letter-spacing:.16em;text-transform:uppercase}
+.room{max-width:1080px;margin:0 auto}
+
+/* ── máquina ── */
+.device{position:relative;background:linear-gradient(180deg,#f4f2ee,var(--shell) 40%,#e9e5df);border-radius:26px;padding:18px 22px 30px;
+  box-shadow:inset 0 2px 0 #fff,inset 0 -3px 0 var(--shell-edge),0 2px 0 #bdb5ac,0 30px 50px -20px rgba(40,28,20,.45);z-index:2}
+.screw{position:absolute;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f6f4f0,#cfc8bf);box-shadow:inset 0 0 0 1px #b9b1a7}
+.screw::after{content:"";position:absolute;left:2px;right:2px;top:5.5px;height:1.5px;background:#9d958b;transform:rotate(-35deg)}
+.screw.tl{left:12px;top:12px}.screw.tr{right:12px;top:12px}.screw.bl{left:12px;bottom:12px}.screw.br{right:12px;bottom:12px}
+
+.dev-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:4px 10px 14px}
+.brandl{display:flex;align-items:center;gap:10px}
+.leds{display:flex;gap:4px}
+.leds i{width:7px;height:7px;border-radius:50%;background:var(--orange);box-shadow:0 0 6px rgba(236,90,42,.7)}
+.leds i+i{background:#e9b9a4;box-shadow:none}
+.brandl b{font-family:var(--f-display);font-weight:900;font-size:20px;letter-spacing:.02em}
+.brandl small{font-family:var(--f-mono);font-size:10px;color:var(--ink-2);letter-spacing:.1em}
+.modes{display:flex;align-items:center;gap:10px;font-size:10px}
+.modes>span{color:var(--ink-2)}
+.seg{display:flex;padding:3px;border-radius:999px;background:var(--shell-2);box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+.seg button{border:0;background:transparent;border-radius:999px;padding:5px 12px;font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.seg button.on{background:var(--key);color:var(--ink);box-shadow:0 1px 0 var(--shell-edge),0 2px 4px rgba(0,0,0,.08)}
+
+.cart{display:flex;align-items:center;gap:14px;margin:0 6px 16px}
+.cart>.mono{font-size:10px;color:var(--ink-2);flex:none}
+.cart-slot{flex:1;min-width:0;display:flex;gap:8px;flex-wrap:wrap;background:linear-gradient(180deg,#d6d0c8,#e2ddd6);border-radius:12px;padding:6px 8px;box-shadow:inset 0 2px 4px rgba(0,0,0,.18)}
+.cart-pill{border:0;display:flex;align-items:center;gap:8px;background:#2a2421;color:#f4efe8;border-radius:9px;padding:6px 12px 6px 6px;font-family:var(--f-mono);font-size:10.5px;font-weight:600;letter-spacing:.12em;box-shadow:0 2px 0 #0f0c0a;transition:transform .12s}
+.cart-pill em{font-style:normal;background:#f4efe8;color:#2a2421;border-radius:999px;padding:1px 8px;font-size:9.5px}
+.cart-pill.on{box-shadow:0 2px 0 #0f0c0a,inset 0 -3px 0 var(--orange);transform:translateY(-1px)}
+.cart-pill:not(.on){opacity:.72}
+
+/* módulos */
+.mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mods.exp{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:880px){.mods{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:580px){.mods,.mods.exp{grid-template-columns:minmax(0,1fr)}}
+.mod{background:var(--shell-2);border-radius:18px;padding:12px;min-width:0;box-shadow:inset 0 1px 3px rgba(0,0,0,.10),0 1px 0 #fff}
+.mod-h{display:flex;justify-content:space-between;align-items:center;padding:2px 6px 10px;font-size:10.5px;font-weight:600}
+.trava{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--ink-2)}
+.led{width:8px;height:8px;border-radius:50%;background:#4a433e;box-shadow:inset 0 1px 1px rgba(0,0,0,.5)}
+.led.on{background:#7fb36a;box-shadow:0 0 8px rgba(127,179,106,.9)}
+.grp{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:10.5px;font-weight:600;color:var(--ink-2);padding:6px 6px 0}
+.grp::after{content:"";flex:1;height:1px;background:var(--shell-edge)}
+.grp:not(:first-child){margin-top:10px}
+.key:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:0 1px 0 #cdc6bd}
+.mod.locked .led{background:var(--orange);box-shadow:0 0 8px rgba(236,90,42,.9)}
+.scr{position:relative;height:190px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#30261f 0%,#1b1511 58%,#0f0c0a 100%);box-shadow:inset 0 0 0 2px #0b0908,inset 0 6px 18px rgba(0,0,0,.6);color:var(--amber);display:flex;flex-direction:column;padding:12px 14px}
+.scr::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);mix-blend-mode:screen}
+.scr-top,.scr-bot{display:flex;justify-content:space-between;gap:8px;font-family:var(--f-mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber-dim);position:relative;z-index:1}
+.scr-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:0;position:relative;z-index:1}
+.amb{font-family:var(--f-mono);font-weight:600;font-size:17px;line-height:1.25;text-shadow:0 0 14px rgba(243,164,59,.55),0 0 2px rgba(243,164,59,.8);overflow-wrap:anywhere;text-wrap:balance}
+.amb.xl{font-size:26px}
+.amb-sub{font-family:var(--f-mono);font-size:10px;color:var(--amber-dim);letter-spacing:.08em}
+.scr .pal{display:flex;width:100%;height:74px;gap:4px}
+.scr .pal span{flex:1;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.scr canvas{width:100%;height:96px;border-radius:6px;display:block;opacity:.95}
+.scr.spin .scr-mid{animation:jit .09s steps(2) infinite}
+.scr.spin::before{content:"";position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(0deg,rgba(243,164,59,.06) 0 2px,transparent 2px 4px);animation:roll .25s linear infinite}
+@keyframes jit{50%{transform:translateX(1px);opacity:.75}}
+@keyframes roll{to{background-position:0 8px}}
+.used{color:var(--amber)}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.key{border:0;border-radius:11px;padding:11px 8px;background:linear-gradient(180deg,#fff,#f2efea);font-family:var(--f-mono);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 2px 0 #cdc6bd,0 4px 10px rgba(60,40,30,.10);transition:transform .08s,box-shadow .08s}
+.key:active,.key.down{transform:translateY(2px);box-shadow:0 0 0 #cdc6bd,0 1px 3px rgba(60,40,30,.12)}
+.key svg{width:14px;height:14px}
+.mod.locked .key[data-lock]{background:linear-gradient(180deg,#2a2421,#1f1a18);color:#f4efe8;box-shadow:0 2px 0 #0f0c0a}
+
+/* console */
+.console{display:flex;align-items:center;gap:20px;margin-top:22px;padding:20px 10px 0;border-top:1px solid var(--shell-edge)}
+.spk{width:120px;height:62px;flex:none;background-image:radial-gradient(#b1a99f 1.6px,transparent 2px);background-size:11px 11px}
+.lcd-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.lcd{display:flex;justify-content:space-between;gap:12px;background:#15110e;border-radius:9px;padding:10px 14px;box-shadow:inset 0 2px 6px rgba(0,0,0,.6),0 1px 0 #fff;font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);text-shadow:0 0 8px rgba(243,164,59,.5);min-width:0}
+.lcd span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lcd #lcd-msg{flex:0 1 auto}
+.lcd .dim{flex:1 1 0;min-width:0;text-align:right}
+.lcd .dim{color:var(--amber-dim);text-shadow:none;font-size:9.5px;align-self:center}
+.tog{display:flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;color:var(--ink);cursor:pointer;user-select:none}
+.tog input{position:absolute;opacity:0;width:1px;height:1px}
+.tog .sw{width:40px;height:22px;border-radius:999px;background:#cfc8bf;box-shadow:inset 0 1px 3px rgba(0,0,0,.25);position:relative;flex:none;transition:background .15s}
+.tog .sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#f4f2ee;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}
+.tog input:checked+.sw{background:var(--orange)}
+.tog input:checked+.sw::after{left:21px}
+.tog input:focus-visible+.sw{outline:2px solid var(--orange);outline-offset:2px}
+.btn-print{border:0;flex:none;display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#2f2926,#1d1917);color:#f4efe8;border-radius:12px;padding:16px 22px;font-family:var(--f-mono);font-weight:700;font-size:12px;letter-spacing:.16em;box-shadow:0 3px 0 #0c0a09,0 8px 16px rgba(0,0,0,.25);transition:transform .08s,box-shadow .08s}
+.btn-print:active{transform:translateY(3px);box-shadow:0 0 0 #0c0a09,0 3px 8px rgba(0,0,0,.25)}
+.btn-print svg{width:17px;height:17px}
+.big-wrap{flex:none;width:118px;height:118px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#ddd7cf 55%,#cfc8bf 56%,#e9e4de 70%);box-shadow:inset 0 2px 4px rgba(0,0,0,.18),0 1px 0 #fff}
+.btn-big{border:0;width:96px;height:96px;border-radius:50%;color:#fff3ea;font-family:var(--f-mono);font-weight:700;font-size:12px;letter-spacing:.16em;
+  background:radial-gradient(circle at 38% 30%,#ff8a5c,#ee5a27 55%,#c9431a 100%);box-shadow:0 5px 0 #a8360f,0 10px 18px rgba(170,60,20,.45),inset 0 2px 2px rgba(255,255,255,.35);transition:transform .08s,box-shadow .08s}
+.btn-big:active,.btn-big.down{transform:translateY(4px);box-shadow:0 1px 0 #a8360f,0 4px 10px rgba(170,60,20,.4),inset 0 2px 2px rgba(255,255,255,.3)}
+@media (max-width:760px){
+  .console{flex-wrap:wrap;gap:16px}
+  .spk{display:none}
+  .lcd-col{flex-basis:100%}
+  .btn-print{flex:1;justify-content:center}
+  .big-wrap{width:104px;height:104px}.btn-big{width:84px;height:84px}
+}
+.slot{margin:26px auto 0;width:66%;height:12px;border-radius:999px;background:#1a1614;box-shadow:inset 0 3px 4px rgba(0,0,0,.7),0 1px 0 #fff}
+.arch-tab{position:absolute;right:28px;bottom:-16px;border:0;background:var(--shell);border-radius:0 0 12px 12px;padding:8px 14px;font-family:var(--f-mono);font-size:10px;letter-spacing:.16em;display:flex;gap:8px;align-items:center;box-shadow:0 6px 10px -4px rgba(0,0,0,.25),inset 0 -2px 0 var(--shell-edge)}
+.arch-tab svg{width:14px;height:14px}
+
+/* arquivo */
+.arch{background:var(--shell-2);border-radius:18px;padding:16px;box-shadow:inset 0 1px 3px rgba(0,0,0,.10)}
+.arch h2{margin:0 0 12px;font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;color:var(--ink-2)}
+.arch-list{display:flex;flex-direction:column;gap:8px}
+.arch-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--key);border-radius:12px;padding:10px 12px;box-shadow:0 1px 0 #d6d0c8}
+.arch-row .no{font-family:var(--f-mono);font-size:11px;color:var(--orange);font-weight:700}
+.arch-row b{font-family:var(--f-display);font-size:15px;display:block}
+.arch-row small{color:var(--ink-2);font-size:12px}
+.arch-row .sw5{display:flex;gap:2px;margin-top:4px}.arch-row .sw5 i{width:16px;height:8px;border-radius:2px}
+.arch-row .acts{display:flex;gap:6px}
+.mini{border:0;border-radius:8px;padding:7px 10px;background:linear-gradient(180deg,#fff,#f0ede8);font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 2px 0 #cdc6bd}
+.empty{font-family:var(--f-mono);font-size:11px;color:var(--ink-2);padding:30px 10px;text-align:center;letter-spacing:.1em}
+
+/* ── recibo ── */
+.feed{position:relative;max-width:640px;margin:-2px auto 0;overflow:hidden;padding:0 4px 30px;z-index:1}
+.receipt{position:relative;background:var(--paper);color:var(--ink);padding:34px 38px 46px;box-shadow:0 14px 30px -10px rgba(40,28,20,.35);
+  --zz:12px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/var(--zz) 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/var(--zz) 100%}
+.receipt.printing{animation:feed 2.2s steps(22,end) both}
+@keyframes feed{from{transform:translateY(-100%)}to{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.receipt.printing{animation:none}.scr.spin .scr-mid,.scr.spin::before{animation:none}}
+.r-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:12px;border-bottom:1.5px solid var(--ink);margin-bottom:20px}
+.r-head .t{font-family:var(--f-mono);font-weight:700;font-size:13px;letter-spacing:.12em}
+.r-head .t i{display:block;width:7px;height:7px;border-radius:50%;background:var(--orange);margin-top:8px}
+.r-head .m{font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;text-align:right;color:var(--ink-2);line-height:1.6;font-variant-numeric:tabular-nums}
+.r-sec{margin-bottom:20px;break-inside:avoid}
+.r-k{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:0 0 4px}
+.r-k b{color:var(--orange);font-weight:600}
+.r-v{font-family:var(--f-display);font-weight:600;font-size:26px;line-height:1.15;margin:0;overflow-wrap:anywhere}
+.r-name{font-size:52px;line-height:1.02;font-weight:800;margin:0;overflow-wrap:anywhere}
+.r-p{font-size:13.5px;line-height:1.55;margin:6px 0 0;max-width:62ch}
+.r-sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
+.r-sw div{height:70px;border-radius:9px;display:flex;align-items:flex-end;padding:7px;font-family:var(--f-mono);font-size:10px;font-weight:600;cursor:copy;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.r-roles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:4px;font-family:var(--f-mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.mock{border-radius:12px;overflow:hidden;margin-top:8px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.mock-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font-family:var(--f-display);font-weight:800;font-size:15px}
+.mock-bar span{font-family:var(--f-mono);font-size:9.5px;font-weight:600;letter-spacing:.16em}
+.mock-body{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;border-bottom:6px solid}
+.mock-body .aa{font-size:30px;line-height:1;font-weight:700}
+.mock-body small{display:block;font-size:12px;margin-top:4px}
+.mock-btn{border-radius:999px;padding:8px 16px;font-family:var(--f-mono);font-size:10px;font-weight:700;letter-spacing:.14em;flex:none}
+.r-cap{font-family:var(--f-mono);font-size:10px;color:var(--ink-2);margin-top:8px;letter-spacing:.04em}
+.ctr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.ctr div{border-radius:9px;padding:10px 12px;display:flex;justify-content:space-between;align-items:flex-end;gap:6px}
+.ctr b{font-size:22px;line-height:1;font-family:var(--f-display)}
+.ctr small{font-family:var(--f-mono);font-size:9.5px;text-align:right;line-height:1.35}
+.r-sec canvas{width:100%;height:130px;display:block;border-radius:10px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-family:var(--f-mono);font-size:10px;letter-spacing:.06em;border:1px solid #cfc8bf;border-radius:999px;padding:2px 9px}
+.r-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin-top:8px;font-size:13px}
+.r-dl dt{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);padding-top:3px}
+.r-dl dd{margin:0}
+.r-lead{font-size:14px;line-height:1.55;margin:-6px 0 20px;max-width:62ch}
+.r-band{font-family:var(--f-mono);font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:7px 12px;border-radius:6px;margin:26px 0 16px;break-after:avoid}
+.tbl{overflow-x:auto;margin-top:6px}
+.prog{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.prog th,.prog td{padding:5px 0;border-bottom:1px dashed #cfc8bf;text-align:left}
+.prog th:last-child,.prog td:last-child{text-align:right;padding-left:14px;white-space:nowrap}
+.prog thead th{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:500;border-bottom:1.5px solid var(--ink)}
+.prog tfoot td{color:var(--ink-2)}
+.prog tr.tot td{color:var(--ink);font-weight:700;border-bottom:0;border-top:1.5px solid var(--ink)}
+.plain{margin:0;padding-left:16px}
+.plain li{margin:1px 0}
+.warn{color:#b23a17;font-weight:600}
+.r-dl a{color:inherit;text-decoration-color:var(--orange);text-underline-offset:2px}
+.r-hint{font-family:var(--f-mono);font-size:10px;color:var(--ink-2);letter-spacing:.04em;margin:0 0 6px}
+.typo{font-size:44px;line-height:1.05;margin:6px 0 4px;overflow-wrap:anywhere}
+.r-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media (max-width:560px){.r-two{grid-template-columns:minmax(0,1fr)}.receipt{padding:26px 20px 40px}.r-name{font-size:40px}.ctr{grid-template-columns:minmax(0,1fr)}}
+.checks{list-style:none;margin:6px 0 0;padding:0;font-size:13px;columns:2;column-gap:20px}
+@media (max-width:560px){.checks{columns:1}}
+.checks li{display:flex;gap:8px;padding:3px 0;break-inside:avoid}
+.checks li::before{content:"";flex:none;width:11px;height:11px;border:1.5px solid var(--ink);border-radius:2px;margin-top:4px}
+.rule{border:1.5px dashed var(--ink);border-radius:8px;padding:10px 14px;font-family:var(--f-display);font-weight:600;font-size:15px;margin-top:6px}
+.notes{min-height:84px;border:1px solid #d6cfc6;border-radius:8px;padding:10px 12px;font-size:13px;margin-top:6px;background:repeating-linear-gradient(to bottom,transparent 0 23px,#e2dcd3 23px 24px);line-height:24px;outline:none}
+.notes:empty::before{content:attr(data-ph);color:#a69d93}
+.r-acts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.r-foot{margin-top:18px;padding-top:10px;border-top:1px dashed #bdb5ab;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.14em;color:var(--ink-2);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;text-transform:uppercase}
+.foot-note{text-align:center;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.16em;color:#7f766e;margin-top:10px;text-transform:uppercase}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(16px);background:#1f1a18;color:#f4efe8;padding:10px 18px;border-radius:999px;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;opacity:0;pointer-events:none;transition:.2s;z-index:20}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* impressão: só o recibo */
+@page{size:A4;margin:12mm}
+@media print{
+  html,body{background:#fff!important;padding:0}
+  .device,.foot-note,.no-print,.toast{display:none!important}
+  .feed{max-width:none;margin:0;padding:0;overflow:visible}
+  .receipt{box-shadow:none;background:#fff;padding:0;-webkit-mask:none;mask:none;animation:none!important;transform:none!important}
+  .notes{border-color:#bbb}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="room">
+  <main class="device" id="device">
+    <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+    <header class="dev-top">
+      <div class="brandl"><span class="leds"><i></i><i></i></span><b>FERRABISK</b><small>FB-1</small></div>
+      <div class="modes mono"><span>Modo</span><div class="seg" role="tablist"><button type="button" class="on" data-view="sorteio" id="v-sorteio">Sorteio</button><button type="button" data-view="arquivo" id="v-arquivo">Arquivo</button></div></div>
+    </header>
+    <div class="cart">
+      <span class="mono">Cartucho</span>
+      <div class="cart-slot">
+        <button type="button" class="cart-pill on" data-cart="full" id="cart-full"><em>MRC</em>MARCA</button>
+        <button type="button" class="cart-pill" data-cart="exp" id="cart-exp"><em>EXP</em>MARCA EXPRESSO</button>
+        <button type="button" class="cart-pill" data-cart="arq" id="cart-arq"><em>ARQ</em>ARQUITETURA</button>
+        <button type="button" class="cart-pill" data-cart="int" id="cart-int"><em>INT</em>MARCA + ARQUITETURA</button>
+      </div>
+    </div>
+    <section class="mods" id="mods" aria-live="polite"></section>
+    <section class="arch" id="arch" hidden></section>
+    <div class="console">
+      <div class="spk" aria-hidden="true"></div>
+      <div class="lcd-col">
+        <div class="lcd"><span id="lcd-msg">Pronto · aperte sortear</span><span class="dim" id="lcd-combos"></span></div>
+        <label class="tog" for="opt-remove"><input type="checkbox" id="opt-remove" /><span class="sw"></span>REMOVER SORTEADOS AO IMPRIMIR</label>
+      </div>
+      <button type="button" class="btn-print" id="btn-print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>IMPRIMIR BRIEFING</button>
+      <div class="big-wrap"><button type="button" class="btn-big" id="btn-roll">SORTEAR</button></div>
+    </div>
+    <div class="slot" aria-hidden="true"></div>
+    <button type="button" class="arch-tab" id="arch-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></svg>ARQUIVO · <b id="arch-n">0</b></button>
+  </main>
+  <div class="feed" id="feed"><article class="receipt" id="receipt" hidden></article></div>
+  <p class="foot-note">Ferrabisk Estúdio · laboratório de marca e arquitetura · sorteie, trave, integre, imprima</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var PRODUTOS = [
+ {n:"Cafeteria de cafés especiais",c:"alimento",d:"Torra os próprios grãos e serve métodos filtrados num balcão aberto, onde o cliente conversa com o barista."},
+ {n:"Padaria de fermentação natural",c:"alimento",d:"Pães de longa fermentação, assados de madrugada e vendidos até acabar."},
+ {n:"Sorveteria de frutas brasileiras",c:"alimento",d:"Sorvetes e picolés de cupuaçu, cajá, umbu, jabuticaba e outras frutas nativas."},
+ {n:"Food truck de comida nordestina",c:"alimento",d:"Baião de dois, tapioca e carne de sol servidos em eventos e feiras de rua."},
+ {n:"Chocolate bean-to-bar",c:"alimento",d:"Chocolate feito do grão à barra com cacau de pequenos produtores do sul da Bahia."},
+ {n:"Restaurante vegano de bairro",c:"alimento",d:"Prato do dia, marmitas da semana e um salão pequeno com mesas compartilhadas."},
+ {n:"Marca de temperos e especiarias",c:"alimento",d:"Blends de temperos secos em potes de vidro, vendidos online e em empórios."},
+ {n:"Hamburgueria artesanal",c:"alimento",d:"Hambúrguer smash, batata rústica e molhos da casa, com forte operação de delivery."},
+ {n:"Doceria de bolos afetivos",c:"alimento",d:"Bolos caseiros de receita de família, vendidos por fatia e sob encomenda."},
+ {n:"Empório de queijos artesanais",c:"alimento",d:"Queijos de pequenos produtores mineiros, com degustação e curadoria."},
+ {n:"Cervejaria artesanal",c:"bebida",d:"Microcervejaria com taproom e rótulos sazonais de produção limitada."},
+ {n:"Kombucha orgânica",c:"bebida",d:"Kombucha fermentada em pequenos lotes, com sabores de frutas e ervas."},
+ {n:"Cachaça de alambique",c:"bebida",d:"Cachaça envelhecida em madeiras brasileiras como amburana e bálsamo."},
+ {n:"Água mineral com gás",c:"bebida",d:"Água de fonte serrana, em lata reciclável, posicionada como bebida de estilo."},
+ {n:"Vinícola boutique",c:"bebida",d:"Vinhos de altitude em produção pequena, com enoturismo e loja na vinícola."},
+ {n:"Chá gelado funcional",c:"bebida",d:"Chás prontos para beber, sem açúcar, com ingredientes como hibisco e gengibre."},
+ {n:"Cosméticos veganos",c:"beleza",d:"Linha de cuidados para a pele com ativos botânicos e embalagens refil."},
+ {n:"Barbearia clássica",c:"beleza",d:"Corte, barba com toalha quente e um bar de café no salão."},
+ {n:"Perfumaria autoral",c:"beleza",d:"Fragrâncias inspiradas em lugares e memórias brasileiras, em frascos numerados."},
+ {n:"Estúdio de unhas",c:"beleza",d:"Nail art, esmaltação em gel e um ambiente pensado para fotos."},
+ {n:"Sabonetes artesanais",c:"beleza",d:"Sabonetes de processo a frio, cortados à mão e embrulhados em papel."},
+ {n:"Skincare para pele negra",c:"beleza",d:"Produtos desenvolvidos para as necessidades da pele negra, da limpeza ao protetor."},
+ {n:"Moda sustentável",c:"moda",d:"Roupas de algodão orgânico, produção local e coleções pequenas."},
+ {n:"Tênis urbano",c:"moda",d:"Tênis de produção nacional com design inspirado na rua e no skate."},
+ {n:"Joalheria contemporânea",c:"moda",d:"Joias autorais em prata e pedras brasileiras, feitas à mão em ateliê."},
+ {n:"Moda praia",c:"moda",d:"Biquínis e sungas com estampas exclusivas e tecido de fio reciclado."},
+ {n:"Brechó com curadoria",c:"moda",d:"Peças de segunda mão selecionadas, vendidas na loja física e em drops online."},
+ {n:"Óculos de madeira",c:"moda",d:"Armações feitas de madeira de reflorestamento, montadas à mão."},
+ {n:"App de finanças pessoais",c:"tech",d:"Aplicativo que organiza gastos e metas com uma linguagem sem jargão bancário."},
+ {n:"Startup de energia solar",c:"tech",d:"Instalação e assinatura de energia solar para casas e pequenos comércios."},
+ {n:"Fones de ouvido",c:"tech",d:"Fones sem fio de boa qualidade sonora com preço acessível."},
+ {n:"Plataforma de cursos online",c:"tech",d:"Cursos curtos de habilidades criativas com professores brasileiros."},
+ {n:"App de meditação",c:"tech",d:"Meditações guiadas em português, com trilhas para sono, foco e ansiedade."},
+ {n:"Escritório de arquitetura",c:"servico",d:"Projetos residenciais e comerciais com foco em materiais naturais e luz."},
+ {n:"Clínica veterinária",c:"servico",d:"Atendimento para cães e gatos, com consultório tranquilo e equipe de plantão."},
+ {n:"Estúdio de yoga",c:"servico",d:"Aulas em turmas pequenas, de iniciantes a avançados, com uma sala cheia de plantas."},
+ {n:"Academia de boxe",c:"servico",d:"Treinos de boxe e condicionamento para quem nunca lutou."},
+ {n:"Coworking criativo",c:"servico",d:"Espaço de trabalho para designers, fotógrafos e produtores, com estúdio de fotos."},
+ {n:"Consultório de psicologia",c:"servico",d:"Atendimento presencial e online, com abordagem acolhedora e sem formalismo."},
+ {n:"Escola de idiomas",c:"servico",d:"Aulas de conversação em grupos pequenos, com foco em viagens e trabalho."},
+ {n:"Agência de turismo de aventura",c:"servico",d:"Roteiros de trilha, escalada e canoagem em parques nacionais."},
+ {n:"Lavanderia self-service",c:"servico",d:"Lavanderia de autoatendimento aberta 24 horas, com café e wi-fi."},
+ {n:"Festival de música independente",c:"cultura",d:"Festival de dois dias com bandas autorais, feira de discos e comida de rua."},
+ {n:"Livraria com café",c:"cultura",d:"Livraria de bairro com curadoria afetiva, clube de leitura e café."},
+ {n:"Editora de livros infantis",c:"cultura",d:"Livros ilustrados para crianças de 3 a 8 anos, com autores brasileiros."},
+ {n:"Podcast de ciência",c:"cultura",d:"Episódios semanais que explicam ciência do dia a dia com humor."},
+ {n:"Teatro de bairro",c:"cultura",d:"Teatro de 120 lugares com programação de peças, stand-up e oficinas."},
+ {n:"Galeria de arte jovem",c:"cultura",d:"Galeria que lança artistas em início de carreira e vende obras acessíveis."},
+ {n:"Floricultura e plantas",c:"casa",d:"Plantas, vasos e arranjos, com entregas por assinatura."},
+ {n:"Velas aromáticas",c:"casa",d:"Velas de cera vegetal em recipientes de cerâmica reutilizáveis."},
+ {n:"Móveis de design",c:"casa",d:"Móveis de madeira maciça com desenho autoral e marcenaria local."},
+ {n:"Cerâmica artesanal",c:"casa",d:"Louças de cerâmica de alta temperatura feitas no torno, peça a peça."},
+ {n:"Ração natural para pets",c:"pet",d:"Alimentação natural congelada para cães e gatos, entregue por assinatura."},
+ {n:"Hotel para cães",c:"pet",d:"Hospedagem e creche para cães, com área verde e câmeras para os tutores."},
+ {n:"Brinquedos educativos de madeira",c:"infantil",d:"Brinquedos de madeira certificada que estimulam o brincar livre."}
+];
+
+var ENTREGAVEIS = {
+ base:["Logotipo principal","Versões secundárias e símbolo reduzido","Paleta aplicada com proporções de uso","Sistema tipográfico com hierarquia","Padrão gráfico a partir do grafismo sorteado"],
+ alimento:["Embalagem para viagem","Cardápio","Letreiro de fachada","Avental e uniforme","Sacola de papel","Adesivo de lacre"],
+ bebida:["Rótulo principal","Caixa ou embalagem coletiva","Copo ou taça personalizada","Material de ponto de venda","Tampa ou lacre"],
+ beleza:["Embalagem primária (frasco ou pote)","Etiqueta de produto","Cartão de visita","Post para redes sociais","Caixa de presente"],
+ moda:["Etiqueta e tag de roupa","Sacola","Embalagem de envio","Post para redes sociais","Lookbook (capa)"],
+ tech:["Ícone do aplicativo","Tela de abertura","Favicon","Post de lançamento","Página inicial (primeira dobra)"],
+ servico:["Cartão de visita","Placa de fachada","Papelaria (papel timbrado e envelope)","Post para redes sociais","Sinalização interna"],
+ cultura:["Cartaz","Ingresso ou pulseira","Post para redes sociais","Camiseta","Capa ou vinheta"],
+ casa:["Embalagem","Etiqueta de produto","Sacola","Página inicial (primeira dobra)","Cartão de agradecimento"],
+ pet:["Embalagem","Tag de coleira","Post para redes sociais","Adesivo para carro","Fachada"],
+ infantil:["Embalagem","Adesivos","Manual de brincar","Etiqueta","Post para redes sociais"]
+};
+
+var NOMES = ["Brasa","Moinho Alto","Tramela","Vinco","Saíra","Cambuí","Nimbo","Quintal Sete","Mirante","Fiandeira","Araçá","Trama Viva","Baobá","Lúmina","Oca","Pitanga","Sereno","Maré Cheia","Cobre & Sal","Tangerina","Folha Seca","Ondina","Caju Elétrico","Luzia","Magnólia","Grão Fino","Ébano","Ipê Roxo","Raiz Quadrada","Bruma","Coral","Ventania","Zéfiro","Orla","Selva Urbana","Âmbar","Tinta Fresca","Nó Cego","Cacimba","Jambo","Pirilampo","Andorinha","Sal Grosso","Bicho-Preguiça","Garoa","Cordel","Alfazema","Caramujo","Fagulha","Lontra","Mandacaru","Arapuca","Quebra-Mar","Flamboyant","Ateliê Pólen","Siriema","Vagalume","Taioba","Rosa dos Ventos","Bem-te-vi","Carambola","Ouriço","Manjericão","Estrela d'Alva","Juá","Gaivota","Lua Nova","Pé de Moleque","Carmim","Urucum","Capim-Santo","Sabiá","Fubá","Tucumã","Quaresmeira","Cata-vento","Lajedo","Breu","Serrote","Muiraquitã","Jacarandá","Arrebol","Aluvião","Miçanga","Paralelo 23","Norte Claro","Vila Neblina","Cangote","Fruta-pão","Oficina Ímã"];
+
+var PAPEIS = ["Primária","Secundária","Destaque","Neutro claro","Neutro escuro"];
+
+var GRAFISMOS = [
+ {n:"Pontos modulares",k:"dots",d:"Grade regular de círculos que cria ritmo e ordem.",x:"Varie o tamanho dos pontos para formar a inicial da marca."},
+ {n:"Listras diagonais",k:"stripes",d:"Faixas inclinadas que transmitem energia e movimento.",x:"Use as listras como faixa de borda em embalagens e posts."},
+ {n:"Ondas contínuas",k:"waves",d:"Linhas sinuosas que remetem a fluidez, água e som.",x:"Faça uma onda virar o sublinhado do logotipo."},
+ {n:"Curvas de nível",k:"contour",d:"Linhas topográficas que falam de território e origem.",x:"Desenhe as curvas a partir do contorno real de um lugar ligado ao produto."},
+ {n:"Retícula halftone",k:"halftone",d:"Pontos de impressão que viram textura gráfica.",x:"Aplique a retícula sobre fotos para unificar imagens diferentes."},
+ {n:"Formas orgânicas recortadas",k:"blobs",d:"Manchas fluidas como recortes de papel colorido.",x:"Crie uma biblioteca de 6 formas e combine como um quebra-cabeça."},
+ {n:"Módulos truchet",k:"truchet",d:"Quartos de círculo girados que formam caminhos.",x:"Gire os módulos para escrever o nome da marca."},
+ {n:"Blocos geométricos",k:"bauhaus",d:"Círculos, meios-círculos e quadrados combinados num grid.",x:"Monte o símbolo com no máximo três blocos."},
+ {n:"Arcos concêntricos",k:"arcs",d:"Faixas em arco, com sabor retrô e camadas de cor.",x:"Use um arco como moldura para fotos e textos curtos."},
+ {n:"Cruzes de grid",k:"cross",d:"Sinais de soma em grade, vocabulário de precisão.",x:"Use as cruzes como marcas de alinhamento nas peças."},
+ {n:"Pontilhismo granulado",k:"stipple",d:"Textura de partículas que lembra estêncil e risografia.",x:"Use o granulado para dar sombra e volume a formas chapadas."},
+ {n:"Linhas de peso variável",k:"lines",d:"Paralelas que engrossam e afinam, criando vibração óptica.",x:"Faça as linhas desenharem um relevo ou um rosto."},
+ {n:"Pinceladas expressivas",k:"brush",d:"Gestos manuais com textura de cerdas.",x:"Pinte à mão, digitalize e vetorize um conjunto de traços."},
+ {n:"Florais simplificados",k:"flowers",d:"Flores geométricas de arte popular.",x:"Crie uma flor-símbolo a partir das letras do nome."},
+ {n:"Azulejaria modular",k:"tiles",d:"Padrão de simetria rotacional que se repete em módulos.",x:"Desenhe um único módulo de 4 cantos que sirva de padrão infinito."},
+ {n:"Zigue-zague",k:"zigzag",d:"Ritmo de tecelagem e cestaria.",x:"Use o zigue-zague como divisor entre seções."},
+ {n:"Rabiscos à mão livre",k:"scribble",d:"Linhas espontâneas que trazem leveza e humor.",x:"Rabisque por cima de fotos e do próprio logotipo."},
+ {n:"Círculos concêntricos",k:"circles",d:"Anéis que sugerem foco, alvo e propagação.",x:"Faça os anéis pulsarem em versões animadas."},
+ {n:"Triângulos tesselados",k:"triangles",d:"Facetas que lembram cristais e tecidos.",x:"Use cores da paleta para criar luz e sombra nas facetas."},
+ {n:"Xadrez vichy",k:"checker",d:"Quadriculado de toalha, tradição e afeto.",x:"Aplique em papel de embrulho e fundos de foto."},
+ {n:"Grade técnica",k:"grid",d:"Linhas finas de planta baixa e construção.",x:"Mostre o grid de construção do logo como parte da identidade."},
+ {n:"Brilhos e estrelas",k:"stars",d:"Pequenos brilhos de quatro pontas, clima de celebração.",x:"Use poucos brilhos como pontuação em peças de lançamento."},
+ {n:"Letra recortada",k:"letter",d:"A inicial da marca ampliada e cortada pela borda.",x:"Use a letra em escala gigante como fundo de capas e fachada."},
+ {n:"Formas translúcidas sobrepostas",k:"overlap",d:"Camadas em multiplicação que criam cores novas.",x:"Explore as cores que surgem da sobreposição como cores extras."},
+ {n:"Escamas",k:"scales",d:"Repetição de semicírculos, como escamas e telhas.",x:"Alterne as cores das escamas para criar degradês em blocos."},
+ {n:"Raios de sol",k:"sunburst",d:"Raios que se expandem a partir de um ponto, otimismo.",x:"Posicione o centro dos raios atrás do logotipo."},
+ {n:"Linhas de fluxo",k:"flow",d:"Campos de linhas que seguem uma corrente invisível.",x:"Faça o fluxo convergir para o produto em fotos e banners."},
+ {n:"Mosaico de pixels",k:"pixels",d:"Quadrados que remetem ao digital e ao bordado de ponto cruz.",x:"Redesenhe o símbolo numa grade de 12 × 12 pixels."}
+];
+
+var REFERENCIAS = [
+ {n:"Bauhaus",p:"Alemanha, 1919–1933",t:["formas primárias","funcionalismo","cores primárias","sem serifa"],o:"Cartazes da escola, móveis tubulares e estudos de cor."},
+ {n:"Escola Suíça",p:"Suíça, anos 1950–60",t:["grid rigoroso","assimetria","grotescas","fotografia objetiva"],o:"Cartazes de concertos e de exposições com grids visíveis."},
+ {n:"Art Déco",p:"Europa e EUA, anos 1920–30",t:["geometria ornamental","simetria","luxo","metais"],o:"Fachadas, letreiros de cinema e cartazes de transatlânticos."},
+ {n:"Art Nouveau",p:"Europa, 1890–1910",t:["linhas orgânicas","natureza","ornamento","curvas"],o:"Cartazes litográficos, grades de ferro e vitrais."},
+ {n:"Construtivismo russo",p:"Rússia, anos 1910–20",t:["diagonais","vermelho e preto","fotomontagem","tipografia em bloco"],o:"Cartazes de cinema e livros com fotomontagem."},
+ {n:"Concretismo brasileiro",p:"Brasil, anos 1950",t:["geometria","ritmo visual","poesia concreta","economia de meios"],o:"Poemas concretos e pinturas geométricas brasileiras."},
+ {n:"Tropicália",p:"Brasil, 1967–68",t:["cores saturadas","colagem","antropofagia","psicodelia"],o:"Capas de discos do movimento e cartazes de festivais."},
+ {n:"Modernismo brasileiro",p:"Brasil, a partir de 1922",t:["cores da terra","formas simplificadas","identidade nacional","antropofagia"],o:"Pinturas, capas de revistas e ilustrações do período."},
+ {n:"Memphis",p:"Itália, anos 1980",t:["padrões lúdicos","cores vibrantes","formas soltas","humor"],o:"Móveis, tecidos e objetos do grupo."},
+ {n:"Psicodelia dos anos 60",p:"EUA e Reino Unido, anos 1960",t:["letras derretidas","contraste vibrante","ornamento","ilusão"],o:"Cartazes de shows e capas de discos."},
+ {n:"Pop Art",p:"EUA e Reino Unido, anos 1950–60",t:["cultura de massa","retícula","cores chapadas","repetição"],o:"Serigrafias, quadrinhos e embalagens de supermercado."},
+ {n:"Op Art",p:"Europa, anos 1960",t:["ilusão óptica","preto e branco","vibração","repetição"],o:"Pinturas e tecidos com padrões ópticos."},
+ {n:"Brutalismo digital",p:"Internet, anos 2010–",t:["crueza","tipografia enorme","layout sem polimento","contraste"],o:"Sites experimentais e portfólios de estúdios independentes."},
+ {n:"Estética Y2K",p:"1998–2003",t:["cromados","bolhas","futuro otimista","transparências"],o:"Aparelhos eletrônicos, videoclipes e interfaces da época."},
+ {n:"Wabi-sabi",p:"Japão, filosofia estética",t:["imperfeição","materiais naturais","assimetria","tons terrosos"],o:"Cerâmica, tecidos tingidos e arquitetura de madeira."},
+ {n:"Minimalismo japonês",p:"Japão, contemporâneo",t:["espaço vazio","equilíbrio","contenção","detalhe"],o:"Embalagens de varejo japonês e sinalização de museus."},
+ {n:"Ukiyo-e",p:"Japão, séculos XVII–XIX",t:["xilogravura","contorno","ondas estilizadas","cor plana"],o:"Gravuras de paisagens e cenas do cotidiano."},
+ {n:"Xilogravura de cordel",p:"Nordeste do Brasil, século XX",t:["alto contraste","preto e branco","narrativa popular","traço entalhado"],o:"Capas de folhetos de cordel e gravuras populares."},
+ {n:"Azulejaria portuguesa",p:"Portugal e Brasil, séculos XVII–XX",t:["azul e branco","modularidade","padrões","ornamento"],o:"Fachadas de azulejo em Lisboa, São Luís e Salvador."},
+ {n:"Letreiramento popular",p:"Brasil, século XX",t:["pintura à mão","sombras","cores vivas","letras de feira"],o:"Fachadas de comércio, placas de feira e caminhões pintados."},
+ {n:"Punk e fanzines",p:"anos 1970–80",t:["xerox","recorte","colagem","letras de bilhete"],o:"Fanzines, cartazes de shows e capas de discos independentes."},
+ {n:"Futurismo italiano",p:"Itália, 1909–1940",t:["velocidade","tipografia dinâmica","movimento","ruptura"],o:"Livros e cartazes com tipografia em todas as direções."},
+ {n:"De Stijl",p:"Países Baixos, 1917–1931",t:["linhas ortogonais","cores primárias","retângulos","equilíbrio"],o:"Pinturas, cadeiras e casas do movimento."},
+ {n:"Arts and Crafts",p:"Reino Unido, 1880–1920",t:["artesanato","padrões botânicos","ornamento","tradição"],o:"Papéis de parede, tecidos e livros impressos à mão."},
+ {n:"Rótulos de boticário",p:"século XIX",t:["molduras ornamentais","tipografia vitoriana","rótulos","selos"],o:"Frascos de farmácia antiga e rótulos de remédios."},
+ {n:"Ilustração botânica",p:"séculos XVIII–XIX",t:["precisão","gravura","catalogação","natureza"],o:"Pranchas de expedições científicas e herbários."},
+ {n:"Cartazes de viagem dos anos 30",p:"Europa e EUA, anos 1930",t:["paisagens estilizadas","cor chapada","perspectiva","glamour"],o:"Cartazes de ferrovias, companhias aéreas e destinos."},
+ {n:"Design escandinavo",p:"países nórdicos, meados do século XX",t:["funcional","claro","natural","aconchego"],o:"Móveis, utensílios de cozinha e tecidos estampados."},
+ {n:"Neo-brutalismo web",p:"Internet, anos 2020",t:["bordas pretas","sombras duras","cores chapadas","botões grandes"],o:"Interfaces de startups e sites de produtos digitais."},
+ {n:"Arte cinética",p:"anos 1950–70",t:["movimento","luz","repetição","participação"],o:"Esculturas e objetos que mudam conforme o olhar."},
+ {n:"Grafite e street art",p:"cidades, anos 1980–",t:["spray","cores vivas","letras estilizadas","escala urbana"],o:"Muros, empenas e trens pintados."},
+ {n:"Cerâmica marajoara",p:"Ilha de Marajó, séculos V–XIV",t:["padrões geométricos","simetria","traço repetido","terra"],o:"Peças de museus e estudos arqueológicos. Pesquise com respeito à origem indígena."},
+ {n:"Sinalização de metrô",p:"sistemas de transporte, século XX",t:["pictogramas","cores-código","legibilidade","sistema"],o:"Mapas e placas de redes de metrô."},
+ {n:"Era Atômica",p:"anos 1950",t:["bumerangues","estrelas atômicas","otimismo","formas curvas"],o:"Letreiros de motéis, lanchonetes e eletrodomésticos."},
+ {n:"Embalagens dos anos 70",p:"anos 1970",t:["arcos","laranja e marrom","tipografia gorda","fotografia quente"],o:"Embalagens de alimentos, latas e capas de discos."},
+ {n:"Vaporwave",p:"Internet, anos 2010",t:["gradientes pastel","estátuas clássicas","glitch","nostalgia digital"],o:"Capas de álbuns e arte digital da época."},
+ {n:"Cartografia antiga",p:"séculos XV–XVIII",t:["mapas","rosa dos ventos","ornamento","texturas de gravura"],o:"Mapas náuticos e atlas antigos."},
+ {n:"Grunge editorial dos anos 90",p:"anos 1990",t:["camadas","tipografia distorcida","sujeira","ruptura de grid"],o:"Revistas de música e surfe da década."}
+];
+
+
+var PUBLICOS = ["jovens de 18 a 25 anos, urbanos e conectados","famílias com crianças pequenas","profissionais de 30 a 45 anos com rotina corrida","pessoas acima de 60 anos, ativas e curiosas","turistas e visitantes de passagem","a comunidade LGBTQIA+","pequenos empreendedores","estudantes universitários","quem ama experiências gastronômicas","consumidores conscientes e atentos à sustentabilidade","atletas amadores","um público de alta renda que valoriza exclusividade","moradores do bairro, numa relação de vizinhança","criativos e profissionais de design","tutores de pets","gamers e fãs de cultura digital"];
+
+var ARQUETIPOS = [
+ {n:"Inocente",t:"otimista, simples e honesto"},
+ {n:"Explorador",t:"livre, curioso e aventureiro"},
+ {n:"Sábio",t:"conhecedor, calmo e confiável"},
+ {n:"Herói",t:"corajoso, determinado e inspirador"},
+ {n:"Fora da lei",t:"rebelde, provocador e disruptivo"},
+ {n:"Mago",t:"visionário, transformador e surpreendente"},
+ {n:"Cara comum",t:"próximo, descomplicado e acessível"},
+ {n:"Amante",t:"sensorial, apaixonado e íntimo"},
+ {n:"Bobo da corte",t:"bem-humorado, leve e espontâneo"},
+ {n:"Cuidador",t:"acolhedor, generoso e protetor"},
+ {n:"Criador",t:"autoral, imaginativo e experimental"},
+ {n:"Governante",t:"seguro, refinado e exigente"}
+];
+
+var RESTRICOES = ["O logotipo precisa funcionar em uma única cor.","Use no máximo duas cores da paleta no logotipo.","O símbolo precisa ser legível em 16 × 16 px.","Nenhum gradiente em toda a identidade.","O grafismo deve nascer de uma letra do nome.","Proibido usar ícones literais do produto.","Todo o projeto em caixa-baixa.","O logotipo deve ser só tipográfico, sem símbolo.","Inclua uma versão que possa ser carimbada à mão.","Use apenas a tipografia sorteada, em um único peso.","A identidade precisa funcionar em preto e branco antes da cor.","O símbolo deve caber num círculo perfeito.","Uma cor da paleta deve dominar 70% das peças.","Crie o logotipo só com formas geométricas básicas.","Inclua uma versão animada de até 3 segundos (storyboard).","O nome deve aparecer em pelo menos uma peça em tamanho gigante."];
+
+
+var FONTS_RAW="ABeeZee|s|4;ADLaM Display|d|4;AR One Sans|s|4567;Abel|s|4;Abhaya Libre|r|45678;Aboreto|d|4;Abril Fatface|d|4;Abyssinica SIL|r|4;Aclonica|s|4;Acme|s|4;Actor|s|4;Adamina|r|4;Advent Pro|s|123456789;Afacad|s|4567;Afacad Flux|s|123456789;Agbalumo|d|4;Agdasima|s|47;Agu Display|d|4;Aguafina Script|h|4;Akatab|s|456789;Akaya Kanadaka|d|4;Akaya Telivigala|d|4;Akronim|d|4;Akshar|s|34567;Aladin|d|4;Alan Sans|s|3456789;Alata|s|4;Alatsi|s|4;Albert Sans|s|123456789;Aldrich|s|4;Alef|s|47;Alegreya|r|456789;Alegreya SC|r|45789;Alegreya Sans|s|1345789;Alegreya Sans SC|s|1345789;Aleo|r|123456789;Alex Brush|h|4;Alexandria|s|123456789;Alfa Slab One|d|4;Alice|r|4;Alike|r|4;Alike Angular|r|4;Alkalami|r|4;Alkatra|d|4567;Allan|d|47;Allerta|s|4;Allerta Stencil|s|4;Allison|h|4;Allura|h|4;Almarai|s|3478;Almendra|r|47;Almendra Display|d|4;Almendra SC|r|4;Alumni Sans|s|123456789;Alumni Sans Collegiate One|s|4;Alumni Sans Inline One|d|4;Alumni Sans Pinstripe|s|4;Alumni Sans SC|s|123456789;Amarante|d|4;Amaranth|s|47;Amarna|s|1234567;Amatic SC|h|47;Amethysta|r|4;Amiko|s|467;Amiri|r|47;Amiri Quran|r|4;Amita|h|47;Anaheim|s|45678;Ancizar Sans|s|123456789;Ancizar Serif|r|3456789;Andada Pro|r|45678;Andika|s|47;Anek Bangla|s|12345678;Anek Devanagari|s|12345678;Anek Gujarati|s|12345678;Anek Gurmukhi|s|12345678;Anek Kannada|s|12345678;Anek Latin|s|12345678;Anek Malayalam|s|12345678;Anek Odia|s|12345678;Anek Tamil|s|12345678;Anek Telugu|s|12345678;Angkor|d|4;Annapurna SIL|r|47;Annie Use Your Telescope|h|4;Anonymous Pro|m|47;Anta|s|4;Antic|s|4;Antic Didone|r|4;Antic Slab|r|4;Anton|s|4;Anton SC|s|4;Antonio|s|1234567;Anuphan|s|1234567;Anybody|d|123456789;Aoboshi One|r|4;Arapey|r|4;Arbutus|r|4;Arbutus Slab|r|4;Architects Daughter|h|4;Archivo|s|123456789;Archivo Black|s|4;Archivo Narrow|s|4567;Are You Serious|h|4;Aref Ruqaa|r|47;Aref Ruqaa Ink|r|47;Arima|d|1234567;Arimo|s|4567;Arizonia|h|4;Armata|s|4;Arsenal|s|47;Arsenal SC|s|47;Artifika|r|4;Arvo|r|47;Arya|s|47;Asap|s|123456789;Asap Condensed|s|23456789;Asar|r|4;Asimovian|s|4;Asset|d|4;Assistant|s|2345678;Asta Sans|s|345678;Astloch|d|47;Asul|r|47;Athiti|s|234567;Atkinson Hyperlegible|s|47;Atkinson Hyperlegible Mono|s|2345678;Atkinson Hyperlegible Next|s|2345678;Atma|d|34567;Atomic Age|d|4;Aubrey|d|4;Audiowide|d|4;Autour One|d|4;Average|r|4;Average Sans|s|4;Averia Gruesa Libre|d|4;Averia Libre|d|347;Averia Sans Libre|d|347;Averia Serif Libre|d|347;Azeret Mono|m|123456789;B612|s|47;B612 Mono|m|47;BBH Bartle|s|4;BBH Bogle|s|4;BBH Hegarty|s|4;BIZ UDGothic|s|47;BIZ UDMincho|r|47;BIZ UDPGothic|s|47;BIZ UDPMincho|r|47;Babylonica|h|4;Bacasime Antique|r|4;Bad Script|h|4;Badeen Display|d|4;Bagel Fat One|d|4;Bahiana|d|4;Bai Jamjuree|s|234567;Bakbak One|d|4;Ballet|h|4;Baloo 2|d|45678;Baloo Bhai 2|d|45678;Baloo Bhaijaan 2|d|45678;Baloo Bhaina 2|d|45678;Baloo Chettan 2|d|45678;Baloo Da 2|d|45678;Baloo Paaji 2|d|45678;Baloo Tamma 2|d|45678;Baloo Tammudu 2|d|45678;Baloo Thambi 2|d|45678;Balsamiq Sans|d|47;Balthazar|r|4;Bangers|d|4;Barlow|s|123456789;Barlow Condensed|s|123456789;Barlow Semi Condensed|s|123456789;Barriecito|d|4;Barrio|d|4;Basic|s|4;Baskervville|r|4567;Baskervville SC|r|4567;Battambang|d|13479;Baumans|d|4;Bayon|s|4;Be Vietnam Pro|s|123456789;Beau Rivage|h|4;Bebas Neue|s|4;Beiruti|s|23456789;Belanosima|s|467;Belgrano|r|4;Bellefair|r|4;Belleza|s|4;Bellota|d|347;Bellota Text|d|347;BenchNine|s|347;Benne|r|4;Bentham|r|4;Berkshire Swash|h|4;Besley|r|456789;Beth Ellen|h|4;Bevan|r|4;BhuTuka Expanded One|r|4;Big Shoulders|d|123456789;Big Shoulders Inline|d|123456789;Big Shoulders Stencil|d|123456789;Bigelow Rules|d|4;Bigshot One|d|4;Bilbo|h|4;Bilbo Swash Caps|h|4;BioRhyme|r|2345678;BioRhyme Expanded|r|23478;Birthstone|h|4;Birthstone Bounce|h|45;Biryani|s|2346789;Bitcount|d|123456789;Bitcount Grid Double|d|123456789;Bitcount Grid Double Ink|d|123456789;Bitcount Grid Single|d|123456789;Bitcount Grid Single Ink|d|123456789;Bitcount Ink|d|123456789;Bitcount Prop Double|d|123456789;Bitcount Prop Double Ink|d|123456789;Bitcount Prop Single|d|123456789;Bitcount Prop Single Ink|d|123456789;Bitcount Single|d|123456789;Bitcount Single Ink|d|123456789;Bitter|r|123456789;Black And White Picture|d|4;Black Han Sans|s|4;Black Ops One|d|4;Blinker|s|12346789;Bodoni Moda|r|456789;Bodoni Moda SC|r|456789;Bokor|d|4;Boldonse|d|4;Bona Nova|r|47;Bona Nova SC|r|47;Bonbon|h|4;Bonheur Royale|h|4;Boogaloo|d|4;Borel|h|4;Bowlby One|d|4;Bowlby One SC|d|4;Braah One|s|4;Brawler|r|47;Bree Serif|r|4;Bricolage Grotesque|s|2345678;Bruno Ace|d|4;Bruno Ace SC|d|4;Brygada 1918|r|4567;Bubblegum Sans|d|4;Bubbler One|s|4;Buda|d|3;Buenard|r|4567;Bungee|d|4;Bungee Hairline|d|4;Bungee Inline|d|4;Bungee Outline|d|4;Bungee Shade|d|4;Bungee Tint|d|4;Butcherman|d|4;Butterfly Kids|h|4;Bytesized|s|4;Cabin|s|4567;Cabin Condensed|s|4567;Cabin Sketch|d|47;Cactus Classical Serif|r|4;Caesar Dressing|d|4;Cagliostro|s|4;Cairo|s|23456789;Cairo Play|s|23456789;Cal Sans|s|4;Caladea|r|47;Calistoga|d|4;Calligraffitti|h|4;Cambay|s|47;Cambo|r|4;Candal|s|4;Cantarell|s|47;Cantata One|r|4;Cantora One|s|4;Caprasimo|d|4;Capriola|s|4;Caramel|h|4;Carattere|h|4;Cardo|r|47;Carlito|s|47;Carme|s|4;Carrois Gothic|s|4;Carrois Gothic SC|s|4;Carter One|d|4;Cascadia Code|s|234567;Cascadia Mono|s|234567;Castoro|r|4;Castoro Titling|d|4;Catamaran|s|123456789;Caudex|r|47;Cause|h|123456789;Caveat|h|4567;Caveat Brush|h|4;Cedarville Cursive|h|4;Ceviche One|d|4;Chakra Petch|s|34567;Changa|s|2345678;Changa One|d|4;Chango|d|4;Charis SIL|r|47;Charm|h|47;Charmonman|h|47;Chathura|s|13478;Chau Philomene One|s|4;Chela One|d|4;Chelsea Market|d|4;Cherish|h|4;Cherry Bomb One|d|4;Cherry Cream Soda|d|4;Cherry Swash|d|47;Chewy|d|4;Chicle|d|4;Chilanka|h|4;Chiron GoRound TC|s|23456789;Chiron Hei HK|s|23456789;Chiron Sung HK|r|23456789;Chivo|s|123456789;Chivo Mono|m|123456789;Chocolate Classical Sans|s|4;Chokokutai|d|4;Chonburi|d|4;Cinzel|r|456789;Cinzel Decorative|d|479;Clicker Script|h|4;Climate Crisis|d|4;Coda|d|48;Codystar|d|34;Coiny|d|4;Combo|d|4;Comfortaa|d|34567;Comforter|h|4;Comforter Brush|h|4;Comic Neue|h|347;Comic Relief|d|47;Coming Soon|h|4;Comme|s|123456789;Commissioner|s|123456789;Concert One|d|4;Condiment|h|4;Contrail One|d|4;Convergence|s|4;Cookie|h|4;Copse|r|4;Coral Pixels|d|4;Corben|d|47;Corinthia|h|47;Cormorant|r|34567;Cormorant Garamond|r|34567;Cormorant Infant|r|34567;Cormorant SC|r|34567;Cormorant Unicase|r|34567;Cormorant Upright|r|34567;Cossette Texte|s|47;Cossette Titre|s|47;Courgette|h|4;Courier Prime|m|47;Cousine|m|47;Coustard|r|49;Covered By Your Grace|h|4;Crafty Girls|h|4;Creepster|d|4;Crete Round|r|4;Crimson Pro|r|23456789;Crimson Text|r|467;Croissant One|d|4;Crushed|d|4;Cuprum|s|4567;Cute Font|d|4;Cutive|r|4;Cutive Mono|m|4;DM Mono|m|345;DM Sans|s|123456789;DM Serif Display|r|4;DM Serif Text|r|4;Dai Banna SIL|r|34567;Damion|h|4;Dancing Script|h|4567;Dangrek|d|4;Darker Grotesque|s|3456789;Darumadrop One|d|4;David Libre|r|457;Dawning of a New Day|h|4;Days One|s|4;Dekko|h|4;Dela Gothic One|d|4;Delicious Handrawn|h|4;Delius|h|4;Delius Swash Caps|h|4;Delius Unicase|h|47;Della Respira|r|4;Denk One|s|4;Devonshire|h|4;Dhurjati|s|4;Didact Gothic|s|4;Diphylleia|r|4;Diplomata|d|4;Diplomata SC|d|4;Do Hyeon|s|4;Dokdo|d|4;Domine|r|4567;Donegal One|r|4;Dongle|s|347;Doppio One|s|4;Dorsa|s|4;Dosis|s|2345678;DotGothic16|s|4;Doto|s|123456789;Dr Sugiyama|h|4;Duru Sans|s|4;DynaPuff|d|4567;Dynalight|d|4;EB Garamond|r|45678;Eagle Lake|h|4;East Sea Dokdo|h|4;Eater|d|4;Economica|s|47;Eczar|r|45678;Edu AU VIC WA NT Arrows|h|4567;Edu AU VIC WA NT Dots|h|4567;Edu AU VIC WA NT Guides|h|4567;Edu AU VIC WA NT Hand|h|4567;Edu AU VIC WA NT Pre|h|4567;Edu NSW ACT Cursive|h|4567;Edu NSW ACT Foundation|h|4567;Edu NSW ACT Hand Pre|h|4567;Edu QLD Beginner|h|4567;Edu QLD Hand|h|4567;Edu SA Beginner|h|4567;Edu SA Hand|h|4567;Edu TAS Beginner|h|4567;Edu VIC WA NT Beginner|h|4567;Edu VIC WA NT Hand|h|4567;Edu VIC WA NT Hand Pre|h|4567;El Messiri|s|4567;Electrolize|s|4;Elms Sans|s|123456789;Elsie|d|49;Elsie Swash Caps|d|49;Emblema One|d|4;Emilys Candy|d|4;Encode Sans|s|123456789;Encode Sans Condensed|s|123456789;Encode Sans Expanded|s|123456789;Encode Sans SC|s|123456789;Encode Sans Semi Condensed|s|123456789;Encode Sans Semi Expanded|s|123456789;Engagement|h|4;Englebert|s|4;Enriqueta|r|4567;Ephesis|h|4;Epilogue|s|123456789;Epunda Sans|s|3456789;Epunda Slab|r|3456789;Erica One|d|4;Esteban|r|4;Estonia|h|4;Euphoria Script|h|4;Ewert|d|4;Exile|d|4;Exo|s|123456789;Exo 2|s|123456789;Expletus Sans|d|4567;Explora|h|4;Faculty Glyphic|s|4;Fahkwang|s|234567;Familjen Grotesk|s|4567;Fanwood Text|r|4;Farro|s|3457;Farsan|d|4;Fascinate|d|4;Fascinate Inline|d|4;Faster One|d|4;Fasthand|d|4;Fauna One|r|4;Faustina|r|345678;Federant|d|4;Federo|s|4;Felipa|h|4;Fenix|r|4;Festive|h|4;Figtree|s|3456789;Finger Paint|d|4;Finlandica|s|4567;Fira Code|m|34567;Fira Mono|m|457;Fira Sans|s|123456789;Fira Sans Condensed|s|123456789;Fira Sans Extra Condensed|s|123456789;Fjalla One|s|4;Fjord One|r|4;Flamenco|d|34;Flavors|d|4;Fleur De Leah|h|4;Fondamento|h|4;Fontdiner Swanky|d|4;Forum|d|4;Fragment Mono|m|4;Francois One|s|4;Frank Ruhl Libre|r|3456789;Fraunces|r|123456789;Freckle Face|d|4;Fredericka the Great|d|4;Fredoka|s|34567;Freehand|d|4;Freeman|d|4;Fresca|s|4;Frijole|d|4;Fruktur|d|4;Fugaz One|d|4;Fuggles|h|4;Funnel Display|d|345678;Funnel Sans|s|345678;Fustat|s|2345678;Fuzzy Bubbles|h|47;GFS Didot|r|4;GFS Neohellenic|s|47;Ga Maamli|d|4;Gabarito|d|456789;Gabriela|r|4;Gaegu|h|347;Gafata|s|4;Gajraj One|d|4;Galada|d|4;Galdeano|s|4;Galindo|d|4;Gamja Flower|h|4;Gantari|s|123456789;Gasoek One|s|4;Gayathri|s|147;Geist|s|123456789;Geist Mono|m|123456789;Gelasio|r|4567;Gemunu Libre|s|2345678;Genos|s|123456789;Gentium Book Plus|r|47;Gentium Plus|r|47;Geo|s|4;Geologica|s|123456789;Geom|s|3456789;Georama|s|123456789;Geostar|d|4;Geostar Fill|d|4;Germania One|d|4;Gideon Roman|d|4;Gidole|s|4;Gidugu|s|4;Gilda Display|r|4;Girassol|d|4;Give You Glory|h|4;Glass Antiqua|d|4;Glegoo|r|47;Gloock|r|4;Gloria Hallelujah|h|4;Glory|s|12345678;Gluten|d|123456789;Goblin One|d|4;Gochi Hand|h|4;Goldman|d|47;Golos Text|s|456789;Google Sans|s|4567;Google Sans Code|m|345678;Google Sans Flex|s|123456789;Gorditas|d|47;Gothic A1|s|123456789;Gotu|s|4;Goudy Bookletter 1911|r|4;Gowun Batang|r|47;Gowun Dodum|s|4;Graduate|r|4;Grand Hotel|h|4;Grandiflora One|r|4;Grandstander|d|123456789;Grape Nuts|h|4;Gravitas One|d|4;Great Vibes|h|4;Grechen Fuemen|h|4;Grenze|r|123456789;Grenze Gotisch|d|123456789;Grey Qo|h|4;Griffy|d|4;Gruppo|s|4;Gudea|s|47;Gugi|d|4;Gulzar|r|4;Gupter|r|457;Gurajada|s|4;Gwendolyn|h|47;Habibi|r|4;Hachi Maru Pop|h|4;Hahmlet|r|123456789;Halant|r|34567;Hammersmith One|s|4;Hanalei|d|4;Hanalei Fill|d|4;Handjet|d|123456789;Handlee|h|4;Hanken Grotesk|s|123456789;Hanuman|r|123456789;Happy Monkey|d|4;Harmattan|s|4567;Headland One|r|4;Hedvig Letters Sans|s|4;Hedvig Letters Serif|r|4;Heebo|s|123456789;Henny Penny|d|4;Hepta Slab|r|123456789;Herr Von Muellerhoff|h|4;Hi Melody|h|4;Hina Mincho|r|4;Hind|s|34567;Hind Guntur|s|34567;Hind Madurai|s|34567;Hind Mysuru|s|34567;Hind Siliguri|s|34567;Hind Vadodara|s|34567;Holtwood One SC|r|4;Homemade Apple|h|4;Homenaje|s|4;Host Grotesk|s|345678;Hubballi|s|4;Hubot Sans|s|23456789;Huninn|s|4;Hurricane|h|4;IBM Plex Mono|m|1234567;IBM Plex Sans|s|1234567;IBM Plex Sans Arabic|s|1234567;IBM Plex Sans Condensed|s|1234567;IBM Plex Sans Devanagari|s|1234567;IBM Plex Sans Hebrew|s|1234567;IBM Plex Sans JP|s|1234567;IBM Plex Sans KR|s|1234567;IBM Plex Sans Thai|s|1234567;IBM Plex Sans Thai Looped|s|1234567;IBM Plex Serif|r|1234567;IM Fell DW Pica|r|4;IM Fell DW Pica SC|r|4;IM Fell Double Pica|r|4;IM Fell Double Pica SC|r|4;IM Fell English|r|4;IM Fell English SC|r|4;IM Fell French Canon|r|4;IM Fell French Canon SC|r|4;IM Fell Great Primer|r|4;IM Fell Great Primer SC|r|4;Iansui|h|4;Ibarra Real Nova|r|4567;Iceberg|d|4;Iceland|d|4;Imbue|r|123456789;Imperial Script|h|4;Imprima|s|4;Inclusive Sans|s|34567;Inconsolata|m|23456789;Inder|s|4;Indie Flower|h|4;Ingrid Darling|h|4;Inika|r|47;Inknut Antiqua|r|3456789;Inria Sans|s|347;Inria Serif|r|347;Inspiration|h|4;Instrument Sans|s|4567;Instrument Serif|r|4;Intel One Mono|m|34567;Inter|s|123456789;Inter Tight|s|123456789;Irish Grover|d|4;Island Moments|h|4;Istok Web|s|47;Italiana|s|4;Italianno|h|4;Itim|h|4;Jacquard 12|d|4;Jacquard 12 Charted|d|4;Jacquard 24|d|4;Jacquard 24 Charted|d|4;Jacquarda Bastarda 9|d|4;Jacquarda Bastarda 9 Charted|d|4;Jacques Francois|r|4;Jacques Francois Shadow|d|4;Jaini|d|4;Jaini Purva|d|4;Jaldi|s|47;Jaro|s|4;Jersey 10|d|4;Jersey 15|d|4;Jersey 15 Charted|d|4;Jersey 20|d|4;Jersey 25|d|4;Jersey 25 Charted|d|4;JetBrains Mono|m|12345678;Jim Nightshade|h|4;Joan|r|4;Jockey One|s|4;Jolly Lodger|d|4;Jomhuria|d|4;Jomolhari|r|4;Josefin Sans|s|1234567;Josefin Slab|r|1234567;Jost|s|123456789;Joti One|d|4;Jua|s|4;Judson|r|47;Julee|h|4;Julius Sans One|s|4;Junge|r|4;Jura|s|34567;Just Another Hand|h|4;Just Me Again Down Here|h|4;K2D|s|12345678;Kablammo|d|4;Kadwa|r|47;Kaisei Decol|r|457;Kaisei HarunoUmi|r|457;Kaisei Opti|r|457;Kaisei Tokumin|r|4578;Kalam|h|347;Kalnia|r|1234567;Kameron|r|4567;Kanchenjunga|s|4567;Kanit|s|123456789;Kantumruy Pro|s|1234567;Kapakana|h|34;Karantina|d|347;Karla|s|2345678;Karma|r|34567;Katibeh|d|4;Kaushan Script|h|4;Kavivanar|h|4;Kavoon|d|4;Kay Pho Du|r|4567;Kdam Thmor Pro|s|4;Keania One|d|4;Kedebideri|s|456789;Kelly Slab|d|4;Kenia|d|4;Khand|s|34567;Khula|s|34678;Kings|h|4;Kirang Haerang|d|4;Kite One|s|4;Kiwi Maru|r|345;Klee One|h|46;Knewave|d|4;KoHo|s|234567;Kodchasan|s|234567;Kode Mono|m|4567;Koh Santepheap|r|13479;Kolker Brush|h|4;Konkhmer Sleokchher|d|4;Kosugi|s|4;Kosugi Maru|s|4;Kotta One|r|4;Koulen|d|4;Kranky|d|4;Kreon|r|34567;Kristi|h|4;Krona One|s|4;Krub|s|234567;Kufam|s|456789;Kulim Park|s|23467;Kumar One|d|4;Kumar One Outline|d|4;Kumbh Sans|s|123456789;Kurale|r|4;LXGW Marker Gothic|s|4;LXGW WenKai Mono TC|m|347;LXGW WenKai TC|h|347;La Belle Aurore|h|4;Labrada|r|123456789;Lacquer|d|4;Laila|r|34567;Lakki Reddy|h|4;Lalezar|s|4;Lancelot|d|4;Langar|d|4;Lateef|r|2345678;Lato|s|13479;Lavishly Yours|h|4;League Gothic|s|4;League Script|h|4;League Spartan|s|123456789;Leckerli One|h|4;Ledger|r|4;Lekton|m|47;Lemon|d|4;Lemonada|d|34567;Lexend|s|123456789;Lexend Deca|s|123456789;Lexend Exa|s|123456789;Lexend Giga|s|123456789;Lexend Mega|s|123456789;Lexend Peta|s|123456789;Lexend Tera|s|123456789;Lexend Zetta|s|123456789;Libertinus Keyboard|d|4;Libertinus Math|d|4;Libertinus Mono|m|4;Libertinus Sans|s|47;Libertinus Serif|r|467;Libertinus Serif Display|d|4;Libre Baskerville|r|4567;Libre Bodoni|r|4567;Libre Caslon Display|r|4;Libre Caslon Text|r|47;Libre Franklin|s|123456789;Licorice|h|4;Life Savers|d|478;Lilex|m|1234567;Lilita One|d|4;Lily Script One|d|4;Limelight|d|4;Linden Hill|r|4;Lisu Bosa|r|23456789;Liter|s|4;Literata|r|23456789;Liu Jian Mao Cao|h|4;Livvic|s|12345679;Lobster|d|4;Lobster Two|d|47;Londrina Outline|d|4;Londrina Shadow|d|4;Londrina Sketch|d|4;Londrina Solid|d|1349;Long Cang|h|4;Lora|r|4567;Love Light|h|4;Love Ya Like A Sister|d|4;Loved by the King|h|4;Lovers Quarrel|h|4;Luckiest Guy|d|4;Lugrasimo|h|4;Lumanosimo|h|4;Lunasima|s|47;Lusitana|r|47;Lustria|r|4;Luxurious Roman|d|4;Luxurious Script|h|4;M PLUS 1|s|123456789;M PLUS 1 Code|m|1234567;M PLUS 1p|s|1345789;M PLUS 2|s|123456789;M PLUS Code Latin|s|1234567;M PLUS Rounded 1c|s|1345789;Ma Shan Zheng|h|4;Macondo|d|4;Macondo Swash Caps|d|4;Mada|s|23456789;Madimi One|s|4;Magra|s|47;Maiden Orange|r|4;Maitree|r|234567;Major Mono Display|m|4;Mako|s|4;Mali|h|234567;Mallanna|s|4;Maname|r|4;Mandali|s|4;Manjari|s|147;Manrope|s|2345678;Mansalva|h|4;Manuale|r|345678;Manufacturing Consent|d|4;Marcellus|r|4;Marcellus SC|r|4;Marck Script|h|4;Margarine|d|4;Marhey|d|34567;Markazi Text|r|4567;Marko One|r|4;Marmelad|s|4;Martel|r|2346789;Martel Sans|s|2346789;Martian Mono|m|12345678;Marvel|s|47;Matangi|s|3456789;Mate|r|4;Mate SC|r|4;Matemasie|s|4;Maven Pro|s|456789;McLaren|d|4;Mea Culpa|h|4;Meddon|h|4;MedievalSharp|d|4;Medula One|d|4;Meera Inimai|s|4;Megrim|d|4;Meie Script|h|4;Menbere|s|1234567;Meow Script|h|4;Merienda|h|3456789;Merriweather|r|3456789;Merriweather Sans|s|345678;Metal|d|4;Metal Mania|d|4;Metamorphous|d|4;Metrophobic|s|4;Michroma|s|4;Micro 5|d|4;Micro 5 Charted|d|4;Milonga|d|4;Miltonian|d|4;Miltonian Tattoo|d|4;Mina|s|47;Mingzat|s|4;Miniver|d|4;Miriam Libre|s|4567;Mirza|r|4567;Miss Fajardose|h|4;Mitr|s|234567;Mochiy Pop One|s|4;Mochiy Pop P One|s|4;Modak|d|4;Modern Antiqua|d|4;Moderustic|s|345678;Mogra|d|4;Mohave|s|34567;Molengo|s|4;Momo Signature|s|4;Momo Trust Display|s|4;Momo Trust Sans|s|2345678;Mona Sans|s|23456789;Monda|s|4567;Monofett|m|4;Monomakh|d|4;Monomaniac One|s|4;Monoton|d|4;Monsieur La Doulaise|h|4;Montaga|r|4;Montagu Slab|r|1234567;MonteCarlo|h|4;Montez|h|4;Montserrat|s|123456789;Montserrat Alternates|s|123456789;Montserrat Underline|s|123456789;Moo Lah Lah|d|4;Mooli|s|4;Moon Dance|h|4;Moul|d|4;Moulpali|s|4;Mountains of Christmas|d|47;Mouse Memoirs|s|4;Mozilla Headline|s|234567;Mozilla Text|s|234567;Mr Bedfort|h|4;Mr Dafoe|h|4;Mr De Haviland|h|4;Mrs Saint Delafield|h|4;Mrs Sheppards|h|4;Ms Madi|h|4;Mukta|s|2345678;Mukta Mahee|s|2345678;Mukta Malar|s|2345678;Mukta Vaani|s|2345678;Mulish|s|23456789;Murecho|s|123456789;MuseoModerno|d|123456789;My Soul|h|4;Mynerve|h|4;Mystery Quest|d|4;NTR|s|4;Namdhinggo|r|45678;Nanum Brush Script|h|4;Nanum Gothic|s|478;Nanum Gothic Coding|h|47;Nanum Myeongjo|r|478;Nanum Pen Script|h|4;Narnoor|s|45678;Nata Sans|s|123456789;National Park|s|2345678;Neonderthaw|h|4;Nerko One|h|4;Neucha|h|4;Neuton|r|23478;New Amsterdam|s|4;New Rocker|d|4;New Tegomin|r|4;News Cycle|s|47;Newsreader|r|2345678;Niconne|h|4;Niramit|s|234567;Nixie One|d|4;Nobile|s|457;Nokora|s|123456789;Norican|h|4;Nosifer|d|4;Notable|s|4;Nothing You Could Do|h|4;Noticia Text|r|47;Noto Kufi Arabic|s|123456789;Noto Music|s|4;Noto Naskh Arabic|r|4567;Noto Nastaliq Urdu|r|4567;Noto Rashi Hebrew|r|123456789;Noto Sans|s|123456789;Noto Sans Adlam|s|4567;Noto Sans Adlam Unjoined|s|4567;Noto Sans Anatolian Hieroglyphs|s|4;Noto Sans Arabic|s|123456789;Noto Sans Armenian|s|123456789;Noto Sans Avestan|s|4;Noto Sans Balinese|s|4567;Noto Sans Bamum|s|4567;Noto Sans Bassa Vah|s|4567;Noto Sans Batak|s|4;Noto Sans Bengali|s|123456789;Noto Sans Bhaiksuki|s|4;Noto Sans Brahmi|s|4;Noto Sans Buginese|s|4;Noto Sans Buhid|s|4;Noto Sans Canadian Aboriginal|s|123456789;Noto Sans Carian|s|4;Noto Sans Caucasian Albanian|s|4;Noto Sans Chakma|s|4;Noto Sans Cham|s|123456789;Noto Sans Cherokee|s|123456789;Noto Sans Chorasmian|s|4;Noto Sans Coptic|s|4;Noto Sans Cuneiform|s|4;Noto Sans Cypriot|s|4;Noto Sans Cypro Minoan|s|4;Noto Sans Deseret|s|4;Noto Sans Devanagari|s|123456789;Noto Sans Display|s|123456789;Noto Sans Duployan|s|47;Noto Sans Egyptian Hieroglyphs|s|4;Noto Sans Elbasan|s|4;Noto Sans Elymaic|s|4;Noto Sans Ethiopic|s|123456789;Noto Sans Georgian|s|123456789;Noto Sans Glagolitic|s|4;Noto Sans Gothic|s|4;Noto Sans Grantha|s|4;Noto Sans Gujarati|s|123456789;Noto Sans Gunjala Gondi|s|4567;Noto Sans Gurmukhi|s|123456789;Noto Sans HK|s|123456789;Noto Sans Hanifi Rohingya|s|4567;Noto Sans Hanunoo|s|4;Noto Sans Hatran|s|4;Noto Sans Hebrew|s|123456789;Noto Sans Imperial Aramaic|s|4;Noto Sans Indic Siyaq Numbers|s|4;Noto Sans Inscriptional Pahlavi|s|4;Noto Sans Inscriptional Parthian|s|4;Noto Sans JP|s|123456789;Noto Sans Javanese|s|4567;Noto Sans KR|s|123456789;Noto Sans Kaithi|s|4;Noto Sans Kannada|s|123456789;Noto Sans Kawi|s|4567;Noto Sans Kayah Li|s|4567;Noto Sans Kharoshthi|s|4;Noto Sans Khmer|s|123456789;Noto Sans Khojki|s|4;Noto Sans Khudawadi|s|4;Noto Sans Lao|s|123456789;Noto Sans Lao Looped|s|123456789;Noto Sans Lepcha|s|4;Noto Sans Limbu|s|4;Noto Sans Linear A|s|4;Noto Sans Linear B|s|4;Noto Sans Lisu|s|4567;Noto Sans Lydian|s|4;Noto Sans Mahajani|s|4;Noto Sans Malayalam|s|123456789;Noto Sans Mandaic|s|4;Noto Sans Manichaean|s|4;Noto Sans Marchen|s|4;Noto Sans Masaram Gondi|s|4;Noto Sans Math|s|4;Noto Sans Mayan Numerals|s|4;Noto Sans Medefaidrin|s|4567;Noto Sans Meetei Mayek|s|123456789;Noto Sans Mende Kikakui|s|4;Noto Sans Meroitic|s|4;Noto Sans Miao|s|4;Noto Sans Modi|s|4;Noto Sans Mongolian|s|4;Noto Sans Mono|s|123456789;Noto Sans Mro|s|4;Noto Sans Multani|s|4;Noto Sans NKo|s|4;Noto Sans NKo Unjoined|s|4567;Noto Sans Nabataean|s|4;Noto Sans Nag Mundari|s|4567;Noto Sans Nandinagari|s|4;Noto Sans New Tai Lue|s|4567;Noto Sans Newa|s|4;Noto Sans Nushu|s|4;Noto Sans Ogham|s|4;Noto Sans Ol Chiki|s|4567;Noto Sans Old Hungarian|s|4;Noto Sans Old Italic|s|4;Noto Sans Old North Arabian|s|4;Noto Sans Old Permic|s|4;Noto Sans Old Persian|s|4;Noto Sans Old Sogdian|s|4;Noto Sans Old South Arabian|s|4;Noto Sans Old Turkic|s|4;Noto Sans Oriya|s|123456789;Noto Sans Osage|s|4;Noto Sans Osmanya|s|4;Noto Sans Pahawh Hmong|s|4;Noto Sans Palmyrene|s|4;Noto Sans Pau Cin Hau|s|4;Noto Sans PhagsPa|s|4;Noto Sans Phoenician|s|4;Noto Sans Psalter Pahlavi|s|4;Noto Sans Rejang|s|4;Noto Sans Runic|s|4;Noto Sans SC|s|123456789;Noto Sans Samaritan|s|4;Noto Sans Saurashtra|s|4;Noto Sans Sharada|s|4;Noto Sans Shavian|s|4;Noto Sans Siddham|s|4;Noto Sans SignWriting|s|4;Noto Sans Sinhala|s|123456789;Noto Sans Sogdian|s|4;Noto Sans Sora Sompeng|s|4567;Noto Sans Soyombo|s|4;Noto Sans Sundanese|s|4567;Noto Sans Sunuwar|s|4;Noto Sans Syloti Nagri|s|4;Noto Sans Symbols|s|123456789;Noto Sans Symbols 2|s|4;Noto Sans Syriac|s|123456789;Noto Sans Syriac Eastern|s|123456789;Noto Sans Syriac Western|s|123456789;Noto Sans TC|s|123456789;Noto Sans Tagalog|s|4;Noto Sans Tagbanwa|s|4;Noto Sans Tai Le|s|4;Noto Sans Tai Tham|s|4567;Noto Sans Tai Viet|s|4;Noto Sans Takri|s|4;Noto Sans Tamil|s|123456789;Noto Sans Tamil Supplement|s|4;Noto Sans Tangsa|s|4567;Noto Sans Telugu|s|123456789;Noto Sans Thaana|s|123456789;Noto Sans Thai|s|123456789;Noto Sans Thai Looped|s|123456789;Noto Sans Tifinagh|s|4;Noto Sans Tirhuta|s|4;Noto Sans Ugaritic|s|4;Noto Sans Vai|s|4;Noto Sans Vithkuqi|s|4567;Noto Sans Wancho|s|4;Noto Sans Warang Citi|s|4;Noto Sans Yi|s|4;Noto Sans Zanabazar Square|s|4;Noto Serif|r|123456789;Noto Serif Ahom|r|4;Noto Serif Armenian|r|123456789;Noto Serif Balinese|r|4;Noto Serif Bengali|r|123456789;Noto Serif Devanagari|r|123456789;Noto Serif Display|r|123456789;Noto Serif Dives Akuru|r|4;Noto Serif Dogra|r|4;Noto Serif Ethiopic|r|123456789;Noto Serif Georgian|r|123456789;Noto Serif Grantha|r|4;Noto Serif Gujarati|r|123456789;Noto Serif Gurmukhi|r|123456789;Noto Serif HK|r|23456789;Noto Serif Hebrew|r|123456789;Noto Serif Hentaigana|r|23456789;Noto Serif JP|r|23456789;Noto Serif KR|r|23456789;Noto Serif Kannada|r|123456789;Noto Serif Khitan Small Script|r|4;Noto Serif Khmer|r|123456789;Noto Serif Khojki|r|4567;Noto Serif Lao|r|123456789;Noto Serif Makasar|r|4;Noto Serif Malayalam|r|123456789;Noto Serif NP Hmong|r|4567;Noto Serif Old Uyghur|r|4;Noto Serif Oriya|r|4567;Noto Serif Ottoman Siyaq|r|4;Noto Serif SC|r|23456789;Noto Serif Sinhala|r|123456789;Noto Serif TC|r|23456789;Noto Serif Tamil|r|123456789;Noto Serif Tangut|r|4;Noto Serif Telugu|r|123456789;Noto Serif Thai|r|123456789;Noto Serif Tibetan|r|123456789;Noto Serif Todhri|r|4;Noto Serif Toto|r|4567;Noto Serif Vithkuqi|r|4567;Noto Serif Yezidi|r|4567;Noto Traditional Nushu|s|34567;Noto Znamenny Musical Notation|s|4;Nova Cut|d|4;Nova Flat|d|4;Nova Mono|m|4;Nova Oval|d|4;Nova Round|d|4;Nova Script|d|4;Nova Slim|d|4;Nova Square|d|4;Numans|s|4;Nunito|s|23456789;Nunito Sans|s|23456789;Nuosu SIL|s|4;Odibee Sans|d|4;Odor Mean Chey|r|4;Offside|d|4;Oi|d|4;Ojuju|s|2345678;Old Standard TT|r|47;Oldenburg|d|4;Ole|h|4;Oleo Script|d|47;Oleo Script Swash Caps|d|47;Onest|s|123456789;Oooh Baby|h|4;Open Sans|s|345678;Oranienbaum|r|4;Orbit|s|4;Orbitron|s|456789;Oregano|d|4;Orelega One|d|4;Orienta|s|4;Original Surfer|d|4;Oswald|s|234567;Outfit|s|123456789;Over the Rainbow|h|4;Overlock|d|479;Overlock SC|d|4;Overpass|s|123456789;Overpass Mono|m|34567;Ovo|r|4;Oxanium|d|2345678;Oxygen|s|347;Oxygen Mono|m|4;PT Mono|m|4;PT Sans|s|47;PT Sans Caption|s|47;PT Sans Narrow|s|47;PT Serif|r|47;PT Serif Caption|r|4;Pacifico|h|4;Padauk|s|47;Padyakke Expanded One|r|4;Palanquin|s|1234567;Palanquin Dark|s|4567;Palette Mosaic|d|4;Pangolin|h|4;Paprika|d|4;Parastoo|r|4567;Parisienne|h|4;Parkinsans|s|345678;Passero One|d|4;Passion One|d|479;Passions Conflict|h|4;Pathway Extreme|s|123456789;Pathway Gothic One|s|4;Patrick Hand|h|4;Patrick Hand SC|h|4;Pattaya|s|4;Patua One|d|4;Pavanam|s|4;Paytone One|s|4;Peddana|r|4;Peralta|r|4;Permanent Marker|h|4;Petemoss|h|4;Petit Formal Script|h|4;Petrona|r|123456789;Philosopher|s|47;Phudu|d|3456789;Piazzolla|r|123456789;Piedra|d|4;Pinyon Script|h|4;Pirata One|d|4;Pixelify Sans|d|4567;Plaster|d|4;Platypi|r|345678;Play|s|47;Playball|d|4;Playfair|r|3456789;Playfair Display|r|456789;Playfair Display SC|r|479;Playpen Sans|h|12345678;Playpen Sans Arabic|h|12345678;Playpen Sans Deva|h|12345678;Playpen Sans Hebrew|h|12345678;Playpen Sans Thai|h|12345678;Playwrite AR|h|1234;Playwrite AR Guides|h|4;Playwrite AT|h|1234;Playwrite AT Guides|h|4;Playwrite AU NSW|h|1234;Playwrite AU NSW Guides|h|4;Playwrite AU QLD|h|1234;Playwrite AU QLD Guides|h|4;Playwrite AU SA|h|1234;Playwrite AU SA Guides|h|4;Playwrite AU TAS|h|1234;Playwrite AU TAS Guides|h|4;Playwrite AU VIC|h|1234;Playwrite AU VIC Guides|h|4;Playwrite BE VLG|h|1234;Playwrite BE VLG Guides|h|4;Playwrite BE WAL|h|1234;Playwrite BE WAL Guides|h|4;Playwrite BR|h|1234;Playwrite BR Guides|h|4;Playwrite CA|h|1234;Playwrite CA Guides|h|4;Playwrite CL|h|1234;Playwrite CL Guides|h|4;Playwrite CO|h|1234;Playwrite CO Guides|h|4;Playwrite CU|h|1234;Playwrite CU Guides|h|4;Playwrite CZ|h|1234;Playwrite CZ Guides|h|4;Playwrite DE Grund|h|1234;Playwrite DE Grund Guides|h|4;Playwrite DE LA|h|1234;Playwrite DE LA Guides|h|4;Playwrite DE SAS|h|1234;Playwrite DE SAS Guides|h|4;Playwrite DE VA|h|1234;Playwrite DE VA Guides|h|4;Playwrite DK Loopet|h|1234;Playwrite DK Loopet Guides|h|4;Playwrite DK Uloopet|h|1234;Playwrite DK Uloopet Guides|h|4;Playwrite ES|h|1234;Playwrite ES Deco|h|1234;Playwrite ES Deco Guides|h|4;Playwrite ES Guides|h|4;Playwrite FR Moderne|h|1234;Playwrite FR Moderne Guides|h|4;Playwrite FR Trad|h|1234;Playwrite FR Trad Guides|h|4;Playwrite GB J|h|1234;Playwrite GB J Guides|h|4;Playwrite GB S|h|1234;Playwrite GB S Guides|h|4;Playwrite HR|h|1234;Playwrite HR Guides|h|4;Playwrite HR Lijeva|h|1234;Playwrite HR Lijeva Guides|h|4;Playwrite HU|h|1234;Playwrite HU Guides|h|4;Playwrite ID|h|1234;Playwrite ID Guides|h|4;Playwrite IE|h|1234;Playwrite IE Guides|h|4;Playwrite IN|h|1234;Playwrite IN Guides|h|4;Playwrite IS|h|1234;Playwrite IS Guides|h|4;Playwrite IT Moderna|h|1234;Playwrite IT Moderna Guides|h|4;Playwrite IT Trad|h|1234;Playwrite IT Trad Guides|h|4;Playwrite MX|h|1234;Playwrite MX Guides|h|4;Playwrite NG Modern|h|1234;Playwrite NG Modern Guides|h|4;Playwrite NL|h|1234;Playwrite NL Guides|h|4;Playwrite NO|h|1234;Playwrite NO Guides|h|4;Playwrite NZ|h|1234;Playwrite NZ Guides|h|4;Playwrite PE|h|1234;Playwrite PE Guides|h|4;Playwrite PL|h|1234;Playwrite PL Guides|h|4;Playwrite PT|h|1234;Playwrite PT Guides|h|4;Playwrite RO|h|1234;Playwrite RO Guides|h|4;Playwrite SK|h|1234;Playwrite SK Guides|h|4;Playwrite TZ|h|1234;Playwrite TZ Guides|h|4;Playwrite US Modern|h|1234;Playwrite US Modern Guides|h|4;Playwrite US Trad|h|1234;Playwrite US Trad Guides|h|4;Playwrite VN|h|1234;Playwrite VN Guides|h|4;Playwrite ZA|h|1234;Playwrite ZA Guides|h|4;Plus Jakarta Sans|s|2345678;Pochaevsk|d|4;Podkova|r|45678;Poetsen One|d|4;Poiret One|d|4;Poller One|d|4;Poltawski Nowy|r|4567;Poly|r|4;Pompiere|d|4;Ponnala|d|4;Ponomar|d|4;Pontano Sans|s|34567;Poor Story|d|4;Poppins|s|123456789;Port Lligat Sans|s|4;Port Lligat Slab|r|4;Potta One|d|4;Pragati Narrow|s|47;Praise|h|4;Prata|r|4;Preahvihear|s|4;Press Start 2P|d|4;Pridi|r|234567;Princess Sofia|h|4;Prociono|r|4;Prompt|s|123456789;Prosto One|d|4;Protest Guerrilla|d|4;Protest Revolution|d|4;Protest Riot|d|4;Protest Strike|d|4;Proza Libre|s|45678;Public Sans|s|123456789;Puppies Play|h|4;Puritan|s|47;Purple Purse|d|4;Qahiri|s|4;Quando|r|4;Quantico|s|47;Quattrocento|r|47;Quattrocento Sans|s|47;Questrial|s|4;Quicksand|s|34567;Quintessential|h|4;Qwigley|h|4;Qwitcher Grypen|h|47;REM|s|123456789;Racing Sans One|d|4;Radio Canada|s|34567;Radio Canada Big|s|4567;Radley|r|4;Rajdhani|s|34567;Rakkas|d|4;Raleway|s|123456789;Raleway Dots|d|4;Ramabhadra|s|4;Ramaraja|r|4;Rambla|s|47;Rammetto One|d|4;Rampart One|d|4;Ranchers|d|4;Rancho|h|4;Ranga|d|47;Rasa|r|34567;Rationale|s|4;Ravi Prakash|d|4;Readex Pro|s|234567;Recursive|s|3456789;Red Hat Display|s|3456789;Red Hat Mono|m|34567;Red Hat Text|s|34567;Red Rose|d|34567;Reddit Mono|m|23456789;Reddit Sans|s|23456789;Reddit Sans Condensed|s|23456789;Redressed|h|4;Reem Kufi|s|4567;Reem Kufi Fun|s|4567;Reem Kufi Ink|s|4;Reenie Beanie|h|4;Reggae One|d|4;Rethink Sans|s|45678;Revalia|d|4;Rhodium Libre|r|4;Ribeye|d|4;Ribeye Marrow|d|4;Righteous|d|4;Risque|d|4;Road Rage|d|4;Roboto|s|123456789;Roboto Condensed|s|123456789;Roboto Flex|s|4;Roboto Mono|m|1234567;Roboto Serif|r|123456789;Roboto Slab|r|123456789;Rochester|h|4;Rock 3D|d|4;Rock Salt|h|4;RocknRoll One|s|4;Rokkitt|r|123456789;Romanesco|h|4;Ropa Sans|s|4;Rosario|s|34567;Rosarivo|r|4;Rouge Script|h|4;Rowdies|d|347;Rozha One|r|4;Rubik|s|3456789;Rubik Maps|d|4;Rubik Mono One|s|4;Ruda|s|456789;Rufina|r|47;Ruge Boogie|h|4;Ruluko|s|4;Rum Raisin|s|4;Ruslan Display|d|4;Russo One|s|4;Ruthie|h|4;Ruwudu|r|4567;Rye|d|4;STIX Two Text|r|4567;SUSE|s|123456789;SUSE Mono|s|12345678;Sacramento|h|4;Sahitya|r|47;Sail|d|4;Saira|s|123456789;Saira Condensed|s|123456789;Saira Extra Condensed|s|123456789;Saira Semi Condensed|s|123456789;Saira Stencil One|d|4;Salsa|d|4;Sanchez|r|4;Sancreek|d|4;Sankofa Display|s|4;Sansation|s|347;Sansita|s|4789;Sansita Swashed|d|3456789;Sarabun|s|12345678;Sarala|s|47;Sarina|d|4;Sarpanch|s|456789;Sassy Frass|h|4;Satisfy|h|4;Savate|s|23456789;Sawarabi Gothic|s|4;Sawarabi Mincho|r|4;Scada|s|47;Scheherazade New|r|4567;Schibsted Grotesk|s|456789;Schoolbell|h|4;Science Gothic|s|123456789;Scope One|r|4;Seaweed Script|d|4;Secular One|s|4;Sedan|r|4;Sedan SC|r|4;Sedgwick Ave|h|4;Sedgwick Ave Display|h|4;Sekuya|d|4;Sen|s|45678;Send Flowers|h|4;Sevillana|d|4;Seymour One|s|4;Shadows Into Light|h|4;Shadows Into Light Two|h|4;Shafarik|d|4;Shalimar|h|4;Shantell Sans|d|345678;Shanti|s|4;Share|s|47;Share Tech|s|4;Share Tech Mono|m|4;Shippori Antique|s|4;Shippori Antique B1|s|4;Shippori Mincho|r|45678;Shippori Mincho B1|r|45678;Shizuru|d|4;Shojumaru|d|4;Short Stack|h|4;Shrikhand|d|4;Sigmar|d|4;Sigmar One|d|4;Signika|s|34567;Signika Negative|s|34567;Silkscreen|d|47;Simonetta|d|49;Sintony|s|47;Sirin Stencil|d|4;Sirivennela|s|4;Six Caps|s|4;Sixtyfour|m|4;Skranji|d|47;Slabo 13px|r|4;Slabo 27px|r|4;Slackey|d|4;Slackside One|h|4;Smokum|d|4;Smooch|h|4;Smooch Sans|s|123456789;Smythe|d|4;Sniglet|d|48;Snippet|s|4;Snowburst One|d|4;Sofadi One|d|4;Sofia|h|4;Sofia Sans|s|123456789;Sofia Sans Condensed|s|123456789;Sofia Sans Extra Condensed|s|123456789;Sofia Sans Semi Condensed|s|123456789;Solitreo|h|4;Solway|r|34578;Sometype Mono|m|4567;Sono|s|2345678;Sonsie One|d|4;Sora|s|12345678;Sorts Mill Goudy|r|4;Sour Gummy|s|123456789;Source Code Pro|m|23456789;Source Sans 3|s|23456789;Source Serif 4|r|23456789;Space Grotesk|s|34567;Space Mono|m|47;Special Elite|d|4;Special Gothic|s|4567;Special Gothic Condensed One|s|4;Special Gothic Expanded One|s|4;Spectral|r|2345678;Spectral SC|r|2345678;Spicy Rice|d|4;Spinnaker|s|4;Spirax|d|4;Splash|h|4;Spline Sans|s|34567;Spline Sans Mono|m|34567;Squada One|d|4;Square Peg|h|4;Sree Krushnadevaraya|r|4;Sriracha|h|4;Srisakdi|d|47;Staatliches|d|4;Stack Sans Headline|s|234567;Stack Sans Notch|s|234567;Stack Sans Text|s|234567;Stalemate|h|4;Stalinist One|d|4;Stardos Stencil|d|47;Stick|s|4;Stick No Bills|s|2345678;Stint Ultra Condensed|r|4;Stint Ultra Expanded|r|4;Stoke|r|34;Story Script|s|4;Strait|s|4;Style Script|h|4;Sue Ellen Francisco|h|4;Suez One|r|4;Sulphur Point|s|347;Sumana|r|47;Sunshiney|h|4;Supermercado One|d|4;Sura|r|47;Suranna|r|4;Suravaram|r|4;Suwannaphum|r|13479;Swanky and Moo Moo|h|4;Syncopate|s|47;Syne|s|45678;Syne Mono|m|4;Syne Tactile|d|4;TASA Explorer|s|45678;TASA Orbiter|s|45678;Tac One|s|4;Tagesschrift|d|4;Tai Heritage Pro|r|47;Tajawal|s|2345789;Tangerine|h|47;Tapestry|h|4;Taprom|d|4;Tauri|s|4;Taviraj|r|123456789;Teachers|s|45678;Teko|s|34567;Tektur|d|456789;Telex|s|4;Tenali Ramakrishna|s|4;Tenor Sans|s|4;Text Me One|s|4;Texturina|r|123456789;Thasadith|s|47;The Girl Next Door|h|4;The Nautigal|h|47;Tienne|r|479;TikTok Sans|s|3456789;Tillana|d|45678;Tilt Neon|d|4;Tilt Prism|d|4;Tilt Warp|d|4;Timmana|s|4;Tinos|r|47;Tiro Bangla|r|4;Tiro Devanagari Hindi|r|4;Tiro Devanagari Marathi|r|4;Tiro Devanagari Sanskrit|r|4;Tiro Gurmukhi|r|4;Tiro Kannada|r|4;Tiro Tamil|r|4;Tiro Telugu|r|4;Tirra|s|456789;Titan One|d|4;Titillium Web|s|234679;Tomorrow|s|123456789;Tourney|d|123456789;Trade Winds|d|4;Train One|d|4;Triodion|d|4;Trirong|r|123456789;Trispace|s|12345678;Trocchi|r|4;Trochut|d|47;Truculenta|s|123456789;Trykker|r|4;Tsukimi Rounded|s|34567;Tuffy|s|47;Tulpen One|d|4;Turret Road|d|234578;Twinkle Star|h|4;Ubuntu|s|3457;Ubuntu Condensed|s|4;Ubuntu Mono|m|47;Ubuntu Sans|s|12345678;Ubuntu Sans Mono|m|4567;Uchen|r|4;Ultra|r|4;Unbounded|s|23456789;Uncial Antiqua|d|4;Underdog|d|4;Unica One|d|4;UnifrakturCook|d|7;UnifrakturMaguntia|d|4;Unkempt|d|47;Unlock|d|4;Unna|r|47;UoqMunThenKhung|r|4;Updock|h|4;Urbanist|s|123456789;VT323|m|4;Vampiro One|d|4;Varela|s|4;Varela Round|s|4;Varta|s|34567;Vast Shadow|r|4;Vazirmatn|s|123456789;Vend Sans|s|34567;Vesper Libre|r|4579;Viaoda Libre|d|4;Vibes|d|4;Vibur|h|4;Victor Mono|m|1234567;Vidaloka|r|4;Viga|s|4;Vina Sans|d|4;Voces|s|4;Volkhov|r|47;Vollkorn|r|456789;Vollkorn SC|r|4679;Voltaire|s|4;Vujahday Script|h|4;WDXL Lubrifont JP N|s|4;WDXL Lubrifont SC|s|4;WDXL Lubrifont TC|s|4;Waiting for the Sunrise|h|4;Wallpoet|d|4;Walter Turncoat|h|4;Warnes|d|4;Water Brush|h|4;Waterfall|h|4;Wellfleet|r|4;Wendy One|s|4;Whisper|h|4;WindSong|h|45;Winky Rough|s|3456789;Winky Sans|s|3456789;Wire One|s|4;Wittgenstein|r|456789;Wix Madefor Display|s|45678;Wix Madefor Text|s|45678;Work Sans|s|123456789;Xanh Mono|m|4;Yaldevi|s|234567;Yanone Kaffeesatz|s|234567;Yantramanav|s|134579;Yarndings 12|d|4;Yarndings 12 Charted|d|4;Yarndings 20|d|4;Yarndings 20 Charted|d|4;Yatra One|d|4;Yellowtail|h|4;Yeon Sung|d|4;Yeseva One|d|4;Yesteryear|h|4;Yomogi|h|4;Young Serif|r|4;Yrsa|r|34567;Ysabeau|s|123456789;Ysabeau Infant|s|123456789;Ysabeau Office|s|123456789;Ysabeau SC|s|123456789;Yuji Boku|r|4;Yuji Hentaigana Akari|h|4;Yuji Hentaigana Akebono|h|4;Yuji Mai|r|4;Yuji Syuku|r|4;Yusei Magic|s|4;ZCOOL KuaiLe|s|4;ZCOOL QingKe HuangYou|s|4;ZCOOL XiaoWei|s|4;Zain|s|234789;Zalando Sans|s|23456789;Zalando Sans Expanded|s|23456789;Zalando Sans SemiExpanded|s|23456789;Zen Antique|r|4;Zen Antique Soft|r|4;Zen Dots|d|4;Zen Kaku Gothic Antique|s|34579;Zen Kaku Gothic New|s|34579;Zen Kurenaido|s|4;Zen Loop|d|4;Zen Maru Gothic|s|34579;Zen Old Mincho|r|45679;Zen Tokyo Zoo|d|4;Zeyada|h|4;Zhi Mang Xing|h|4;Zilla Slab|r|34567;Zilla Slab Highlight|r|47";
+/* ───────── TIPOGRAFIA: catálogo completo do Google Fonts ─────────
+   Cada item: "Família|categoria|pesos" (s sem serifa, r serifada, d display, h manuscrita, m monoespaçada;
+   pesos em centenas, ex.: "4" = 400, "1234567890" = 100–900). */
+var FONTS = FONTS_RAW.split(";").map(function(x){var p=x.split("|");return{f:p[0],c:p[1],w:p[2].split("").map(function(n){return +n*100})}});
+var FCAT = {
+ s:{n:"Sem serifa",x:"Desenho limpo e versátil. Teste pesos extremos para dar personalidade."},
+ r:{n:"Serifada",x:"Serifas trazem tradição e ritmo de leitura. Explore o contraste entre hastes finas e grossas."},
+ d:{n:"Display",x:"Fonte de impacto, feita para tamanhos grandes. Use só no nome e em destaques."},
+ h:{n:"Manuscrita",x:"Traço de mão, pena ou pincel. Cuide da legibilidade em tamanhos pequenos."},
+ m:{n:"Monoespaçada",x:"Todas as letras com a mesma largura, linguagem técnica e de máquina."}
+};
+var BODY_POOL = {s:[],r:[]};
+FONTS.forEach(function(f,i){if((f.c==="s"||f.c==="r")&&f.w.indexOf(400)>=0)BODY_POOL[f.c].push(i)});
+function displayWeight(w){
+  var pref=[700,800,600,900,500,400,300,200,100];
+  for(var i=0;i<pref.length;i++)if(w.indexOf(pref[i])>=0)return pref[i];
+  return w[0];
+}
+function pickBody(di,seed){
+  var r=rng(seed*31+di),c=FONTS[di].c;
+  var pool=c==="r"?BODY_POOL.s:c==="s"?(r()<.5?BODY_POOL.r:BODY_POOL.s):(r()<.65?BODY_POOL.s:BODY_POOL.r);
+  var b=pool[Math.floor(r()*pool.length)];
+  return b===di?pool[(pool.indexOf(b)+1)%pool.length]:b;
+}
+function typo(di,bi){
+  var D=FONTS[di],B=FONTS[bi];
+  return {c:FCAT[D.c].n+" + "+FCAT[B.c].n.toLowerCase(),d:D.f,dw:displayWeight(D.w),b:B.f,bw:400,x:FCAT[D.c].x,cat:D.c};
+}
+
+/* ───────── PALETAS: geradas a partir de qualquer cor ─────────
+   A semente define o matiz base (0–360°), o esquema harmônico e o perfil de saturação/luz,
+   então qualquer cor do espectro pode aparecer. */
+var PSPACE = 60466176; /* 36^5 sementes */
+var ESQUEMAS = [
+ {n:"Monocromática",o:[0,0,0]},
+ {n:"Análoga",o:[0,32,-32]},
+ {n:"Complementar",o:[0,180,8]},
+ {n:"Complementar dividida",o:[0,150,210]},
+ {n:"Tríade",o:[0,120,240]},
+ {n:"Tétrade",o:[0,60,180]},
+ {n:"Quadrada",o:[0,90,180]},
+ {n:"Acento isolado",o:[0,12,180]}
+];
+var PERFIS = [
+ {n:"vibrante",s:[70,95],l:[44,58]},
+ {n:"pastel",s:[45,80],l:[74,86]},
+ {n:"terrosa",s:[22,50],l:[30,52]},
+ {n:"profunda",s:[45,80],l:[16,32]},
+ {n:"neon",s:[95,100],l:[50,60]},
+ {n:"dessaturada",s:[8,26],l:[34,64]},
+ {n:"clássica",s:[50,75],l:[34,50]},
+ {n:"solar",s:[75,95],l:[55,70]}
+];
+var MATIZES = [[0,"vermelho"],[12,"vermelhão"],[24,"laranja"],[38,"âmbar"],[48,"ouro"],[57,"amarelo"],[72,"lima"],[95,"verde-folha"],[130,"verde"],[158,"verde-água"],[178,"ciano"],[193,"petróleo"],[207,"azul-céu"],[222,"azul"],[240,"anil"],[260,"violeta"],[280,"roxo"],[300,"magenta"],[322,"pink"],[342,"carmim"],[360,"vermelho"]];
+function hueName(h){var b=MATIZES[0];for(var i=0;i<MATIZES.length;i++)if(Math.abs(MATIZES[i][0]-h)<Math.abs(b[0]-h))b=MATIZES[i];return b[1]}
+function hsl2hex(h,s,l){
+  h=((h%360)+360)%360;s=Math.max(0,Math.min(100,s))/100;l=Math.max(0,Math.min(100,l))/100;
+  var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12;var c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(c*255).toString(16).padStart(2,"0")}
+  return ("#"+f(0)+f(8)+f(4)).toUpperCase();
+}
+function genPalette(seed){
+  var r=rng(seed+101),H=Math.floor(r()*360),E=ESQUEMAS[Math.floor(r()*ESQUEMAS.length)],P=PERFIS[Math.floor(r()*PERFIS.length)];
+  function between(a){return a[0]+r()*(a[1]-a[0])}
+  var cs=[];
+  for(var i=0;i<3;i++){
+    var h=H+E.o[i]+(r()-.5)*14,s=between(P.s),l=between(P.l);
+    if(E.n==="Monocromática")l=P.l[0]+(i/2)*(P.l[1]-P.l[0])+(i===2?18:0);
+    if(i===1)l+=(l>50?-12:12);
+    if(E.n==="Acento isolado"&&i<2)s*=.45;
+    cs.push(hsl2hex(h,s,l));
+  }
+  var light=hsl2hex(H+(r()-.5)*20,8+r()*22,93+r()*4);
+  var dark=hsl2hex(H+(r()-.5)*20,10+r()*30,7+r()*9);
+  return {n:E.n+" "+P.n+" · base "+hueName(H),c:cs.concat([light,dark]),hue:H,esquema:E.n,perfil:P.n};
+}
+
+/* ───────── FONTES ───────── */
+var loadedFonts={};
+function loadFont(fam,w){
+  var key=fam+w;if(loadedFonts[key])return loadedFonts[key];
+  var l=document.createElement("link");l.rel="stylesheet";
+  l.href="https://fonts.googleapis.com/css2?family="+fam.replace(/ /g,"+")+":wght@"+w+"&display=swap";
+  document.head.appendChild(l);
+  loadedFonts[key]=new Promise(function(res){
+    l.onload=function(){(document.fonts?document.fonts.load(w+" 40px \""+fam+"\""):Promise.resolve()).then(res,res)};
+    l.onerror=res;setTimeout(res,4000);
+  });
+  return loadedFonts[key];
+}
+function fontStack(fam){return "\""+fam+"\", var(--f-display)"}
+
+/* ───────── CORES ───────── */
+function lum(hex){var n=parseInt(hex.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;
+  function f(c){return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)}return .2126*f(r)+.7152*f(g)+.0722*f(b)}
+
+/* ───────── GRAFISMOS EM CANVAS ───────── */
+function drawPattern(cv,kind,pal,seed,initial,font){
+  var w=cv.clientWidth||300,h=cv.clientHeight||120,dpr=Math.max(2,window.devicePixelRatio||1);
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  var x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);
+  var r=rng(seed*7919+kind.length);
+  var sorted=pal.slice().sort(function(a,b){return lum(b)-lum(a)});
+  var bg=sorted[0],ink=sorted.slice(1);
+  function pick(){return ink[Math.floor(r()*ink.length)]}
+  function ci(i){return ink[((i%ink.length)+ink.length)%ink.length]}
+  x.fillStyle=bg;x.fillRect(0,0,w,h);
+  var s=Math.max(16,Math.min(34,h/4)),i,j,k,X,Y;
+  x.lineCap="round";x.lineJoin="round";
+  switch(kind){
+  case "dots":
+    for(j=0,Y=s/2;Y<h+s;Y+=s,j++)for(i=0,X=s/2;X<w+s;X+=s,i++){x.fillStyle=ci(i+j);x.beginPath();x.arc(X,Y,s*.28,0,7);x.fill()}break;
+  case "stripes":
+    x.lineWidth=s/2.4;for(k=-h,i=0;k<w+h;k+=s*.8,i++){x.strokeStyle=ci(i);x.beginPath();x.moveTo(k,h+4);x.lineTo(k+h+8,-4);x.stroke()}break;
+  case "waves":
+    x.lineWidth=3;for(Y=s*.4,i=0;Y<h+s;Y+=s*.55,i++){x.strokeStyle=ci(i);x.beginPath();for(X=0;X<=w;X+=4)x.lineTo(X,Y+Math.sin(X/(s*.9)+i*.6)*s*.25);x.stroke()}break;
+  case "contour":
+    x.lineWidth=1.4;for(k=0;k<3;k++){var cx=r()*w,cy=r()*h,ph=r()*6;x.strokeStyle=ci(k);
+      for(var rr=8;rr<Math.max(w,h);rr+=9){x.beginPath();for(var a=0;a<=6.3;a+=.08){var m=rr*(1+.18*Math.sin(a*3+ph+rr*.02)+.08*Math.sin(a*5-ph));x.lineTo(cx+Math.cos(a)*m,cy+Math.sin(a)*m*.7)}x.closePath();x.stroke()}}break;
+  case "halftone":
+    var st2=s/2.2;for(Y=0;Y<h+st2;Y+=st2)for(X=0,i=0;X<w+st2;X+=st2,i++){var v=(X/w)*.75+.25*Math.sin(Y/h*3);x.fillStyle=ink[ink.length-1];x.beginPath();x.arc(X+(Math.round(Y/st2)%2)*st2/2,Y,Math.max(.4,st2*.48*v),0,7);x.fill()}break;
+  case "blobs":
+    for(k=0;k<9;k++){var bx=r()*w,by=r()*h,br=s*(.8+r()*1.6),n=7,pts=[];for(i=0;i<n;i++){var aa=i/n*6.283,rad=br*(.6+r()*.6);pts.push([bx+Math.cos(aa)*rad,by+Math.sin(aa)*rad])}
+      x.fillStyle=pick();x.beginPath();for(i=0;i<=n;i++){var p0=pts[i%n],p1=pts[(i+1)%n],mx=(p0[0]+p1[0])/2,my=(p0[1]+p1[1])/2;if(i===0)x.moveTo(mx,my);else x.quadraticCurveTo(p0[0],p0[1],mx,my)}x.fill()}break;
+  case "truchet":
+    x.lineWidth=s/5;x.strokeStyle=ink[ink.length-1];for(Y=0;Y<h+s;Y+=s)for(X=0;X<w+s;X+=s){var o=r()<.5;x.beginPath();if(o){x.arc(X,Y,s/2,0,1.571);x.moveTo(X+s,Y+s/2);x.arc(X+s,Y+s,s/2,4.712,3.1416,true)}else{x.arc(X+s,Y,s/2,1.571,3.1416);x.moveTo(X+s/2,Y+s);x.arc(X,Y+s,s/2,0,4.712,true)}x.stroke()}break;
+  case "bauhaus":
+    var g=s*1.5;for(Y=0;Y<h;Y+=g)for(X=0;X<w;X+=g){var t=Math.floor(r()*6);if(r()<.35){x.fillStyle=pick();x.fillRect(X,Y,g,g)}x.fillStyle=pick();x.beginPath();
+      if(t===0)x.arc(X+g/2,Y+g/2,g/2,0,7);else if(t===1){x.moveTo(X,Y+g);x.arc(X+g/2,Y+g,g/2,3.1416,6.2832)}else if(t===2){x.moveTo(X,Y);x.arc(X,Y,g,0,1.571)}else if(t===3){x.moveTo(X,Y+g);x.lineTo(X+g/2,Y);x.lineTo(X+g,Y+g)}else if(t===4)x.rect(X+g*.2,Y+g*.2,g*.6,g*.6);x.fill()}break;
+  case "arcs":
+    for(k=0,X=0;X<w+s*4;X+=s*4.2,k++){for(i=5;i>0;i--){x.fillStyle=i===1?bg:ci(i+k);x.beginPath();x.arc(X,h,i*s*.75,3.1416,6.2832);x.fill()}}break;
+  case "cross":
+    x.lineWidth=2;x.strokeStyle=ink[ink.length-1];for(Y=s/2;Y<h;Y+=s)for(X=s/2;X<w;X+=s){var q=s*.18;x.beginPath();x.moveTo(X-q,Y);x.lineTo(X+q,Y);x.moveTo(X,Y-q);x.lineTo(X,Y+q);x.stroke()}
+    x.fillStyle=ink[0];x.fillRect(w*.62,h*.25,s*2,s);break;
+  case "stipple":
+    for(i=0;i<w*h/22;i++){X=r()*w;Y=r()*h;var d=Math.sin(X/w*3)*.5+.5;if(r()<d){x.fillStyle=r()<.7?ink[ink.length-1]:ink[0];x.fillRect(X,Y,1.4,1.4)}}break;
+  case "lines":
+    x.fillStyle=ink[ink.length-1];for(X=0,i=0;X<w;X+=6,i++){var lw=.6+2.8*Math.abs(Math.sin(i*.12));x.fillRect(X,0,lw,h)}
+    x.fillStyle=bg;x.beginPath();x.arc(w*.5,h*.5,h*.32,0,7);x.fill();x.fillStyle=ink[0];for(Y=h*.18;Y<h*.82;Y+=6){var ww=Math.sqrt(Math.max(0,Math.pow(h*.32,2)-Math.pow(Y-h*.5,2)));x.fillRect(w*.5-ww,Y,ww*2,1.4+Math.abs(Math.sin(Y*.1))*2)}break;
+  case "brush":
+    for(k=0;k<7;k++){var y0=r()*h,c=pick(),sw=s*(.5+r()*.6);for(j=0;j<9;j++){x.strokeStyle=c;x.globalAlpha=.35+r()*.5;x.lineWidth=1+r()*2.5;x.beginPath();var off=(j/9-.5)*sw;x.moveTo(-10,y0+off);x.bezierCurveTo(w*.3,y0+off-s*r(),w*.6,y0+off+s*r(),w+10,y0+off+(r()-.5)*s);x.stroke()}}x.globalAlpha=1;break;
+  case "flowers":
+    for(j=0,Y=s*.8;Y<h+s;Y+=s*1.6,j++)for(i=0,X=s*.8+(j%2)*s*.8;X<w+s;X+=s*1.6,i++){var pc=ci(i+j),pr=s*.42;x.fillStyle=pc;for(k=0;k<6;k++){var an=k/6*6.283;x.beginPath();x.ellipse(X+Math.cos(an)*pr*.8,Y+Math.sin(an)*pr*.8,pr*.48,pr*.28,an,0,7);x.fill()}x.fillStyle=ci(i+j+1);x.beginPath();x.arc(X,Y,pr*.3,0,7);x.fill()}break;
+  case "tiles":
+    var tg=s*1.7;for(Y=0;Y<h;Y+=tg)for(X=0;X<w;X+=tg){x.fillStyle=ink[ink.length-1];[[X,Y],[X+tg,Y],[X,Y+tg],[X+tg,Y+tg]].forEach(function(p){x.beginPath();x.arc(p[0],p[1],tg*.32,0,7);x.fill()});
+      x.fillStyle=ink[0];x.beginPath();x.moveTo(X+tg/2,Y+tg*.15);x.lineTo(X+tg*.85,Y+tg/2);x.lineTo(X+tg/2,Y+tg*.85);x.lineTo(X+tg*.15,Y+tg/2);x.closePath();x.fill();x.fillStyle=bg;x.beginPath();x.arc(X+tg/2,Y+tg/2,tg*.12,0,7);x.fill()}break;
+  case "zigzag":
+    x.lineWidth=s/4.5;for(Y=s*.4,i=0;Y<h+s;Y+=s*.7,i++){x.strokeStyle=ci(i);x.beginPath();for(X=-s,k=0;X<w+s;X+=s*.5,k++)x.lineTo(X,Y+(k%2?-1:1)*s*.18);x.stroke()}break;
+  case "scribble":
+    x.lineWidth=2;for(k=0;k<4;k++){x.strokeStyle=ci(k);x.beginPath();var yy=h*(.2+k*.2),ph2=r()*6;for(var tt=0;tt<=w;tt+=2){var lp=tt/12+ph2;x.lineTo(tt+Math.cos(lp)*s*.45,yy+Math.sin(lp)*s*.45+Math.sin(tt/50)*s*.4)}x.stroke()}break;
+  case "circles":
+    x.lineWidth=2.4;for(k=0;k<4;k++){var ccx=r()*w,ccy=r()*h;x.strokeStyle=ci(k);for(var rc=s*.4;rc<s*4;rc+=s*.45){x.beginPath();x.arc(ccx,ccy,rc,0,7);x.stroke()}}break;
+  case "triangles":
+    var th=s*1.2;for(j=0,Y=0;Y<h;Y+=th,j++)for(i=0,X=-th;X<w+th;X+=th/2,i++){x.fillStyle=r()<.25?bg:pick();x.beginPath();if((i+j)%2){x.moveTo(X,Y);x.lineTo(X+th,Y);x.lineTo(X+th/2,Y+th)}else{x.moveTo(X+th/2,Y);x.lineTo(X+th,Y+th);x.lineTo(X,Y+th)}x.closePath();x.fill()}break;
+  case "checker":
+    var cg=s*.8;x.globalAlpha=.5;x.fillStyle=ink[0];for(Y=0;Y<h;Y+=cg*2)x.fillRect(0,Y,w,cg);for(X=0;X<w;X+=cg*2)x.fillRect(X,0,cg,h);x.globalAlpha=1;break;
+  case "grid":
+    var gc=ink[ink.length-1];x.strokeStyle=gc;for(X=0,i=0;X<w;X+=s/3,i++){x.lineWidth=i%3?.4:1;x.beginPath();x.moveTo(X,0);x.lineTo(X,h);x.stroke()}for(Y=0,i=0;Y<h;Y+=s/3,i++){x.lineWidth=i%3?.4:1;x.beginPath();x.moveTo(0,Y);x.lineTo(w,Y);x.stroke()}
+    x.lineWidth=1.6;x.strokeStyle=ink[0];x.beginPath();x.arc(w*.35,h*.5,h*.35,0,7);x.stroke();x.beginPath();x.arc(w*.35+h*.35,h*.5,h*.35,0,7);x.stroke();break;
+  case "stars":
+    for(k=0;k<Math.round(w*h/1500);k++){X=r()*w;Y=r()*h;var sz=s*(.15+r()*.4);x.fillStyle=pick();x.beginPath();x.moveTo(X,Y-sz);x.quadraticCurveTo(X,Y,X+sz,Y);x.quadraticCurveTo(X,Y,X,Y+sz);x.quadraticCurveTo(X,Y,X-sz,Y);x.quadraticCurveTo(X,Y,X,Y-sz);x.fill()}break;
+  case "letter":
+    x.textBaseline="middle";x.font=(h*2.2)+"px "+font;x.globalCompositeOperation="multiply";x.fillStyle=ink[0];x.fillText(initial,w*.08,h*.62);x.fillStyle=ink[1]||ink[0];x.fillText(initial,w*.5,h*.38);x.globalCompositeOperation="source-over";break;
+  case "overlap":
+    x.globalCompositeOperation="multiply";for(k=0;k<8;k++){x.globalAlpha=.75;x.fillStyle=pick();x.beginPath();if(k%2)x.arc(r()*w,r()*h,s*(1+r()*1.5),0,7);else x.rect(r()*w-s,r()*h-s,s*(1.5+r()*2),s*(1.5+r()*2));x.fill()}x.globalAlpha=1;x.globalCompositeOperation="source-over";break;
+  case "scales":
+    var sr=s*.55;for(j=0,Y=-sr;Y<h+sr*2;Y+=sr*.8,j++)for(i=0,X=(j%2)*sr-sr;X<w+sr*2;X+=sr*2,i++){x.fillStyle=ci(j+i%2);x.strokeStyle=bg;x.lineWidth=2;x.beginPath();x.arc(X,Y,sr,0,3.1416);x.fill();x.stroke()}break;
+  case "sunburst":
+    var ox=w/2,oy=h*1.05,R=Math.max(w,h)*1.3;for(k=0;k<28;k++){var a0=3.1416+k/28*3.1416,a1=a0+3.1416/56;x.fillStyle=k%2?bg:ci(k>>1);x.beginPath();x.moveTo(ox,oy);x.arc(ox,oy,R,a0,a1+3.1416/56);x.closePath();x.fill()}x.fillStyle=ink[0];x.beginPath();x.arc(ox,oy,h*.35,0,7);x.fill();break;
+  case "flow":
+    x.lineWidth=1.3;for(k=0;k<140;k++){X=r()*w;Y=r()*h;x.strokeStyle=ci(k);x.beginPath();x.moveTo(X,Y);for(i=0;i<30;i++){var fa=Math.sin(X*.02)+Math.cos(Y*.03);X+=Math.cos(fa)*2.5;Y+=Math.sin(fa)*2.5;x.lineTo(X,Y)}x.stroke()}break;
+  case "pixels":
+    var px=s/3;for(Y=0;Y<h;Y+=px)for(X=0;X<w;X+=px){if(r()<(X/w)*.9){x.fillStyle=pick();x.fillRect(X,Y,px-1,px-1)}}break;
+  }
+}
+
+
+/* ═════════ BANCOS DE ARQUITETURA ═════════ */
+/* Áreas de atuação: entregáveis e normas específicas de cada uma. cost = fator sobre o custo de obra por m². */
+var AREAS = {
+ res:{n:"Residencial",cost:1,ent:["Planta de layout com mobiliário","Estudo de ampliação futura"],norm:["NBR 15575 (desempenho de edificações habitacionais)"]},
+ hab:{n:"Habitação de interesse social",cost:.8,ent:["Planta da unidade tipo e da unidade adaptada (PCD)","Estratégia de etapas de obra e expansão"],norm:["NBR 15575 (desempenho de edificações habitacionais)","Regras do programa habitacional que financiar a obra"]},
+ com:{n:"Comercial e varejo",cost:1.05,ent:["Layout de vendas e fluxo de clientes","Fachada com comunicação visual"],norm:["RDC 216/2004 da Anvisa, se houver manipulação de alimentos"]},
+ corp:{n:"Corporativa",cost:1.1,ent:["Plano de ocupação com estações por m²","Estudo acústico das salas de reunião"],norm:["NR 17 (ergonomia)","NBR ISO/CIE 8995-1 (iluminação de ambientes de trabalho)"]},
+ inst:{n:"Institucional e educação",cost:1,ent:["Fluxograma de usos e setorização","Plano de manutenção e durabilidade dos materiais"],norm:["NBR 9077 (saídas de emergência)","Diretrizes do órgão público contratante"]},
+ cult:{n:"Cultural",cost:1.2,ent:["Estudo de percurso expositivo ou de plateia","Pré-dimensionamento de acústica e isóptica"],norm:["NBR 9077 (saídas de emergência)","NBR 12179 (tratamento acústico em recintos fechados)"]},
+ saude:{n:"Saúde",cost:1.35,ent:["Fluxograma de circulação limpa e suja","Quadro de instalações por ambiente (gases, água, elétrica)"],norm:["RDC 50/2002 da Anvisa (projetos de estabelecimentos de saúde)","Vigilância sanitária local"]},
+ hot:{n:"Hotelaria e hospitalidade",cost:1.15,ent:["Planta do quarto tipo em escala 1:25","Fluxo de hóspedes e de serviço separados"],norm:["NBR 9077 (saídas de emergência)","Classificação de meios de hospedagem do Ministério do Turismo (se aplicável)"]},
+ int:{n:"Arquitetura de interiores",cost:.6,ent:["Paginação de piso e planta de forro","Detalhamento de marcenaria","Projeto luminotécnico"],norm:["Regulamento interno do condomínio ou do shopping","NBR 16280 (reformas em edificações)"]},
+ pais:{n:"Paisagismo",cost:.22,ent:["Plano de massas vegetais","Lista de espécies, com prioridade para nativas","Detalhes de piso, irrigação e drenagem"],norm:["Legislação ambiental municipal e manual de arborização"]},
+ urb:{n:"Urbanismo e espaço público",cost:.3,ent:["Mapa de diagnóstico do entorno","Plano de mobilidade, acessibilidade e travessias","Catálogo de mobiliário urbano"],norm:["Plano diretor e lei de uso do solo","Código de trânsito e manuais de desenho viário do município"]},
+ rest:{n:"Restauro e patrimônio",cost:1.25,ent:["Levantamento cadastral e mapa de danos","Diretrizes de intervenção com o que se preserva e o que se acrescenta"],norm:["Exigências do IPHAN ou do órgão estadual/municipal de patrimônio","Carta de Veneza (1964) e demais cartas patrimoniais"]},
+ efe:{n:"Arquitetura efêmera e cenografia",cost:.45,ent:["Planta de montagem e desmontagem","Lista de peças e sistema de encaixe","Plano de reaproveitamento após o evento"],norm:["Regulamento técnico do pavilhão ou do evento","Laudo de estabilidade e ART/RRT de montagem"]},
+ ind:{n:"Industrial e logística",cost:.85,ent:["Fluxograma de produção, docas e expedição","Estudo de layout de máquinas e manutenção"],norm:["NR 12 (segurança em máquinas) e NR 24 (condições sanitárias)","Licenciamento ambiental"]},
+ esp:{n:"Esporte e lazer",cost:1,ent:["Planta das áreas esportivas com medidas oficiais","Estudo de ventilação e iluminação natural da quadra"],norm:["Medidas da federação esportiva da modalidade","NBR 9077 (saídas de emergência)"]},
+ rur:{n:"Rural e agroindústria",cost:.9,ent:["Implantação com acessos, água e energia","Fluxo de produção do campo à venda"],norm:["Licenciamento ambiental e Código Florestal","Normas sanitárias da produção (MAPA ou vigilância local)"]},
+ luz:{n:"Luminotécnica",cost:.12,ent:["Estudo de cenas de iluminação","Planta de pontos e especificação de luminárias","Simulação de níveis de iluminância"],norm:["NBR ISO/CIE 8995-1 (iluminação de ambientes de trabalho)","Exigências do órgão de patrimônio, se o imóvel for tombado"]}
+};
+
+/* Tipologias: a área, o programa de necessidades (ambiente:m²), os tipos de terreno e de cliente compatíveis.
+   s: lote, rural, existente, patrimonio, publico, evento · cl: priv (privado), pub (público), com (comunitário) · o: intervenção a céu aberto */
+var TIPOLOGIAS = [
+ {a:"res",n:"Casa unifamiliar térrea",u:"família de 4 pessoas",s:["lote","rural"],cl:["priv"],d:"Casa térrea para uma família, com espaços sociais integrados e conforto térmico sem depender de ar-condicionado.",p:"Estar e jantar:32;Cozinha:12;Área de serviço:6;Suíte principal:18;Dormitório 1:11;Dormitório 2:11;Banheiro social:4.5;Lavabo:2.5;Varanda:14;Garagem (2 vagas):30"},
+ {a:"res",n:"Sobrado em lote estreito",u:"casal com dois filhos",s:["lote"],cl:["priv"],d:"Casa de dois pavimentos que precisa levar luz e ventilação ao miolo de um lote comprido.",p:"Estar e jantar:26;Cozinha:10;Serviço:5;Lavabo:2;Suíte:16;Dormitório:10;Escritório:9;Banheiro:4;Terraço:12;Vaga coberta:12.5;Escada e circulação:12"},
+ {a:"res",n:"Casa de campo",u:"família que usa a casa nos fins de semana",s:["rural"],cl:["priv"],d:"Refúgio para fins de semana, aberto para a paisagem e fácil de manter fechado durante a semana.",p:"Estar com lareira:35;Cozinha gourmet:15;Suítes (3):54;Varanda:40;Deck:25;Depósito:6;Casa de máquinas:4"},
+ {a:"res",n:"Edifício residencial de 8 unidades",u:"8 famílias e um zelador",s:["lote"],cl:["priv","com"],d:"Pequeno edifício residencial com áreas comuns generosas e unidades de 2 dormitórios.",p:"Apartamentos (8 × 55 m²):440;Hall e circulação:40;Bicicletário:12;Depósito de lixo:6;Área de lazer comum:60;Garagem (8 vagas):100"},
+ {a:"res",n:"Casa compacta (tiny house)",u:"uma pessoa ou um casal",s:["lote","rural"],cl:["priv"],d:"Moradia mínima e completa, pensada para ser pré-fabricada e transportada.",p:"Estar e cozinha integrados:14;Dormitório em mezanino:8;Banheiro:3;Deck:6"},
+ {a:"res",n:"Moradia estudantil (coliving)",u:"24 estudantes",s:["lote","existente"],cl:["priv","pub"],d:"Quartos individuais com convivência coletiva, para estudantes de uma universidade próxima.",p:"Quartos (24 × 12 m²):288;Banheiros:40;Cozinha coletiva:35;Sala de estudos:30;Lavanderia:12;Convivência:45;Bicicletário:15"},
+ {a:"hab",n:"Conjunto de habitação social",u:"16 famílias de baixa renda",s:["lote"],cl:["pub","com"],d:"Casas sobrepostas com espaços coletivos que fortalecem a vida de vizinhança.",p:"Unidades (16 × 45 m²):720;Praça interna:200;Salão comunitário:60;Horta coletiva:80;Estacionamento:150"},
+ {a:"hab",n:"Habitação evolutiva",u:"família de 3 pessoas que vai crescer",s:["lote"],cl:["pub","com"],d:"Casa com um núcleo inicial pronto e espaço previsto para a família ampliar com segurança.",p:"Estar e cozinha:18;Dormitório:9;Banheiro:3.5;Serviço:3;Área de expansão prevista:25"},
+ {a:"com",n:"Cafeteria de bairro",u:"40 clientes por vez e 5 funcionários",s:["lote","existente"],cl:["priv"],d:"Café com balcão aberto e mesas para ficar, que funciona também como ponto de encontro do bairro.",p:"Salão:45;Balcão e bar:12;Cozinha:14;Estoque:6;Sanitários PCD (2):8;Vestiário:6;DML:2;Área externa:20"},
+ {a:"com",n:"Restaurante com cozinha aberta",u:"60 lugares e 14 funcionários",s:["lote","existente"],cl:["priv"],d:"Restaurante em que a cozinha é o palco, com fluxos de serviço bem separados do salão.",p:"Salão (60 lugares):90;Cozinha:35;Câmara fria e estoque:12;Bar:15;Sanitários:16;Vestiários:12;Escritório:6;Depósito de lixo:4"},
+ {a:"com",n:"Loja de rua de moda",u:"20 clientes por vez e 4 vendedores",s:["lote","existente"],cl:["priv"],d:"Loja com vitrine forte e um percurso que conduz o cliente até os provadores.",p:"Área de vendas:70;Provadores:10;Caixa:5;Estoque:20;Copa:6;Sanitário:4;Vitrine:6"},
+ {a:"com",n:"Mercado de bairro",u:"80 clientes por vez e 15 funcionários",s:["lote","existente"],cl:["priv","com"],d:"Mercado de proximidade com produtos locais, açougue e área de pão.",p:"Área de vendas:180;Açougue e frios:20;Padaria:25;Câmara fria:15;Estoque:50;Doca de carga:20;Vestiários:18;Administração:10"},
+ {a:"com",n:"Salão de beleza",u:"6 profissionais e 12 clientes",s:["lote","existente"],cl:["priv"],d:"Salão com postos de atendimento, lavatórios e um ambiente de espera agradável.",p:"Atendimento (6 postos):36;Lavatórios:8;Recepção e espera:12;Bar:6;Estoque:4;Sanitário PCD:4;Copa:4"},
+ {a:"com",n:"Showroom de móveis",u:"30 visitantes e 6 funcionários",s:["lote","existente"],cl:["priv"],d:"Espaço de exposição que simula ambientes reais e tem área para atender projetos.",p:"Exposição:160;Ateliê de amostras:20;Atendimento de projetos:25;Depósito:40;Sanitários:8;Copa:6"},
+ {a:"corp",n:"Escritório para 40 pessoas",u:"40 funcionários",s:["lote","existente"],cl:["priv"],d:"Escritório com trabalho híbrido, salas de foco e uma copa que funciona como coração social.",p:"Estações abertas:160;Salas de reunião (3):45;Cabines de foco (4):12;Recepção:15;Copa e café:25;Sanitários:20;Sala de TI:6;Depósito:6"},
+ {a:"corp",n:"Coworking",u:"90 usuários",s:["lote","existente"],cl:["priv"],d:"Espaço compartilhado com mesas, salas privativas, auditório e café aberto ao público.",p:"Estações compartilhadas:120;Salas privativas (6):72;Auditório:50;Cabines telefônicas:10;Café:30;Armários:8;Sanitários:24;Recepção:15"},
+ {a:"corp",n:"Sede de empresa em galpão",u:"60 funcionários",s:["existente"],cl:["priv"],d:"Escritório criado dentro de um galpão, aproveitando o pé-direito para mezaninos.",p:"Áreas de trabalho:220;Mezanino de reuniões:80;Auditório em arquibancada:70;Cozinha e refeitório:60;Sanitários e vestiários:35;Estúdio de gravação:20;Depósito:25"},
+ {a:"inst",n:"Escola de educação infantil",u:"120 crianças de 0 a 5 anos e 25 educadores",s:["lote"],cl:["pub","com","priv"],d:"Escola que entende o pátio e o brincar como parte do aprendizado.",p:"Salas de atividades (6 × 40 m²):240;Berçário:45;Fraldário:10;Refeitório:70;Cozinha:25;Pátio coberto:120;Parque:150;Administração:30;Sanitários infantis:30"},
+ {a:"inst",n:"Biblioteca de bairro",u:"150 visitantes por dia",s:["lote","existente"],cl:["pub","com"],d:"Biblioteca aberta, com espaços para estudo, crianças e atividades da comunidade.",p:"Acervo:120;Leitura:90;Espaço infantil:40;Sala multiuso:50;Laboratório digital:35;Administração:20;Sanitários:20;Café:25"},
+ {a:"inst",n:"Escola técnica de ofícios",u:"300 alunos por turno",s:["lote","existente"],cl:["pub","com"],d:"Escola com oficinas de marcenaria, elétrica e gastronomia, abertas para a rua.",p:"Oficinas (4 × 80 m²):320;Salas de aula (4 × 50 m²):200;Laboratórios:120;Biblioteca:80;Cantina:60;Administração:50;Sanitários:50"},
+ {a:"inst",n:"Centro comunitário",u:"200 moradores por semana",s:["lote","existente"],cl:["pub","com"],d:"Espaço de encontro para oficinas, festas, reuniões e cozinha comunitária.",p:"Salão multiuso:150;Cozinha comunitária:30;Salas de oficina (3):105;Brinquedoteca:40;Administração:15;Sanitários:24;Horta:60"},
+ {a:"cult",n:"Museu de pequeno porte",u:"300 visitantes por dia",s:["lote","patrimonio"],cl:["pub","com"],d:"Museu regional com exposições, educativo e reserva técnica protegida.",p:"Exposição permanente:300;Exposição temporária:150;Reserva técnica:80;Educativo:50;Auditório:120;Loja:25;Café:40;Administração:40;Sanitários:40"},
+ {a:"cult",n:"Teatro de bolso",u:"120 espectadores",s:["lote","existente"],cl:["pub","com","priv"],d:"Teatro pequeno com boa visibilidade, boa acústica e foyer aberto para a rua.",p:"Plateia (120 lugares):140;Palco e coxias:80;Camarins:30;Foyer:60;Bilheteria:6;Sala de ensaio:70;Cabine técnica:15;Sanitários:30"},
+ {a:"cult",n:"Galeria de arte",u:"80 visitantes por dia",s:["lote","existente","patrimonio"],cl:["priv"],d:"Galeria com paredes neutras, luz controlada e flexibilidade para montagens diferentes.",p:"Salão expositivo:120;Sala de vídeo:30;Reserva:25;Escritório:15;Loja:10;Sanitários:8"},
+ {a:"cult",n:"Escola de música",u:"150 alunos por semana",s:["lote","existente"],cl:["priv","com"],d:"Escola com salas isoladas acusticamente, estúdio e um pequeno auditório.",p:"Salas de aula individuais (8 × 10 m²):80;Sala de prática coletiva:60;Estúdio de gravação:30;Auditório:100;Recepção:15;Sanitários:16;Depósito de instrumentos:12"},
+ {a:"saude",n:"Clínica multiprofissional",u:"6 profissionais e 80 pacientes por dia",s:["lote","existente"],cl:["priv"],d:"Clínica com consultórios, sala de procedimentos e uma espera que acalma.",p:"Recepção e espera:40;Consultórios (6 × 12 m²):72;Sala de procedimentos:15;Sala de vacina:10;Expurgo:6;DML:3;Sanitários:16;Copa:8;Administração:12"},
+ {a:"saude",n:"Unidade básica de saúde",u:"3 equipes de saúde da família",s:["lote"],cl:["pub"],d:"Posto de saúde de bairro, com acolhimento, consultórios e farmácia.",p:"Acolhimento e espera:80;Consultórios (8 × 12 m²):96;Consultório odontológico:18;Sala de vacina:12;Curativos:12;Farmácia:20;Sala de reuniões:25;Expurgo e esterilização:15;Sanitários:30;Administração:20"},
+ {a:"saude",n:"Clínica veterinária",u:"4 veterinários e 40 animais por dia",s:["lote","existente"],cl:["priv"],d:"Clínica com esperas separadas para cães e gatos e área de internação.",p:"Recepção com espera separada para cães e gatos:30;Consultórios (3 × 12 m²):36;Centro cirúrgico:25;Internação:30;Isolamento:12;Banho e tosa:20;Farmácia:8;Sanitários:8"},
+ {a:"saude",n:"Centro de reabilitação",u:"60 pacientes por dia",s:["lote"],cl:["pub","priv"],d:"Centro de fisioterapia com ginásio terapêutico e piscina aquecida.",p:"Ginásio terapêutico:120;Consultórios (4 × 12 m²):48;Hidroterapia:80;Vestiários:30;Recepção:30;Sanitários PCD:16;Administração:15"},
+ {a:"hot",n:"Pousada com 10 quartos",u:"20 hóspedes e 6 funcionários",s:["lote","rural"],cl:["priv"],d:"Pousada pequena com quartos voltados para a paisagem e café da manhã como ponto alto.",p:"Quartos (10 × 22 m²):220;Recepção:20;Café da manhã:50;Cozinha:25;Lavanderia:15;Piscina e deck:80;Estar:40;Depósito:10"},
+ {a:"hot",n:"Hostel urbano",u:"50 hóspedes",s:["lote","existente"],cl:["priv"],d:"Hostel com quartos coletivos e privativos, cozinha comunitária e terraço.",p:"Quartos coletivos (6 × 30 m²):180;Quartos privativos (4 × 14 m²):56;Cozinha comunitária:30;Lounge:50;Lavanderia:10;Recepção:12;Banheiros:40;Terraço:40"},
+ {a:"hot",n:"Hotel boutique",u:"40 hóspedes e 20 funcionários",s:["lote","patrimonio"],cl:["priv"],d:"Hotel de 20 quartos com restaurante aberto à cidade e identidade forte.",p:"Quartos (20 × 28 m²):560;Lobby e bar:80;Restaurante:120;Cozinha:45;Spa:60;Lavanderia:25;Áreas de serviço:40;Administração:25"},
+ {a:"int",n:"Reforma de apartamento de 70 m²",u:"casal com um filho",s:["existente"],cl:["priv"],d:"Reforma completa de um apartamento antigo, integrando sala e cozinha e criando um home office.",p:"Sala integrada:25;Cozinha:9;Suíte:14;Home office:9;Banheiros:7;Serviço:4"},
+ {a:"int",n:"Consultório odontológico",u:"2 dentistas",s:["existente"],cl:["priv"],d:"Interiores de consultório em sala comercial, com clima acolhedor e instalações técnicas bem resolvidas.",p:"Recepção:14;Consultórios (2 × 12 m²):24;Esterilização:6;Raio X:4;Sanitário PCD:4;Copa:4"},
+ {a:"int",n:"Loja conceito de cosméticos",u:"15 clientes por vez",s:["existente"],cl:["priv"],d:"Interiores de loja em que o cliente experimenta os produtos antes de comprar.",p:"Área de experimentação:30;Exposição:35;Caixa:5;Estoque:10;Sala de tratamentos:12"},
+ {a:"int",n:"Interiores de restaurante",u:"50 lugares",s:["existente"],cl:["priv"],d:"Projeto de interiores para um restaurante que funciona num imóvel já existente.",p:"Salão:80;Bar:15;Cozinha (só acabamentos e layout):30;Sanitários:14;Fachada interna:10"},
+ {a:"pais",n:"Jardim residencial",u:"família com crianças e um cachorro",s:["lote","rural"],cl:["priv"],d:"Jardim que produz alimento, recebe as crianças e reduz o calor da casa.",p:"Jardim frontal:40;Quintal com pomar:90;Horta:15;Deck com pergolado:20;Gramado de brincar:35",o:1},
+ {a:"pais",n:"Parque linear às margens de córrego",u:"moradores de 3 bairros",s:["publico"],cl:["pub","com"],d:"Parque que recupera a margem do córrego e liga bairros com caminhos e ciclovia.",p:"Trilha e ciclovia:1800;Áreas de estar:300;Playground:250;Jardins de chuva:500;Academia ao ar livre:150;Mirantes:80",o:1},
+ {a:"pais",n:"Telhado verde de edifício",u:"200 funcionários",s:["existente"],cl:["priv","pub"],d:"Cobertura transformada em jardim de convivência, com drenagem e carga estrutural verificadas.",p:"Jardim extensivo:250;Área de convivência:120;Horta corporativa:40;Pergolado:30",o:1},
+ {a:"pais",n:"Jardim terapêutico de hospital",u:"pacientes, acompanhantes e equipe",s:["lote","existente"],cl:["pub","priv"],d:"Jardim de contemplação e reabilitação, acessível para cadeiras de rodas e macas.",p:"Percurso acessível:200;Áreas de descanso à sombra:80;Canteiros sensoriais:120;Espelho d'água:30",o:1},
+ {a:"urb",n:"Requalificação de praça de bairro",u:"moradores do entorno",s:["publico"],cl:["pub","com"],d:"Praça que volta a ser usada de dia e de noite, com sombra, brincar e feira.",p:"Áreas de estar:400;Playground:200;Quadra:420;Área flexível para feira:500;Arborização e canteiros:600;Sanitários públicos:20",o:1},
+ {a:"urb",n:"Parklet",u:"clientes do comércio e pedestres",s:["publico"],cl:["priv","com"],d:"Extensão da calçada sobre uma vaga de estacionamento, com bancos e vegetação.",p:"Plataforma com bancos:12;Floreiras:4;Bicicletário:3",o:1},
+ {a:"urb",n:"Rua compartilhada",u:"pedestres, ciclistas e moradores",s:["publico"],cl:["pub","com"],d:"Rua que reduz a velocidade dos carros e dá prioridade a quem caminha.",p:"Calçadas ampliadas:900;Faixa compartilhada:1200;Canteiros e jardins de chuva:300;Mobiliário urbano:60",o:1},
+ {a:"urb",n:"Terminal de ônibus de bairro",u:"5 mil passageiros por dia",s:["publico","lote"],cl:["pub"],d:"Terminal com cobertura, comércio e sanitários, integrado às calçadas e ciclovias.",p:"Plataformas cobertas:600;Área de espera:150;Comércio (4 boxes):60;Sanitários:40;Bilheteria e administração:30;Bicicletário:40"},
+ {a:"rest",n:"Restauro de casarão para centro cultural",u:"200 visitantes por dia",s:["patrimonio"],cl:["pub","com","priv"],d:"Restauro de um imóvel tombado para receber exposições, oficinas e um café.",p:"Salas expositivas:180;Oficinas:80;Café:40;Biblioteca:50;Administração:25;Sanitários (novo anexo):30;Circulação vertical acessível:15"},
+ {a:"rest",n:"Retrofit de escritórios em moradia",u:"40 famílias",s:["existente"],cl:["priv","pub"],d:"Conversão de um edifício de escritórios vazio em apartamentos compactos.",p:"Apartamentos (40 × 35 m²):1400;Lavanderia coletiva:40;Bicicletário:30;Terraço comum:120;Portaria:15"},
+ {a:"rest",n:"Galpão industrial em mercado gastronômico",u:"500 visitantes por dia",s:["existente","patrimonio"],cl:["priv","com"],d:"Galpão antigo que ganha boxes de comida, mesas coletivas e um palco.",p:"Boxes gastronômicos (12 × 15 m²):180;Mesas coletivas:400;Palco:40;Sanitários:50;Área técnica e lixo:40;Administração:20"},
+ {a:"efe",n:"Stand de feira",u:"visitantes de uma feira de 4 dias",s:["evento"],cl:["priv"],d:"Stand que precisa atrair de longe, receber reuniões e ser montado em uma noite.",p:"Área de exposição:30;Balcão de atendimento:8;Sala de reuniões:12;Depósito:4;Copa:3",o:1},
+ {a:"efe",n:"Pavilhão temporário para festival",u:"2 mil pessoas por dia",s:["publico","evento"],cl:["priv","pub"],d:"Pavilhão desmontável com palco, sombra e áreas de descanso.",p:"Palco:80;Área coberta:600;Bar:40;Camarim:20;Sanitários químicos:30",o:1},
+ {a:"efe",n:"Cenografia de exposição",u:"300 visitantes por dia",s:["evento","existente"],cl:["pub","priv"],d:"Expografia com percurso, vitrines e painéis, montada dentro de um espaço existente.",p:"Percurso expositivo:250;Sala imersiva:60;Área educativa:40;Loja:15",o:1},
+ {a:"efe",n:"Loja pop-up em contêiner",u:"30 clientes por vez",s:["publico","lote","evento"],cl:["priv"],d:"Loja temporária em contêineres que viaja por cidades diferentes.",p:"Vendas (2 contêineres):30;Provador:3;Caixa:3;Deck de convivência:25"},
+ {a:"ind",n:"Microcervejaria com taproom",u:"8 funcionários e 80 clientes",s:["lote","existente"],cl:["priv"],d:"Produção de cerveja visível para os clientes do bar, com fluxos de carga separados.",p:"Produção:150;Envase:40;Câmara fria:30;Estoque:60;Laboratório:10;Taproom:90;Cozinha:20;Sanitários:20;Doca:30"},
+ {a:"ind",n:"Galpão logístico de última milha",u:"40 funcionários por turno",s:["lote","existente"],cl:["priv"],d:"Centro de distribuição urbana com docas, expedição rápida e conforto para os trabalhadores.",p:"Armazenagem:800;Docas:120;Expedição:150;Escritório:60;Vestiários:50;Refeitório:50;Bicicletário de entregadores:30"},
+ {a:"ind",n:"Fábrica de chocolate artesanal",u:"12 funcionários e visitas guiadas",s:["lote","existente","rural"],cl:["priv"],d:"Fábrica pequena com percurso de visita, loja e salas com temperatura controlada.",p:"Torra e moagem:60;Temperagem e moldagem:50;Embalagem:30;Câmara climatizada:20;Estoque:40;Loja e degustação:45;Vestiários:20;Escritório:12"},
+ {a:"esp",n:"Ginásio poliesportivo escolar",u:"300 alunos e a comunidade nos fins de semana",s:["lote"],cl:["pub","com"],d:"Ginásio coberto que também serve a eventos da comunidade.",p:"Quadra poliesportiva:600;Arquibancada:150;Vestiários:80;Depósito de materiais:30;Sala de professores:15;Sanitários públicos:30"},
+ {a:"esp",n:"Academia de escalada",u:"100 alunos por dia",s:["lote","existente"],cl:["priv"],d:"Ginásio de escalada com paredes de boulder, área de treino e café.",p:"Paredes de boulder:250;Área de treino:80;Recepção e loja:20;Vestiários:30;Café:25;Sala de aula:20"},
+ {a:"esp",n:"Piscina pública coberta",u:"400 usuários por dia",s:["lote"],cl:["pub"],d:"Complexo aquático com piscina semiolímpica, piscina de aprendizagem e vestiários.",p:"Piscina semiolímpica e entorno:700;Piscina de aprendizagem:150;Vestiários:120;Casa de máquinas:60;Arquibancada:100;Recepção e administração:40"},
+ {a:"rur",n:"Vinícola boutique com enoturismo",u:"10 funcionários e 60 visitantes por dia",s:["rural"],cl:["priv"],d:"Vinícola com produção, barricas e um restaurante aberto para os vinhedos.",p:"Vinificação:200;Sala de barricas:150;Loja e degustação:80;Restaurante:120;Escritório:20;Sanitários:30;Doca:40"},
+ {a:"rur",n:"Galpão de agricultura familiar",u:"cooperativa de 25 famílias",s:["rural"],cl:["com","pub"],d:"Galpão para beneficiar, armazenar e vender a produção de uma cooperativa.",p:"Beneficiamento:150;Câmara fria:40;Armazém:200;Feira coberta:250;Escritório da cooperativa:25;Sanitários:20"},
+ {a:"luz",nv:1,n:"Iluminação de fachada histórica",u:"pedestres e moradores",s:["patrimonio"],cl:["pub","priv"],d:"Projeto de luz que valoriza a fachada sem agredir o patrimônio nem ofuscar a rua.",p:"Fachada principal:400;Fachadas laterais:300;Entorno imediato:250",o:1},
+ {a:"luz",nv:1,n:"Iluminação de restaurante",u:"60 clientes",s:["existente"],cl:["priv"],d:"Luz em cenas para almoço, jantar e eventos, com conforto visual e economia.",p:"Salão:90;Bar:15;Fachada:20;Sanitários:14",o:1}
+];
+
+/* Terrenos e contextos. w × l em metros; pav = pavimentos existentes; decl = declividade. */
+var TERRENOS = [
+ {k:"lote",n:"Lote de meio de quadra",w:12,l:30,d:"Terreno plano entre vizinhos de dois pavimentos."},
+ {k:"lote",n:"Lote de esquina",w:15,l:30,d:"Duas testadas para a rua, com recuos nas duas frentes."},
+ {k:"lote",n:"Lote estreito",w:5,l:25,d:"Frente mínima: luz e ventilação precisam entrar pelo meio."},
+ {k:"lote",n:"Lote em aclive",w:14,l:35,decl:25,d:"Terreno que sobe a partir da rua, com rocha aflorando no fundo."},
+ {k:"lote",n:"Lote em declive com vista",w:20,l:40,decl:15,d:"Terreno que desce a partir da rua e se abre para um vale."},
+ {k:"lote",n:"Lote triangular",w:24,l:35,area:420,d:"Formato irregular, sobra de um loteamento antigo."},
+ {k:"lote",n:"Lote em área sujeita a alagamento",w:20,l:45,d:"A rua alaga nas chuvas fortes: o térreo precisa conviver com a água."},
+ {k:"lote",n:"Quadra inteira",w:60,l:80,d:"Terreno grande, cercado por quatro ruas de movimentos diferentes."},
+ {k:"lote",n:"Lote em bairro histórico",w:10,l:40,d:"Fica no entorno de um bem tombado: altura e materiais são controlados."},
+ {k:"lote",n:"Lote à beira-mar",w:18,l:40,d:"Vento constante, maresia e sol forte da tarde."},
+ {k:"lote",n:"Lote com árvore centenária",w:20,l:35,d:"Uma figueira protegida ocupa o centro do terreno e não pode ser removida."},
+ {k:"lote",n:"Lote entre empenas cegas",w:8,l:30,d:"Prédios altos nos dois lados: só há luz pela frente e pelos fundos."},
+ {k:"rural",n:"Sítio com nascente",w:100,l:200,d:"Área rural com uma nascente que deve ser protegida."},
+ {k:"rural",n:"Planalto com vento forte",w:150,l:200,d:"Campo aberto, céu limpo e vento predominante do sul."},
+ {k:"rural",n:"Clareira em mata nativa",w:80,l:120,d:"Clareira cercada de mata preservada, com acesso por estrada de terra."},
+ {k:"rural",n:"Encosta de serra com vinhedos",w:120,l:250,decl:20,d:"Encosta voltada para o norte, com vinhedos em curvas de nível."},
+ {k:"existente",n:"Galpão industrial dos anos 1970",w:20,l:50,pav:1,d:"Tesouras metálicas, pé-direito de 8 m e piso de concreto em bom estado."},
+ {k:"existente",n:"Sala comercial dos anos 1980",w:12,l:15,pav:1,d:"Laje com forro rebaixado, janelas em fita e uma prumada de água."},
+ {k:"existente",n:"Loja térrea de rua",w:6,l:25,pav:1,d:"Vão livre comprido, vitrine para a calçada e banheiro no fundo."},
+ {k:"existente",n:"Apartamento de 1975",w:8,l:10,pav:1,d:"Paredes de alvenaria, piso de taco e cozinha fechada."},
+ {k:"existente",n:"Cobertura de edifício",w:20,l:30,pav:1,d:"Laje plana no 12º andar, com casa de máquinas e vista aberta."},
+ {k:"existente",n:"Edifício de escritórios vazio",w:20,l:20,pav:8,d:"Oito andares de lajes livres, fachada de vidro e um núcleo central."},
+ {k:"patrimonio",n:"Casarão eclético de 1910, tombado",w:14,l:30,pav:2,d:"Fachada ornamentada, assoalho de madeira e forro de estuque."},
+ {k:"patrimonio",n:"Antiga estação ferroviária",w:12,l:60,pav:1,d:"Plataforma coberta com estrutura de ferro fundido."},
+ {k:"patrimonio",n:"Fábrica de tecidos de 1920",w:30,l:70,pav:2,d:"Tijolo aparente, sheds na cobertura e uma chaminé preservada."},
+ {k:"publico",n:"Praça degradada",w:70,l:90,d:"Praça de quadra inteira, pouco iluminada e com árvores adultas."},
+ {k:"publico",n:"Margem de córrego canalizado",w:30,l:400,d:"Faixa estreita e comprida entre o córrego e duas avenidas."},
+ {k:"publico",n:"Vaga de estacionamento na rua",w:2.2,l:10,d:"Uma vaga em frente a um comércio, numa rua de movimento médio."},
+ {k:"publico",n:"Rua residencial de 300 m",w:12,l:300,d:"Rua com calçadas estreitas, carros estacionados e uma escola."},
+ {k:"publico",n:"Terreno baldio municipal",w:40,l:50,d:"Área vazia da prefeitura, usada hoje como atalho e descarte de entulho."},
+ {k:"publico",n:"Orla de lagoa",w:25,l:600,d:"Faixa de orla com calçadão antigo e pescadores."},
+ {k:"evento",n:"Lote em pavilhão de feira",w:6,l:10,d:"Área de piso num pavilhão de exposições, com montagem em 24 horas."},
+ {k:"evento",n:"Pavilhão de exposições",w:30,l:40,d:"Espaço fechado com pé-direito de 12 m e pontos de carga no teto."},
+ {k:"evento",n:"Campo aberto de festival",w:100,l:150,d:"Gramado sem infraestrutura, com acesso de caminhões por um lado."}
+];
+
+/* Cidades e zonas bioclimáticas (NBR 15220-3). Confira a zona na versão vigente da norma. */
+var CIDADES = [
+ {n:"Curitiba (PR)",z:1},{n:"Pelotas (RS)",z:2},{n:"Porto Alegre (RS)",z:3},{n:"São Paulo (SP)",z:3},{n:"Florianópolis (SC)",z:3},{n:"Belo Horizonte (MG)",z:3},
+ {n:"Brasília (DF)",z:4},{n:"Goiânia (GO)",z:6},{n:"Campo Grande (MS)",z:6},{n:"Cuiabá (MT)",z:7},{n:"Teresina (PI)",z:7},
+ {n:"Rio de Janeiro (RJ)",z:8},{n:"Salvador (BA)",z:8},{n:"Recife (PE)",z:8},{n:"Fortaleza (CE)",z:8},{n:"Belém (PA)",z:8},{n:"Manaus (AM)",z:8}
+];
+var ZONAS = {
+ 1:["Aquecimento solar passivo no inverno","Vedações internas pesadas (inércia térmica)","Aberturas médias que deixem entrar o sol do inverno"],
+ 2:["Aquecimento solar no inverno","Inércia térmica","Ventilação cruzada no verão"],
+ 3:["Aquecimento solar e vedações internas pesadas no inverno","Ventilação cruzada no verão","Paredes leves refletoras e cobertura leve isolada"],
+ 4:["Aquecimento solar e inércia térmica no inverno","Resfriamento evaporativo e massa térmica no verão","Sombreamento das aberturas"],
+ 5:["Ventilação cruzada no verão","Vedações internas pesadas no inverno","Sombreamento das aberturas"],
+ 6:["Resfriamento evaporativo e massa térmica","Ventilação seletiva nos períodos quentes","Sombreamento das aberturas"],
+ 7:["Resfriamento evaporativo e massa térmica para resfriamento","Paredes e coberturas pesadas","Aberturas pequenas e sombreadas"],
+ 8:["Ventilação cruzada permanente","Paredes e coberturas leves e refletoras","Aberturas grandes e sombreadas"]
+};
+var ORIENT = ["norte","nordeste","leste","sudeste","sul","sudoeste","oeste","noroeste"];
+var PORTES = [{n:"Compacto",f:.8},{n:"Médio",f:1},{n:"Ampliado",f:1.3}];
+
+var CLIENTES = [
+ {t:"pub",n:"Prefeitura municipal",d:"Contratação por licitação, com orçamento fechado e prestação de contas pública.",p:0},
+ {t:"pub",n:"Governo do estado",d:"Projeto que pode virar modelo para outras cidades.",p:1},
+ {t:"pub",n:"Universidade pública",d:"Usuários exigentes e processo de aprovação em conselhos.",p:1},
+ {t:"com",n:"Cooperativa de moradores",d:"Decisões em assembleia: o projeto precisa ser explicado de forma simples.",p:0},
+ {t:"com",n:"Associação de bairro",d:"Recursos de editais e mutirões; manutenção feita pela comunidade.",p:0},
+ {t:"com",n:"Fundação cultural sem fins lucrativos",d:"Busca projeto marcante para atrair patrocínio.",p:1},
+ {t:"com",n:"ONG ambiental",d:"Quer que a obra ensine sobre sustentabilidade.",p:1},
+ {t:"com",n:"Coletivo de artistas",d:"Pouco dinheiro, muita disposição para experimentar.",p:0},
+ {t:"priv",n:"Casal jovem, primeiro imóvel",d:"Orçamento apertado e vontade de participar de cada decisão.",p:0},
+ {t:"priv",n:"Família multigeracional",d:"Avós, pais e netos com rotinas e necessidades diferentes.",p:1},
+ {t:"priv",n:"Casal de aposentados",d:"Quer conforto, acessibilidade e pouca manutenção.",p:2},
+ {t:"priv",n:"Empreendedora individual",d:"Negócio pequeno que precisa abrir rápido e crescer aos poucos.",p:0},
+ {t:"priv",n:"Empresa familiar em expansão",d:"Segunda geração assumindo e querendo modernizar a imagem.",p:1},
+ {t:"priv",n:"Startup com investimento recente",d:"Prazo curto e desejo de um espaço que ajude a contratar talentos.",p:1},
+ {t:"priv",n:"Rede franqueada",d:"O projeto vira padrão e será repetido em outras unidades.",p:1},
+ {t:"priv",n:"Investidor imobiliário",d:"Olha para custo, prazo e valor de revenda.",p:1},
+ {t:"priv",n:"Grupo de amigos sócios",d:"Quatro sócios com opiniões fortes e diferentes.",p:1},
+ {t:"priv",n:"Marca de luxo",d:"Exige acabamento impecável e experiência exclusiva.",p:2},
+ {t:"priv",n:"Herdeiros de um imóvel antigo",d:"Querem dar novo uso ao imóvel sem perder a memória da família.",p:1}
+];
+var PADROES = [{n:"Econômico",v:2300},{n:"Médio",v:3400},{n:"Alto",v:5200}];
+
+var SISTEMAS = [
+ {n:"Concreto armado moldado no local",d:"Pilares, vigas e lajes de concreto feitos na obra.",v:"Liberdade formal e grandes balanços.",c:"Obra úmida, lenta e com muito resíduo."},
+ {n:"Estrutura metálica",d:"Perfis de aço montados com parafusos ou solda.",v:"Grandes vãos, obra rápida e limpa.",c:"Proteção contra fogo e corrosão."},
+ {n:"Madeira engenheirada (MLC e CLT)",d:"Vigas laminadas coladas e painéis de madeira cruzada.",v:"Baixa pegada de carbono e montagem a seco.",c:"Proteção contra umidade e fornecedores certificados."},
+ {n:"Alvenaria estrutural de blocos",d:"As paredes de blocos são a própria estrutura.",v:"Econômica e racional para plantas repetitivas.",c:"Pouca flexibilidade para mudar paredes depois."},
+ {n:"Light steel frame",d:"Perfis leves de aço galvanizado com placas de fechamento.",v:"Leve, rápido e preciso.",c:"Desempenho acústico e térmico depende das camadas."},
+ {n:"Wood frame",d:"Quadros de madeira tratada com placas e isolamento.",v:"Construção seca, leve e com bom isolamento.",c:"Madeira tratada e detalhes contra umidade."},
+ {n:"Taipa de pilão",d:"Paredes de terra compactada em fôrmas.",v:"Inércia térmica, beleza das camadas e material local.",c:"Proteção contra chuva na base e no topo das paredes."},
+ {n:"Adobe e BTC",d:"Tijolos de terra crua ou blocos de terra comprimida.",v:"Material do próprio lugar e conforto térmico.",c:"Mão de obra treinada e proteção contra umidade."},
+ {n:"Bambu estrutural",d:"Colmos tratados unidos por conexões especiais.",v:"Renovável, leve e resistente.",c:"Tratamento, conexões e normas ainda pouco difundidas."},
+ {n:"Contêineres reaproveitados",d:"Módulos marítimos adaptados e combinados.",v:"Rapidez e reaproveitamento.",c:"Isolamento térmico e cortes que enfraquecem a chapa."},
+ {n:"Pré-moldado de concreto",d:"Peças fabricadas em indústria e montadas com guindaste.",v:"Qualidade controlada e obra rápida.",c:"Modulação rígida e transporte das peças."},
+ {n:"Estrutura mista de concreto e aço",d:"Núcleos de concreto com vigas e pilares metálicos.",v:"Combina rigidez e grandes vãos.",c:"Compatibilizar dois fornecedores e dois cronogramas."},
+ {n:"Estrutura tensionada (membranas)",d:"Lonas técnicas e cabos tracionados por mastros.",v:"Cobre grandes áreas com pouco material.",c:"Ancoragens e manutenção da tensão."},
+ {n:"Retrofit da estrutura existente",d:"Reforço e reaproveitamento da estrutura que já existe.",v:"Menos demolição e menos carbono.",c:"Laudo estrutural e surpresas durante a obra."}
+];
+
+var MATERIALIDADES = [
+ {n:"Concreto e luz",m:["Concreto aparente","Vidro incolor","Cimento queimado"]},
+ {n:"Terra e madeira",m:["Taipa ou terra crua","Madeira cumaru","Telha cerâmica"]},
+ {n:"Tijolo e ferro",m:["Tijolo maciço aparente","Aço pintado","Esquadrias de ferro"]},
+ {n:"Cobogó tropical",m:["Cobogó cerâmico","Ladrilho hidráulico","Madeira freijó"]},
+ {n:"Cal e pedra",m:["Pintura a cal","Pedra calcária","Madeira clara"]},
+ {n:"Industrial reaproveitado",m:["Chapa metálica","OSB","Concreto polido"]},
+ {n:"Pedra e vegetação",m:["Quartzito","Jardim vertical","Madeira de reflorestamento"]},
+ {n:"Aço corten",m:["Aço corten","Vidro laminado","Deck de madeira"]},
+ {n:"Bambu e fibras",m:["Bambu tratado","Cobertura de palha ou piaçava","Piso de terra estabilizada"]},
+ {n:"Cerâmica colorida",m:["Revestimento cerâmico esmaltado","Granilite","Serralheria colorida"]},
+ {n:"Madeira nórdica",m:["Painéis de CLT","Lã e feltro","Linóleo"]},
+ {n:"Granilite e latão",m:["Granilite","Latão escovado","Laca acetinada"]},
+ {n:"Transparência controlada",m:["Vidro com controle solar","Alumínio anodizado","Piso de resina"]},
+ {n:"Azulejo e pedra portuguesa",m:["Azulejo","Calçada portuguesa","Cantaria de pedra"]},
+ {n:"Leveza tensionada",m:["Membrana tensionada","Cabos de aço","Madeira roliça"]},
+ {n:"Bruto e de reúso",m:["Tijolos de demolição","Madeira de reúso","Concreto reciclado"]},
+ {n:"Contínuo e monolítico",m:["Microcimento","MDF laminado","Metal preto"]},
+ {n:"Palhinha e madeira",m:["Palhinha natural","Madeira freijó","Linho"]},
+ {n:"Bloco de vidro",m:["Bloco de vidro","Concreto","Aço galvanizado"]},
+ {n:"Policarbonato e metal",m:["Policarbonato alveolar","Estrutura metálica leve","Piso emborrachado"]}
+];
+
+var REF_ARQ = [
+ {n:"Modernismo brasileiro",p:"1930–1960",t:["pilotis","planta livre","brise-soleil","azulejaria"],o:"Edifícios públicos e residências modernistas das capitais brasileiras."},
+ {n:"Brutalismo paulista",p:"1950–1970",t:["concreto aparente","grandes vãos","rampas","cobertura única"],o:"Escolas, faculdades e casas de concreto de São Paulo."},
+ {n:"Escola carioca",p:"1940–1960",t:["curvas","leveza","integração com a paisagem","jardins tropicais"],o:"Conjuntos e edifícios modernos do Rio de Janeiro."},
+ {n:"Arquitetura vernacular brasileira",p:"tradição popular",t:["varandas","telhado cerâmico","taipa","sombra"],o:"Casas rurais, alpendres do sertão e palafitas amazônicas."},
+ {n:"Arquitetura colonial luso-brasileira",p:"séculos XVII–XIX",t:["pátios","beirais largos","muxarabis","cal"],o:"Centros históricos de Ouro Preto, Paraty e Salvador."},
+ {n:"Bauhaus",p:"1919–1933",t:["função","volumes puros","janelas em fita","indústria"],o:"Edifícios da escola e conjuntos habitacionais alemães do período."},
+ {n:"Estilo internacional",p:"1930–1970",t:["pele de vidro","estrutura independente","planta livre","racionalidade"],o:"Torres de escritórios e pavilhões modernos."},
+ {n:"Metabolismo japonês",p:"anos 1960",t:["módulos","cápsulas","crescimento","megaestrutura"],o:"Projetos de cidades flutuantes e torres de cápsulas."},
+ {n:"Regionalismo crítico",p:"anos 1980–",t:["lugar","clima","material local","tectônica"],o:"Arquiteturas modernas que respondem ao clima e à cultura de cada lugar."},
+ {n:"Brutalismo britânico",p:"1950–1975",t:["concreto bruto","habitação coletiva","ruas elevadas","honestidade"],o:"Conjuntos habitacionais e centros culturais britânicos."},
+ {n:"Desconstrutivismo",p:"anos 1980–90",t:["fragmentação","ângulos","tensão","ruptura"],o:"Museus e pavilhões de formas fragmentadas."},
+ {n:"High-tech",p:"anos 1970–90",t:["estrutura exposta","tubulações aparentes","aço","flexibilidade"],o:"Centros culturais e sedes corporativas com instalações à vista."},
+ {n:"Pós-modernismo",p:"anos 1970–90",t:["ironia","cor","referências históricas","ornamento"],o:"Edifícios que misturam colunas clássicas e cores pop."},
+ {n:"Minimalismo",p:"anos 1990–",t:["essencial","luz","materiais puros","silêncio"],o:"Casas e capelas de poucos materiais e luz controlada."},
+ {n:"Arquitetura bioclimática tropical",p:"contemporânea",t:["sombra","ventilação","proteção solar","varandas"],o:"Edifícios em clima quente que dispensam ar-condicionado."},
+ {n:"Design biofílico",p:"contemporâneo",t:["natureza dentro","luz natural","vegetação","materiais naturais"],o:"Escritórios, escolas e hospitais com jardins integrados."},
+ {n:"Arquitetura de terra contemporânea",p:"contemporânea",t:["terra crua","inércia térmica","mão de obra local","textura"],o:"Escolas e centros comunitários de terra na África, na Ásia e na América Latina."},
+ {n:"Arquitetura nórdica",p:"século XX–",t:["madeira","luz difusa","aconchego","artesanato"],o:"Bibliotecas, igrejas e casas de madeira dos países nórdicos."},
+ {n:"Art Déco",p:"1920–1940",t:["geometria","simetria","escalonamento","ornamento"],o:"Edifícios e cinemas Art Déco das cidades brasileiras."},
+ {n:"Art Nouveau",p:"1890–1910",t:["linhas orgânicas","ferro","vitrais","natureza"],o:"Estações, casas e entradas de metrô de ferro trabalhado."},
+ {n:"Arquitetura islâmica",p:"séculos VIII–XVII",t:["pátios","geometria","muxarabis","água"],o:"Palácios, mesquitas e pátios com fontes da Andaluzia e do Oriente Médio."},
+ {n:"Arquitetura japonesa tradicional",p:"séculos XVII–XIX",t:["madeira","engawa","shoji","jardim"],o:"Casas de chá, templos e vilas tradicionais."},
+ {n:"Parametricismo",p:"anos 2000–",t:["formas fluidas","algoritmos","fabricação digital","continuidade"],o:"Pavilhões experimentais e centros culturais de formas fluidas."},
+ {n:"Arquitetura industrial do século XIX",p:"1850–1920",t:["tijolo","ferro fundido","sheds","grandes vãos"],o:"Fábricas, mercados e estações ferroviárias antigas."},
+ {n:"Arquitetura radical dos anos 60",p:"anos 1960–70",t:["infláveis","utopia","mobilidade","pop"],o:"Projetos de cidades móveis e estruturas infláveis experimentais."},
+ {n:"Arquitetura pré-fabricada e modular",p:"século XX–",t:["módulos","montagem a seco","repetição","precisão"],o:"Casas e escolas pré-fabricadas de diferentes épocas."},
+ {n:"Autoconstrução brasileira",p:"contemporânea",t:["lajes","cores","crescimento","inventividade"],o:"Bairros autoconstruídos e suas soluções de ventilação, laje e expansão. Estude com respeito a quem constrói."},
+ {n:"Paisagismo modernista brasileiro",p:"1940–1990",t:["plantas nativas","pisos sinuosos","manchas de cor","escala"],o:"Calçadões, parques e jardins tropicais modernistas."}
+];
+
+var SUSTENTAVEL = ["Captação e reúso de água de chuva","Painéis fotovoltaicos para ao menos 30% do consumo","Ventilação cruzada em todos os ambientes de permanência","Telhado verde ou cobertura ajardinada","Proteção solar dimensionada pela carta solar","Materiais produzidos a até 300 km da obra","Madeira com certificação de origem (FSC)","Luz natural em 80% das áreas de uso","Aquecimento solar de água","Pisos permeáveis em metade da área livre","Reaproveitamento de estruturas e materiais de demolição","Jardins de chuva e biovaletas","Espécies nativas no paisagismo","Construção a seco para reduzir resíduos de obra","Compostagem e gestão de resíduos no uso","Desmontagem planejada: peças que podem ser reaproveitadas"];
+
+var RESTRICOES_ARQ = ["Use um único material na fachada.","Nenhuma janela voltada para oeste sem proteção solar.","A estrutura precisa ficar aparente.","Projete sobre uma malha modular de 1,25 m.","Mantenha ao menos 40% do terreno permeável.","O acesso principal não pode ser pela frente do terreno.","Toda a circulação vertical deve ficar do lado de fora.","No máximo dois pavimentos.","Pé-direito duplo em pelo menos um ambiente coletivo.","Nenhum ambiente de permanência prolongada pode depender de ar-condicionado.","O cobogó deve ser o elemento principal da fachada.","A água da chuva deve ser conduzida de forma visível.","Todo o projeto precisa ser desmontável.","Um pátio interno deve organizar o projeto.","A luz zenital deve ser protagonista.","Reaproveite pelo menos um elemento existente no terreno."];
+
+var ENT_ARQ_BASE = ["Programa de necessidades validado e quadro de áreas","Implantação com estudo de insolação e ventos","Plantas baixas humanizadas (1:100 ou 1:50)","Dois cortes e as fachadas principais","Imagens 3D ou maquete dos espaços-chave","Memorial descritivo de materiais e sistema construtivo"];
+
+/* Espaço da marca: usado no cartucho integrado, a partir do segmento do produto sorteado. */
+var INT_TIPO = {
+ alimento:{a:"com",n:"Loja e salão da marca",u:"40 clientes por vez e 8 funcionários",s:["lote","existente"],cl:["priv"],d:"Ponto de venda com produção à vista, onde o cliente prova e compra.",p:"Salão e balcão:60;Produção à vista:25;Cozinha de apoio:15;Estoque:10;Sanitários PCD (2):8;Vestiário:8;DML:2;Área externa:20"},
+ bebida:{a:"com",n:"Bar de degustação da marca",u:"60 clientes e 6 funcionários",s:["lote","existente","rural"],cl:["priv"],d:"Espaço de degustação ligado à produção, com loja e eventos.",p:"Salão de degustação:80;Balcão de serviço:15;Produção ou adega à vista:40;Loja:15;Estoque refrigerado:20;Sanitários:16;Doca:15"},
+ beleza:{a:"com",n:"Loja conceito com sala de serviços",u:"15 clientes e 4 funcionários",s:["lote","existente"],cl:["priv"],d:"Loja em que o cliente testa os produtos e recebe atendimento.",p:"Área de experimentação:30;Exposição:35;Salas de atendimento (2):20;Caixa:5;Estoque:10;Sanitário PCD:4;Copa:5"},
+ moda:{a:"com",n:"Loja principal (flagship)",u:"30 clientes e 6 vendedores",s:["lote","existente"],cl:["priv"],d:"Loja principal que traduz a marca em espaço, com vitrine forte e provadores especiais.",p:"Área de vendas:110;Provadores:15;Vitrine:10;Caixa e embalagem:8;Estoque:35;Copa e vestiário:10;Sanitário:4"},
+ tech:{a:"corp",n:"Sede e espaço de experiência",u:"30 funcionários e visitantes",s:["lote","existente"],cl:["priv"],d:"Escritório com uma área aberta ao público para demonstrar o produto.",p:"Área de experiência:60;Estações de trabalho:120;Salas de reunião (3):45;Estúdio de conteúdo:20;Copa:25;Sanitários:20"},
+ servico:{a:"com",n:"Espaço de atendimento da marca",u:"equipe de 6 pessoas e clientes",s:["lote","existente"],cl:["priv"],d:"Espaço onde o serviço acontece, com recepção, salas de atendimento e apoio.",p:"Recepção e espera:30;Salas de atendimento (4):60;Sala coletiva:45;Copa:8;Sanitários:12;Administração:10;Depósito:6"},
+ cultura:{a:"cult",n:"Espaço cultural da marca",u:"120 pessoas em eventos",s:["lote","existente","patrimonio"],cl:["priv","com"],d:"Lugar de encontro com programação, loja e café.",p:"Salão de eventos:120;Loja:30;Café:35;Sala de oficinas:40;Camarim e apoio:15;Sanitários:20;Administração:12"},
+ casa:{a:"com",n:"Showroom e ateliê da marca",u:"20 visitantes e 5 artesãos",s:["lote","existente"],cl:["priv"],d:"Showroom com o ateliê à vista, para o cliente ver o produto sendo feito.",p:"Showroom:90;Ateliê de produção:60;Atendimento:15;Depósito:30;Sanitários:8;Copa:6"},
+ pet:{a:"saude",n:"Loja e clínica pet da marca",u:"4 profissionais e 40 animais por dia",s:["lote","existente"],cl:["priv"],d:"Loja com atendimento veterinário leve e área de convivência para os animais.",p:"Loja:50;Consultório:12;Banho e tosa:20;Área de convivência pet:30;Estoque:15;Sanitários:8"},
+ infantil:{a:"com",n:"Loja-brinquedoteca",u:"20 crianças e acompanhantes",s:["lote","existente"],cl:["priv"],d:"Loja em que as crianças brincam com os produtos antes da compra.",p:"Brinquedoteca:45;Exposição e vendas:60;Caixa:5;Estoque:20;Fraldário:6;Sanitário família:6"}
+};
+
+/* Dentro de um artefato do Claude a página roda num quadro que não abre a impressão. */
+var FRAMED=(function(){try{return window.self!==window.top}catch(e){return true}})();
+
+/* ───────── ESTADO ───────── */
+var CATS = [
+ {k:"produto",n:"Produto",list:PRODUTOS},
+ {k:"nome",n:"Nome",list:NOMES},
+ {k:"paleta",n:"Paleta",size:PSPACE},
+ {k:"grafismo",n:"Grafismos",list:GRAFISMOS},
+ {k:"referencia",n:"Referência",list:REFERENCIAS},
+ {k:"tipografia",n:"Tipografia",list:FONTS}
+];
+var ACATS = [
+ {k:"programa",n:"Programa",list:TIPOLOGIAS},
+ {k:"terreno",n:"Terreno",list:TERRENOS},
+ {k:"cliente",n:"Cliente",list:CLIENTES},
+ {k:"sistema",n:"Sistema construtivo",list:SISTEMAS},
+ {k:"material",n:"Materialidade",list:MATERIALIDADES},
+ {k:"refarq",n:"Referência",list:REF_ARQ}
+];
+var EXTRA = [PUBLICOS,ARQUETIPOS,RESTRICOES];
+/* st (marca): 0-5 módulos, 6 público, 7 arquétipo, 8 restrição, 9 semente, 10 fonte de texto
+   sa (arquitetura): 0-5 módulos, 6 cidade, 7 orientação, 8 porte, 9 restrição, 10 semente, 11 paleta */
+var st = [], sa = [];
+var locks = {m:[false,false,false,false,false,false],a:[false,false,false,false,false,false]};
+var cart = "full";         /* full = marca · exp = marca expresso · arq = arquitetura · int = marca + arquitetura */
+var view = "sorteio";
+var DB = {used:[[],[],[],[],[],[]],usedA:[[],[],[],[],[],[]],archive:[],count:0,remove:false};
+var KEY = "ferrabisk-sorteio-v2";
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&saved.used&&saved.used.length===6){DB=saved;if(!DB.usedA)DB.usedA=[[],[],[],[],[],[]]}}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+function hasM(){return cart!=="arq"}
+function hasA(){return cart==="arq"||cart==="int"}
+function isInt(){return cart==="int"}
+function mods(){
+  var m=["m0","m1","m2","m3","m4","m5"],a=["a0","a1","a2","a3","a4","a5"];
+  return cart==="exp"?m.slice(0,3):cart==="arq"?a:cart==="int"?m.concat(a):m;
+}
+function linked(k){return isInt()&&k==="a0"}
+
+function rnd(n){return Math.floor(Math.random()*n)}
+function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+/* marca */
+function size(i){return CATS[i].size||CATS[i].list.length}
+function isUsed(i,v){return DB.used[i].indexOf(v)>=0}
+function pool(i){
+  if(i===2)return null;
+  var n=size(i),out=[];
+  for(var v=0;v<n;v++)if(!(DB.remove&&isUsed(i,v)))out.push(v);
+  return out;
+}
+function drawIdx(i,cur){
+  if(i===2)return rnd(PSPACE);
+  var p=pool(i);
+  if(!p.length){DB.used[i]=[];persist();toast(CATS[i].n+": todos já foram usados. A lista recomeçou.");p=pool(i)}
+  if(p.length>1)p=p.filter(function(v){return v!==cur});
+  return p[rnd(p.length)];
+}
+function freshState(){
+  var s=[];CATS.forEach(function(c,i){s.push(drawIdx(i,-1))});
+  EXTRA.forEach(function(l){s.push(rnd(l.length))});
+  s.push(rnd(46655)+1);s.push(pickBody(s[5],s[9]));return s;
+}
+
+/* arquitetura */
+function tipo(){return isInt()?INT_TIPO[PRODUTOS[st[0]].c]:TIPOLOGIAS[sa[0]]}
+function okTer(t,ter){return t.s.indexOf(ter.k)>=0}
+function okCli(t,c){return t.cl.indexOf(c.t)>=0}
+function isUsedA(i,v){return DB.usedA[i].indexOf(v)>=0}
+function poolA(i,ignoreUsed){
+  var L=ACATS[i].list,out=[],t=tipo();
+  for(var v=0;v<L.length;v++){
+    if(!ignoreUsed&&DB.remove&&isUsedA(i,v))continue;
+    if(i===0){if(locks.a[1]&&!okTer(L[v],TERRENOS[sa[1]]))continue;if(locks.a[2]&&!okCli(L[v],CLIENTES[sa[2]]))continue}
+    if(i===1&&!okTer(t,L[v]))continue;
+    if(i===2&&!okCli(t,L[v]))continue;
+    out.push(v);
+  }
+  return out;
+}
+function builtEst(t,pi){
+  t=t||tipo();var f=PORTES[pi==null?sa[8]:pi].f,u=t.p.split(";").reduce(function(s,x){return s+(+x.split(":")[1])},0)*f;
+  return t.o?u:u*1.25;
+}
+/* o programa cabe no terreno? (lote: até 3× a área e no máximo 6 pavimentos; imóvel existente: entre 45% e 100%) */
+function fits(ter,b,t){
+  if(t&&t.nv)return true;
+  var site=ter.area||ter.w*ter.l;
+  if(ter.k==="lote"||ter.k==="rural")return b<=site*3&&b<=site*.7*6;
+  if(ter.k==="existente"||ter.k==="patrimonio"){var ex=site*(ter.pav||1);return b<=ex&&b>=ex*.45}
+  return b<=site;
+}
+/* depois do sorteio, ajusta o porte (se não estiver travado) para o programa caber no terreno */
+function fitPorte(){
+  if(locks.a[0])return;var t=tipo(),ter=TERRENOS[sa[1]];
+  if(fits(ter,builtEst(t),t))return;
+  var ok=[0,1,2].filter(function(pi){return fits(ter,builtEst(t,pi),t)});
+  if(ok.length)sa[8]=ok[rnd(ok.length)];
+}
+function drawA(i,cur){
+  var p=poolA(i);
+  /* terreno: prefere os que comportam o programa (em algum porte) */
+  if(i===1&&p.length){var t=tipo(),q=p.filter(function(v){return [0,1,2].some(function(pi){return fits(TERRENOS[v],builtEst(t,pi),t)})});if(q.length)p=q}
+  /* tipologia com terreno travado: prefere as que cabem nele */
+  if(i===0&&locks.a[1]&&p.length){var T=TERRENOS[sa[1]],q2=p.filter(function(v){var tt=TIPOLOGIAS[v];return [0,1,2].some(function(pi){return fits(T,builtEst(tt,pi),tt)})});if(q2.length)p=q2}
+  if(!p.length){p=poolA(i,true);if(p.length&&DB.remove){DB.usedA[i]=[];persist();toast(ACATS[i].n+": todos os compatíveis já foram usados. A lista recomeçou.")}}
+  if(!p.length)return cur<0?0:cur;
+  if(p.length>1)p=p.filter(function(v){return v!==cur});
+  return p[rnd(p.length)];
+}
+function fixA(){
+  var ch=[],t=tipo();
+  var ter=TERRENOS[sa[1]],cabe=[0,1,2].some(function(pi){return fits(ter,builtEst(t,pi),t)});
+  if(!okTer(t,ter)||(!cabe&&!locks.a[1])){sa[1]=drawA(1,-1);ch.push("a1")}
+  if(!okCli(t,CLIENTES[sa[2]])){sa[2]=drawA(2,-1);ch.push("a2")}
+  return ch;
+}
+function freshA(){
+  sa=[0,0,0,0,0,0,0,0,0,0,0,0];
+  var keep=cart;if(cart==="int")cart="arq";
+  for(var i=0;i<6;i++)sa[i]=drawA(i,-1);
+  cart=keep;
+  sa[6]=rnd(CIDADES.length);sa[7]=rnd(8);sa[8]=rnd(PORTES.length);sa[9]=rnd(RESTRICOES_ARQ.length);sa[10]=rnd(46655)+1;sa[11]=rnd(PSPACE);
+}
+
+/* link da combinação */
+function b36(v){return v.toString(36)}
+function encode(){
+  var m=st.map(b36).join("-"),a=sa.map(b36).join("-");
+  return cart==="arq"?"a-"+a:cart==="int"?"i-"+m+"-"+a:m+(cart==="exp"?"-x":"");
+}
+var LENS_M=function(){return CATS.map(function(c,i){return size(i)}).concat(EXTRA.map(function(l){return l.length}),[46656,FONTS.length])};
+var LENS_A=function(){return ACATS.map(function(c){return c.list.length}).concat([CIDADES.length,8,PORTES.length,RESTRICOES_ARQ.length,46656,PSPACE])};
+function parseArr(p,lens){
+  if(p.length!==lens.length)return null;
+  var out=[];for(var i=0;i<p.length;i++){var v=parseInt(p[i],36);if(isNaN(v)||v<0||v>=lens[i])return null;out.push(v)}
+  return out;
+}
+function decode(h){
+  var p=h.replace(/^#/,"").split("-");
+  if(p[0]==="a"&&p.length===13){var a=parseArr(p.slice(1),LENS_A());return a?{cart:"arq",sa:a}:null}
+  if(p[0]==="i"&&p.length===24){var m=parseArr(p.slice(1,12),LENS_M()),a2=parseArr(p.slice(12),LENS_A());return m&&a2?{cart:"int",st:m,sa:a2}:null}
+  var c="full";if(p[p.length-1]==="x"){c="exp";p=p.slice(0,-1)}
+  var s=parseArr(p,LENS_M());return s?{cart:c,st:s}:null;
+}
+function saveHash(){try{history.replaceState(null,"","#"+encode())}catch(e){}}
+
+/* ───────── UTILIDADES ───────── */
+function cur(s){s=s||st;return{p:PRODUTOS[s[0]],n:NOMES[s[1]],c:genPalette(s[2]),g:GRAFISMOS[s[3]],r:REFERENCIAS[s[4]],t:typo(s[5],s[10]),a:PUBLICOS[s[6]],q:ARQUETIPOS[s[7]],x:RESTRICOES[s[8]],s:s[9]}}
+function initials(n){var w=n.replace(/[^A-Za-zÀ-ú0-9 ]/g," ").split(/\s+/).filter(Boolean);return(w.length>1?w[0][0]+w[w.length-1][0]:n.slice(0,2)).toUpperCase()}
+function deliverables(d){var r=rng(d.s),l=(ENTREGAVEIS[d.p.c]||[]).slice(),out=[];while(out.length<3&&l.length)out.push(l.splice(Math.floor(r()*l.length),1)[0]);return ENTREGAVEIS.base.concat(out)}
+function pad3(n){return String(n).padStart(3,"0")}
+function fmt(n){return Math.round(n).toLocaleString("pt-BR")}
+function num(n,d){return n.toLocaleString("pt-BR",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+function brl(n){return "R$ "+fmt(n)}
+function brlShort(n){return n>=1e6?"R$ "+num(n/1e6,1)+" mi":"R$ "+fmt(n/1e3)+" mil"}
+function ratio(a,b){var A=lum(a),B=lum(b);return (Math.max(A,B)+.05)/(Math.min(A,B)+.05)}
+function onColor(h){return lum(h)>.36?"#1f1b18":"#fbf8f3"}
+function sat(h){var n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return Math.max(r,g,b)-Math.min(r,g,b)}
+function roles(pal){
+  var s=pal.slice().sort(function(a,b){return lum(b)-lum(a)});
+  var base=s[0],text=s[s.length-1],rest=pal.filter(function(c){return c!==base&&c!==text});
+  rest.sort(function(a,b){return sat(b)-sat(a)});
+  return {base:base,text:text,accent:rest[0]||pal[0]};
+}
+function grade(r){return r>=7?"AAA":r>=4.5?"AA":r>=3?"AA grande":"baixo"}
+
+/* briefing de arquitetura calculado a partir do estado */
+function curA(){
+  var t=tipo(),A=AREAS[t.a],ter=TERRENOS[sa[1]],cli=CLIENTES[sa[2]],porte=PORTES[sa[8]],r=rng(sa[10]*13+sa[0]);
+  var prog=t.p.split(";").map(function(x){var q=x.split(":"),m=+q[1]*porte.f;return{n:q[0],m:m<20?Math.round(m*2)/2:Math.round(m)}});
+  var util=prog.reduce(function(s,x){return s+x.m},0),built=t.o?util:Math.round(util*1.25);
+  var site=ter.area||ter.w*ter.l,exist=site*(ter.pav||1);
+  var TO=.5+Math.floor(r()*5)*.05,need=built/site,cas=[1,1.5,2,2.5,3].filter(function(c){return c>=need}),CA=cas.length?cas[Math.floor(r()*cas.length)]:3,rec=[3,4,5][Math.floor(r()*3)];
+  var pad=PADROES[cli.p],cm2=Math.round(pad.v*A.cost/10)*10,total=built*cm2;
+  var sem=Math.round(4+Math.sqrt(built)/2.2),obra=t.a==="efe"?Math.ceil(built/40)+2+" dias de montagem":Math.min(30,Math.max(1,Math.round(2+built/150)))+" meses de obra";
+  var su=SUSTENTAVEL.slice(),sust=[];for(var i=0;i<2;i++)sust.push(su.splice(Math.floor(r()*su.length),1)[0]);
+  var ent=t.o?[ENT_ARQ_BASE[0],ENT_ARQ_BASE[1],"Planta geral de implantação (1:200 ou 1:100)","Cortes e elevações dos elementos principais",ENT_ARQ_BASE[4],ENT_ARQ_BASE[5]]:ENT_ARQ_BASE.slice();
+  var norm=["NBR 9050 (acessibilidade)","Código de obras, plano diretor e lei de uso do solo do município"].concat(t.o?[]:["Normas de segurança contra incêndio do Corpo de Bombeiros do estado"]).concat(A.norm);
+  return {t:t,A:A,ter:ter,cli:cli,sis:SISTEMAS[sa[3]],mat:MATERIALIDADES[sa[4]],ref:REF_ARQ[sa[5]],city:CIDADES[sa[6]],ori:ORIENT[sa[7]],porte:porte,rest:RESTRICOES_ARQ[sa[9]],
+    pal:isInt()?genPalette(st[2]):genPalette(sa[11]),prog:prog,util:util,built:built,site:site,exist:exist,TO:TO,CA:CA,rec:rec,pad:pad,cm2:cm2,total:total,sem:sem,obra:obra,sust:sust,ent:ent.concat(A.ent),norm:norm};
+}
+function dims(ter){return (ter.area?fmt(ter.area)+" m²":num(ter.w,ter.w%1?1:0)+" × "+fmt(ter.l)+" m · "+fmt(ter.w*ter.l)+" m²")}
+
+var IC={
+ lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+ open:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
+ spin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>',
+ link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>'
+};
+
+/* ───────── TELAS DOS MÓDULOS ───────── */
+function modName(k){return k[0]==="m"?CATS[+k[1]].n:ACATS[+k[1]].n}
+function screenTop(k){
+  var i=+k[1];
+  if(k[0]==="m"){
+    var tot=size(i),left=tot-DB.used[i].length,lbl=i===2?"Paleta":i===3?"Padrão":i===5?"Fonte":"Resultado";
+    return '<div class="scr-top"><span>'+lbl+'</span><span>'+(i===2?'Cores ∞':'Restam '+fmt(left)+'/'+fmt(tot))+'</span></div>';
+  }
+  var lblA=["Programa","Contexto","Contratante","Estrutura","Materiais","Movimento"][i];
+  var right=linked(k)?"Vinculado ao produto":i===4?"Cores ∞":(i===1||i===2?"Compatíveis ":"Restam ")+fmt(poolA(i).length)+"/"+fmt(ACATS[i].list.length);
+  return '<div class="scr-top"><span>'+lblA+'</span><span>'+right+'</span></div>';
+}
+function screenMid(k,d,x){
+  var i=+k[1];
+  if(k[0]==="m")switch(i){
+  case 0:return '<div class="amb">'+esc(d.p.n)+'</div>';
+  case 1:return '<div class="amb xl">'+esc(d.n)+'</div><div class="amb-sub">'+esc(initials(d.n))+' · '+d.n.replace(/\s/g,"").length+' letras</div>';
+  case 2:return '<div class="pal">'+d.c.c.map(function(h){return '<span style="background:'+h+'"></span>'}).join("")+'</div><div class="amb" style="font-size:14px">'+esc(d.c.n)+'</div>';
+  case 3:return '<canvas data-k="mod"></canvas><div class="amb" style="font-size:13px">'+esc(d.g.n)+'</div>';
+  case 4:return '<div class="amb">'+esc(d.r.n)+'</div><div class="amb-sub">'+esc(d.r.p)+'</div>';
+  case 5:return '<div class="amb xl" style="font-family:'+esc(fontStack(d.t.d))+';font-weight:'+d.t.dw+';font-size:30px">'+esc(d.n)+'</div><div class="amb-sub">'+esc(d.t.d)+' + '+esc(d.t.b)+'</div>';
+  }
+  switch(i){
+  case 0:return '<div class="amb-sub">'+esc(x.A.n)+'</div><div class="amb">'+esc(x.t.n)+'</div><div class="amb-sub">≈ '+fmt(x.built)+' m² · porte '+esc(x.porte.n.toLowerCase())+'</div>';
+  case 1:return '<div class="amb">'+esc(x.ter.n)+'</div><div class="amb-sub">'+esc(dims(x.ter))+'<br>'+esc(x.city.n)+' · ZB'+x.city.z+' · frente '+esc(x.ori)+'</div>';
+  case 2:return '<div class="amb">'+esc(x.cli.n)+'</div><div class="amb-sub">Padrão '+esc(x.pad.n.toLowerCase())+' · '+esc(brlShort(x.total))+'</div>';
+  case 3:return '<div class="amb">'+esc(x.sis.n)+'</div><div class="amb-sub">'+esc(x.sis.v)+'</div>';
+  case 4:return '<div class="pal" style="height:46px">'+x.pal.c.map(function(h){return '<span style="background:'+h+'"></span>'}).join("")+'</div><div class="amb" style="font-size:14px">'+esc(x.mat.n)+'</div><div class="amb-sub">'+esc(x.mat.m.join(" · "))+'</div>';
+  case 5:return '<div class="amb">'+esc(x.ref.n)+'</div><div class="amb-sub">'+esc(x.ref.p)+'</div>';
+  }
+}
+function screenBot(k){
+  var i=+k[1],u=k[0]==="m"?isUsed(i,st[i]):(!linked(k)&&isUsedA(i,sa[i]));
+  return '<div class="scr-bot"><span'+(u?' class="used">● Já usado em briefing':'>● Inédito')+'</span><span></span></div>';
+}
+function renderMods(){
+  var d=hasM()?cur():null,x=hasA()?curA():null,h="";
+  mods().forEach(function(k){
+    var i=+k[1],L=locks[k[0]][i],lk=linked(k),num=(isInt()?(k[0]==="m"?"A":"B"):"")+"0"+(i+1);
+    if(isInt()&&i===0)h+='<div class="grp mono">'+(k[0]==="m"?"Parte A · Marca":"Parte B · Arquitetura")+'</div>';
+    h+='<div class="mod'+(L?' locked':'')+'" id="mod-'+k+'">'+
+      '<div class="mod-h mono"><span>'+num+' · '+modName(k)+'</span><span class="trava">'+(lk?'Vínculo':'Trava')+' <i class="led'+(lk?' on':'')+'"></i></span></div>'+
+      '<div class="scr" id="scr-'+k+'">'+screenTop(k)+'<div class="scr-mid">'+screenMid(k,d,x)+'</div>'+screenBot(k)+'</div>'+
+      '<div class="keys">'+(lk?'<button type="button" class="key" disabled>'+IC.link+'Vinculado</button><button type="button" class="key" disabled>'+IC.spin+'Girar</button>':
+      '<button type="button" class="key" data-lock="'+k+'" aria-pressed="'+L+'">'+(L?IC.lock+'Travado':IC.open+'Travar')+'</button>'+
+      '<button type="button" class="key" data-roll="'+k+'">'+IC.spin+'Girar</button>')+'</div></div>';
+  });
+  var m=document.getElementById("mods");m.innerHTML=h;m.classList.toggle("exp",cart==="exp");
+  drawModCanvas();
+}
+function drawModCanvas(){
+  if(!hasM())return;
+  var d=cur(),f=d.t.dw+" "+fontStack(d.t.d).replace("var(--f-display)","Archivo, sans-serif");
+  document.querySelectorAll("#mods canvas[data-k]").forEach(function(cv){drawPattern(cv,d.g.k,d.c.c,d.s,initials(d.n).charAt(0),f)});
+}
+function combos(){
+  var lens=mods().map(function(k){var i=+k[1];if(linked(k))return "1";if(k[0]==="m"){var p=pool(i);return p?fmt(p.length):"∞"}return i===4?"∞":fmt(poolA(i).length)});
+  document.getElementById("lcd-combos").textContent=lens.join("×")+" = combinações infinitas";
+}
+function lcd(msg){document.getElementById("lcd-msg").textContent=msg}
+
+/* ───────── ARQUIVO ───────── */
+var CART_LBL={full:"marca",exp:"marca expresso",arq:"arquitetura",int:"marca + arquitetura"};
+function renderArch(){
+  document.getElementById("arch-n").textContent=DB.archive.length;
+  var a=document.getElementById("arch");
+  if(!DB.archive.length){a.innerHTML='<h2>Arquivo de briefings impressos</h2><p class="empty">Nenhum briefing impresso ainda. Sorteie e aperte Imprimir briefing.</p>';return}
+  a.innerHTML='<h2>Arquivo de briefings impressos · '+DB.archive.length+'</h2><div class="arch-list">'+DB.archive.slice().reverse().map(function(e){
+    var dd=decode(e.code);if(!dd)return "";
+    var title,sub,pal;
+    if(dd.st){var d=cur(dd.st);title=d.n;sub=d.p.n;pal=d.c.c}
+    if(dd.sa){var T=dd.cart==="int"?INT_TIPO[PRODUTOS[dd.st[0]].c]:TIPOLOGIAS[dd.sa[0]];
+      if(dd.cart==="arq"){title=T.n;sub=TERRENOS[dd.sa[1]].n+" · "+CIDADES[dd.sa[6]].n;pal=genPalette(dd.sa[11]).c}else sub+=" · "+T.n}
+    return '<div class="arch-row"><span class="no">Nº '+pad3(e.n)+'</span><div style="min-width:0"><b>'+esc(title)+'</b><small>'+esc(sub)+' · '+esc(e.date)+' · '+CART_LBL[dd.cart]+'</small><div class="sw5">'+pal.map(function(c){return '<i style="background:'+c+'"></i>'}).join("")+'</div></div>'+
+      '<div class="acts"><button type="button" class="mini" data-open="'+e.n+'">Abrir</button><button type="button" class="mini" data-del="'+e.n+'" aria-label="Apagar do arquivo">✕</button></div></div>';
+  }).join("")+'</div>';
+}
+function setView(v){
+  view=v;
+  document.getElementById("mods").hidden=v!=="sorteio";
+  document.getElementById("arch").hidden=v!=="arquivo";
+  document.getElementById("v-sorteio").classList.toggle("on",v==="sorteio");
+  document.getElementById("v-arquivo").classList.toggle("on",v==="arquivo");
+  if(v==="arquivo")renderArch();else drawModCanvas();
+}
+
+/* ───────── RECIBO ───────── */
+var printedNo=null,printedDate=null;
+var APLIC_GRAF=["um painel de revestimento cerâmico","o desenho do cobogó da fachada","uma serigrafia nos vidros","o desenho do piso","o recorte dos brises","um painel de marcenaria perfurada"];
+function swatches(pal){
+  return '<div class="r-sw">'+pal.c.map(function(c){return '<div style="background:'+c+';color:'+onColor(c)+'" data-hex="'+c+'" title="Copiar '+c+'">'+c+'</div>'}).join("")+'</div>'+
+    '<div class="r-roles">'+(pal.r||PAPEIS).map(function(r){return '<span>'+esc(r)+'</span>'}).join("")+'</div>';
+}
+function receiptMarca(d,full,pre){
+  var R=roles(d.c.c),fd=fontStack(d.t.d),fb="\""+d.t.b+"\", var(--f-body)";
+  var nameStyle=full?'font-family:'+esc(fd)+';font-weight:'+d.t.dw:'font-family:var(--f-display);font-weight:800';
+  var h='';
+  h+='<section class="r-sec"><p class="r-k"><b>'+pre+'01</b> — Produto</p><p class="r-v">'+esc(d.p.n)+'</p><p class="r-p">'+esc(d.p.d)+'</p></section>';
+  h+='<section class="r-sec"><p class="r-k"><b>'+pre+'02</b> — Nome</p><h2 class="r-name" style="'+nameStyle+'">'+esc(d.n)+'</h2></section>';
+  h+='<section class="r-sec"><p class="r-k"><b>'+pre+'03</b> — Paleta · '+esc(d.c.n)+'</p>'+swatches(d.c)+'<p class="r-cap">Esquema '+esc(d.c.esquema.toLowerCase())+' · perfil '+esc(d.c.perfil)+' · matiz base '+d.c.hue+'° ('+esc(hueName(d.c.hue))+')</p></section>';
+  h+='<section class="r-sec"><p class="r-k">Contraste &amp; uso da paleta</p><div class="mock" style="background:'+R.base+'">'+
+     '<div class="mock-bar" style="background:'+R.text+';color:'+R.base+'"><span style="font-family:var(--f-display);font-size:15px;font-weight:800;letter-spacing:0">'+esc(d.n)+'</span><span>MENU · SOBRE</span></div>'+
+     '<div class="mock-body" style="color:'+R.text+';border-color:'+R.text+'"><div><div class="aa" style="font-family:'+esc(fd)+'">Aa</div><small style="font-family:'+esc(fb)+'">'+esc(d.p.n)+'</small></div><span class="mock-btn" style="background:'+R.accent+';color:'+onColor(R.accent)+'">COMPRAR</span></div></div>'+
+     '<p class="r-cap">60% base '+R.base+' · 30% texto '+R.text+' · 10% destaque '+R.accent+'</p>'+
+     '<div class="ctr">'+[[R.text,R.base],[R.base,R.text],[onColor(R.accent),R.accent]].map(function(p){var r=ratio(p[0],p[1]);return '<div style="background:'+p[1]+';color:'+p[0]+'"><b>Aa</b><small>'+num(r,1)+':1<br>'+grade(r)+'</small></div>'}).join("")+'</div></section>';
+  if(full){
+    h+='<section class="r-sec"><p class="r-k"><b>'+pre+'04</b> — Grafismos · '+esc(d.g.n)+'</p><canvas data-k="receipt"></canvas><p class="r-p">'+esc(d.g.d)+' <b>Desafio:</b> '+esc(d.g.x)+'</p></section>';
+    h+='<section class="r-sec"><p class="r-k"><b>'+pre+'05</b> — Referência</p><p class="r-v">'+esc(d.r.n)+'</p><p class="r-p">'+esc(d.r.p)+'</p><div class="chips">'+d.r.t.map(function(t){return '<span class="chip">'+esc(t)+'</span>'}).join("")+'</div><dl class="r-dl"><dt>Pesquise</dt><dd>'+esc(d.r.o)+'</dd></dl></section>';
+    h+='<section class="r-sec"><p class="r-k"><b>'+pre+'06</b> — Tipografia · '+esc(d.t.c)+'</p><p class="typo" style="font-family:'+esc(fd)+';font-weight:'+d.t.dw+'">'+esc(d.n)+'</p><p class="r-p" style="font-family:'+esc(fb)+'">'+esc(d.p.d)+'</p><dl class="r-dl"><dt>Títulos</dt><dd>'+esc(d.t.d)+'</dd><dt>Texto</dt><dd>'+esc(d.t.b)+'</dd><dt>Nota</dt><dd>'+esc(d.t.x)+'</dd><dt>Baixar</dt><dd><a href="https://fonts.google.com/specimen/'+encodeURIComponent(d.t.d).replace(/%20/g,"+")+'" target="_blank" rel="noopener">'+esc(d.t.d)+'</a> · <a href="https://fonts.google.com/specimen/'+encodeURIComponent(d.t.b).replace(/%20/g,"+")+'" target="_blank" rel="noopener">'+esc(d.t.b)+'</a></dd></dl></section>';
+  }
+  h+='<section class="r-sec r-two"><div><p class="r-k">Público</p><p class="r-p">'+esc(d.a.charAt(0).toUpperCase()+d.a.slice(1))+'.</p></div><div><p class="r-k">Arquétipo</p><p class="r-p">'+esc(d.q.n)+': '+esc(d.q.t)+'.</p></div></section>';
+  h+='<section class="r-sec"><p class="r-k">Restrição criativa da marca</p><div class="rule">'+esc(d.x)+'</div></section>';
+  h+='<section class="r-sec"><p class="r-k">Entregáveis da marca</p><ul class="checks">'+(full?deliverables(d):["Logotipo principal","Paleta aplicada com proporções de uso"].concat(deliverables(d).slice(5,7))).map(function(e){return '<li>'+esc(e)+'</li>'}).join("")+'</ul></section>';
+  return h;
+}
+function receiptArq(x,pre){
+  var h='',t=x.t,ter=x.ter,k=ter.k;
+  h+='<section class="r-sec"><p class="r-k"><b>'+pre+'01</b> — Área de atuação · '+esc(x.A.n)+'</p><p class="r-v">'+esc(t.n)+'</p><p class="r-p">'+esc(t.d)+'</p><dl class="r-dl"><dt>Usuários</dt><dd>'+esc(t.u.charAt(0).toUpperCase()+t.u.slice(1))+'</dd><dt>Porte</dt><dd>'+esc(x.porte.n)+(x.porte.f!==1?' (programa '+(x.porte.f>1?'ampliado':'reduzido')+' em '+Math.round(Math.abs(x.porte.f-1)*100)+'%)':'')+'</dd></dl></section>';
+  h+='<section class="r-sec"><p class="r-k">Programa de necessidades</p><div class="tbl"><table class="prog"><thead><tr><th>Ambiente</th><th>m²</th></tr></thead><tbody>'+
+     x.prog.map(function(p){return '<tr><td>'+esc(p.n)+'</td><td>'+num(p.m,p.m%1?1:0)+'</td></tr>'}).join("")+'</tbody><tfoot>'+
+     (t.o?'<tr class="tot"><td>Área total de intervenção</td><td>'+fmt(x.built)+'</td></tr>':
+     '<tr><td>Área útil</td><td>'+fmt(x.util)+'</td></tr><tr><td>Circulação e paredes (+25%)</td><td>'+fmt(x.built-x.util)+'</td></tr><tr class="tot"><td>Área construída estimada</td><td>'+fmt(x.built)+'</td></tr>')+
+     '</tfoot></table></div></section>';
+  var viab='';
+  if(t.nv){
+    viab='<dt>Escopo</dt><dd>'+fmt(x.built)+' m² de superfícies e ambientes a iluminar. Taxa de ocupação e coeficiente não se aplicam.</dd>';
+  }else if(k==="lote"||k==="rural"){
+    var foot=x.site*x.TO,pav=Math.max(1,Math.ceil(x.built/foot)),over=x.built>x.site*x.CA;
+    viab='<dt>Parâmetros</dt><dd>Taxa de ocupação máxima '+Math.round(x.TO*100)+'% · coeficiente de aproveitamento '+num(x.CA,1)+' · recuo frontal '+x.rec+' m</dd>'+
+      '<dt>Viabilidade</dt><dd>O programa pede cerca de '+pav+' pavimento'+(pav>1?'s':'')+'.'+(over?' <span class="warn">Passa do coeficiente de aproveitamento: reduza o programa ou estude a outorga onerosa.</span>':'')+'</dd>';
+  }else if(k==="existente"||k==="patrimonio"){
+    var oc=Math.round(x.built/x.exist*100);
+    viab='<dt>Área existente</dt><dd>'+fmt(x.exist)+' m² em '+(ter.pav||1)+' pavimento'+((ter.pav||1)>1?'s':'')+'</dd><dt>Viabilidade</dt><dd>O programa ocupa '+oc+'% da área existente.'+(oc>100?' <span class="warn">Não cabe: priorize ambientes, crie mezaninos ou um anexo.</span>':oc<45?' Sobra espaço: proponha usos extras ou áreas livres.':'')+'</dd>';
+  }else{
+    var oc2=Math.round(x.built/x.site*100);
+    viab='<dt>Viabilidade</dt><dd>A intervenção ocupa '+oc2+'% da área disponível.'+(oc2>100?' <span class="warn">Não cabe: reduza ou distribua o programa.</span>':'')+'</dd>';
+  }
+  h+='<section class="r-sec"><p class="r-k"><b>'+pre+'02</b> — Terreno e contexto</p><p class="r-v">'+esc(ter.n)+'</p><p class="r-p">'+esc(ter.d)+'</p><dl class="r-dl"><dt>Dimensões</dt><dd>'+esc(dims(ter))+(ter.decl?' · declividade de '+ter.decl+'%':'')+'</dd><dt>Local</dt><dd>'+esc(x.city.n)+' · frente voltada para '+esc(x.ori)+'</dd>'+viab+
+     '<dt>Clima</dt><dd>Zona bioclimática '+x.city.z+' (NBR 15220-3). Estratégias: '+esc(ZONAS[x.city.z].join("; ").toLowerCase())+'.</dd></dl><p class="r-cap">Parâmetros urbanísticos de exercício. Confira a lei de uso do solo do município e a zona na versão vigente da norma.</p></section>';
+  h+='<section class="r-sec"><p class="r-k"><b>'+pre+'03</b> — Cliente, orçamento e prazo</p><p class="r-v">'+esc(x.cli.n)+'</p><p class="r-p">'+esc(x.cli.d)+'</p><dl class="r-dl"><dt>Padrão</dt><dd>'+esc(x.pad.n)+'</dd><dt>Custo de obra</dt><dd>'+brl(x.cm2)+'/m² (referencial)</dd><dt>Orçamento</dt><dd>'+brl(x.total)+' para '+fmt(x.built)+' m²</dd><dt>Prazos</dt><dd>Cerca de '+x.sem+' semanas de projeto e '+esc(x.obra)+'</dd></dl><p class="r-cap">Valores de referência para o exercício. Atualize com o CUB ou o SINAPI do seu estado.</p></section>';
+  h+='<section class="r-sec"><p class="r-k"><b>'+pre+'04</b> — Sistema construtivo</p><p class="r-v">'+esc(x.sis.n)+'</p><p class="r-p">'+esc(x.sis.d)+'</p><dl class="r-dl"><dt>Vantagem</dt><dd>'+esc(x.sis.v)+'</dd><dt>Atenção</dt><dd>'+esc(x.sis.c)+'</dd></dl></section>';
+  h+='<section class="r-sec"><p class="r-k"><b>'+pre+'05</b> — Materialidade · '+esc(x.mat.n)+'</p><div class="chips">'+x.mat.m.map(function(m){return '<span class="chip">'+esc(m)+'</span>'}).join("")+'</div>'+
+     '<p class="r-k" style="margin-top:12px">'+(isInt()?'Paleta da marca aplicada ao espaço':'Paleta do espaço · '+esc(x.pal.n))+'</p>'+swatches(x.pal)+'<p class="r-cap">Neutro claro nos grandes planos, cores principais em esquadrias, marcenaria e mobiliário, destaque em poucos pontos.</p></section>';
+  h+='<section class="r-sec"><p class="r-k"><b>'+pre+'06</b> — Referência</p><p class="r-v">'+esc(x.ref.n)+'</p><p class="r-p">'+esc(x.ref.p)+'</p><div class="chips">'+x.ref.t.map(function(t){return '<span class="chip">'+esc(t)+'</span>'}).join("")+'</div><dl class="r-dl"><dt>Pesquise</dt><dd>'+esc(x.ref.o)+'</dd></dl></section>';
+  h+='<section class="r-sec"><p class="r-k">Requisitos técnicos</p><dl class="r-dl"><dt>Normas</dt><dd><ul class="plain">'+x.norm.map(function(n){return '<li>'+esc(n)+'</li>'}).join("")+'</ul></dd><dt>Sustentabilidade</dt><dd><ul class="plain">'+x.sust.map(function(n){return '<li>'+esc(n)+'</li>'}).join("")+'</ul></dd></dl></section>';
+  h+='<section class="r-sec"><p class="r-k">Restrição de projeto</p><div class="rule">'+esc(x.rest)+'</div></section>';
+  h+='<section class="r-sec"><p class="r-k">Entregáveis de arquitetura (estudo preliminar)</p><ul class="checks">'+x.ent.map(function(e){return '<li>'+esc(e)+'</li>'}).join("")+'</ul></section>';
+  return h;
+}
+function receiptInt(d,x){
+  var R=roles(d.c.c),r=rng(st[9]+sa[10]),ap=APLIC_GRAF[Math.floor(r()*APLIC_GRAF.length)];
+  var items=[
+    ["Fachada","Logotipo de "+d.n+" aplicado sobre "+x.mat.m[0].toLowerCase()+", legível da calçada e com iluminação própria."],
+    ["Cor","Base "+R.base+" nos grandes planos, "+R.text+" em esquadrias e serralheria, destaque "+R.accent+" em até 10%: sinalização, porta de entrada e um mobiliário-chave."],
+    ["Grafismo",d.g.n+" vira "+ap+"."],
+    ["Tipografia","Sinalização e wayfinding em "+d.t.d+"; textos de apoio em "+d.t.b+"."],
+    ["Experiência","Arquétipo "+d.q.n+": o espaço deve parecer "+d.q.t+". Isso orienta a luz, o som e o ritmo do atendimento."],
+    ["Público","Pensado para "+d.a+": balcão, mobiliário e fluxo devem servir a essas pessoas."]
+  ];
+  return '<section class="r-sec"><p class="r-k"><b>A+B</b> — Integração marca e espaço</p><dl class="r-dl">'+items.map(function(i){return '<dt>'+i[0]+'</dt><dd>'+esc(i[1])+'</dd>'}).join("")+'</dl></section>'+
+    '<section class="r-sec"><p class="r-k">Entregáveis da integração</p><ul class="checks">'+["Fachada com aplicação da marca","Projeto de sinalização e wayfinding","Elevação do ponto focal (balcão ou vitrine) com materiais e cores da marca","Prancha de materiais e cores do espaço"].map(function(e){return '<li>'+esc(e)+'</li>'}).join("")+'</ul></section>';
+}
+function renderReceipt(no,date){
+  var d=hasM()?cur():null,x=hasA()?curA():null;
+  var kind=cart==="arq"?"Briefing de arquitetura":cart==="int"?"Briefing integrado":"Briefing de marca";
+  var h='<header class="r-head"><div class="t">FERRABISK ESTÚDIO<i></i></div><div class="m">'+kind+' Nº '+pad3(no)+'<br>'+esc(date)+'<br>Cartucho '+({full:"MRC",exp:"EXP",arq:"ARQ",int:"INT"})[cart]+'</div></header>';
+  if(isInt())h+='<p class="r-lead">Projeto completo: criar a marca <b>'+esc(d.n)+'</b> ('+esc(d.p.n.toLowerCase())+') e o espaço em que ela vai funcionar: '+esc(x.t.n.toLowerCase())+', em '+esc(x.city.n)+'. Terreno: '+esc(x.ter.n.toLowerCase())+'.</p>';
+  if(hasM()){if(isInt())h+='<div class="r-band">Parte A · Marca</div>';h+=receiptMarca(d,cart!=="exp",isInt()?"A":"")}
+  if(hasA()){if(isInt())h+='<div class="r-band">Parte B · Arquitetura</div>';h+=receiptArq(x,isInt()?"B":"")}
+  if(isInt()){h+='<div class="r-band">Integração</div>';h+=receiptInt(d,x)}
+  h+='<section class="r-sec"><p class="r-k">Notas (opcional)</p><div class="notes" id="notes" contenteditable="true" data-ph="Escreva ideias, palavras-chave, primeiros croquis…"></div></section>';
+  h+='<div class="r-acts no-print"><button type="button" class="key" id="r-pdf"'+(FRAMED?' hidden':'')+'>Imprimir / PDF</button><button type="button" class="key" id="r-copy">Copiar texto</button><button type="button" class="key" id="r-link">Copiar link</button><button type="button" class="key" id="r-close">Fechar</button></div>';
+  if(FRAMED)h+='<p class="r-hint no-print">Para imprimir em A4 ou salvar PDF, baixe o arquivo sorteio-briefing.html e abra no navegador.</p>';
+  h+='<footer class="r-foot"><span>Ferrabisk Estúdio · projeto de portfólio</span><span>Código '+esc(encode())+'</span></footer>';
+  var el=document.getElementById("receipt");el.innerHTML=h;el.hidden=false;
+  if(d){var f=d.t.dw+" "+fontStack(d.t.d).replace("var(--f-display)","Archivo, sans-serif");
+    el.querySelectorAll("canvas[data-k]").forEach(function(cv){drawPattern(cv,d.g.k,d.c.c,d.s,initials(d.n).charAt(0),f)})}
+}
+function receiptText(){
+  var L=[],kind=cart==="arq"?"ARQUITETURA":cart==="int"?"INTEGRADO":"MARCA";
+  L.push("FERRABISK ESTÚDIO · BRIEFING DE "+kind+" Nº "+pad3(printedNo||DB.count));
+  if(hasM()){var d=cur(),full=cart!=="exp";
+    L.push("","— MARCA —","PRODUTO: "+d.p.n+". "+d.p.d,"NOME: "+d.n,"PALETA: "+d.c.n+" ("+d.c.c.join(", ")+")");
+    if(full)L.push("GRAFISMOS: "+d.g.n+". "+d.g.d,"REFERÊNCIA: "+d.r.n+" ("+d.r.p+")","TIPOGRAFIA: "+d.t.d+" + "+d.t.b);
+    L.push("PÚBLICO: "+d.a,"ARQUÉTIPO: "+d.q.n+" ("+d.q.t+")","RESTRIÇÃO: "+d.x)}
+  if(hasA()){var x=curA();
+    L.push("","— ARQUITETURA —","ÁREA: "+x.A.n,"TIPOLOGIA: "+x.t.n+". "+x.t.d,"USUÁRIOS: "+x.t.u,"PROGRAMA ("+x.porte.n.toLowerCase()+"):");
+    x.prog.forEach(function(p){L.push("  · "+p.n+": "+num(p.m,p.m%1?1:0)+" m²")});
+    L.push((x.t.o?"ÁREA DE INTERVENÇÃO: ":"ÁREA CONSTRUÍDA ESTIMADA: ")+fmt(x.built)+" m²");
+    L.push("TERRENO: "+x.ter.n+" ("+dims(x.ter)+") · "+x.city.n+" · ZB"+x.city.z+" · frente "+x.ori);
+    L.push("CLIENTE: "+x.cli.n+" · padrão "+x.pad.n.toLowerCase()+" · "+brl(x.total)+" · "+x.sem+" semanas de projeto");
+    L.push("SISTEMA CONSTRUTIVO: "+x.sis.n,"MATERIALIDADE: "+x.mat.m.join(", "),"PALETA: "+x.pal.c.join(", "),"REFERÊNCIA: "+x.ref.n+" ("+x.ref.p+")");
+    L.push("NORMAS: "+x.norm.join("; "),"SUSTENTABILIDADE: "+x.sust.join("; "),"RESTRIÇÃO: "+x.rest,"ENTREGÁVEIS: "+x.ent.join("; "))}
+  return L.join("\n");
+}
+
+/* ───────── AÇÕES ───────── */
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var busy=false;
+function flicker(k){
+  var i=+k[1];
+  if(k==="m2"||k==="a4"){var g=genPalette(rnd(PSPACE));return '<div class="pal">'+g.c.map(function(h){return '<span style="background:'+h+'"></span>'}).join("")+'</div><div class="amb" style="font-size:14px">'+esc(g.n)+'</div>'}
+  var it=k[0]==="m"?(i===5?FONTS[rnd(FONTS.length)].f:CATS[i].list[rnd(size(i))]):ACATS[i].list[rnd(ACATS[i].list.length)];
+  return '<div class="amb">'+esc(typeof it==="string"?it:it.n)+'</div>';
+}
+function spin(keys,done){
+  keys=keys.filter(function(k,i){return keys.indexOf(k)===i});
+  if(reduce||!keys.length){done();return}
+  busy=true;var ticks=0,max=12;
+  keys.forEach(function(k){var s=document.getElementById("scr-"+k);if(s)s.classList.add("spin")});
+  var iv=setInterval(function(){
+    ticks++;
+    keys.forEach(function(k){var s=document.getElementById("scr-"+k);if(s)s.querySelector(".scr-mid").innerHTML=flicker(k)});
+    if(ticks>=max){clearInterval(iv);busy=false;done()}
+  },65);
+}
+function afterRoll(){renderMods();combos();saveHash();lcd("Combinação pronta · aperte imprimir");loadFonts()}
+function rollAll(){
+  if(busy)return;
+  var keys=mods().filter(function(k){return !locks[k[0]][+k[1]]&&!linked(k)});
+  if(hasM()){
+    keys.forEach(function(k){if(k[0]==="m"){var i=+k[1];st[i]=drawIdx(i,st[i])}});
+    for(var e=0;e<3;e++)st[6+e]=rnd(EXTRA[e].length);
+    st[9]=rnd(46655)+1;
+    if(!locks.m[5])st[10]=pickBody(st[5],st[9]);
+  }
+  if(hasA()){
+    if(!locks.a[0])sa[8]=rnd(PORTES.length);
+    ["a0","a1","a2","a3","a4","a5"].forEach(function(k){if(keys.indexOf(k)>=0){var i=+k[1];sa[i]=drawA(i,sa[i])}});
+    keys=keys.concat(fixA());fitPorte();
+    if(!locks.a[1]){sa[6]=rnd(CIDADES.length);sa[7]=rnd(8)}
+    if(!locks.a[4])sa[11]=rnd(PSPACE);
+    sa[9]=rnd(RESTRICOES_ARQ.length);sa[10]=rnd(46655)+1;
+  }
+  lcd("Sorteando…");spin(keys,afterRoll);
+}
+function rollOne(k){
+  if(busy)return;
+  var i=+k[1],keys=[k];
+  if(k[0]==="m"){
+    st[i]=drawIdx(i,st[i]);
+    if(i===0){st[9]=rnd(46655)+1;if(isInt()){keys=keys.concat(["a0"],fixA());fitPorte()}}
+    if(i===5)st[10]=pickBody(st[5],rnd(46655)+1);
+  }else{
+    if(i===0)sa[8]=rnd(PORTES.length);
+    sa[i]=drawA(i,sa[i]);
+    if(i===0)keys=keys.concat(fixA());
+    fitPorte();
+    if(i===1){sa[6]=rnd(CIDADES.length);sa[7]=rnd(8)}
+    if(i===4)sa[11]=rnd(PSPACE);
+  }
+  lcd("Girando "+modName(k).toLowerCase()+"…");spin(keys,afterRoll);
+}
+function loadFonts(){
+  if(!hasM())return;
+  var d=cur();loadFont(d.t.d,d.t.dw).then(function(){drawModCanvas();if(!document.getElementById("receipt").hidden)renderReceipt(printedNo,printedDate)});loadFont(d.t.b,d.t.bw);
+}
+
+function printBriefing(){
+  if(busy)return;
+  DB.count++;printedNo=DB.count;printedDate=new Date().toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"});
+  mods().forEach(function(k){var i=+k[1];
+    if(k[0]==="m"){if(i!==2&&!isUsed(i,st[i]))DB.used[i].push(st[i])}
+    else if(!linked(k)&&!isUsedA(i,sa[i]))DB.usedA[i].push(sa[i]);
+  });
+  DB.archive.push({n:printedNo,code:encode(),date:printedDate});
+  if(DB.archive.length>60)DB.archive.shift();
+  persist();
+  lcd("Imprimindo…");
+  renderReceipt(printedNo,printedDate);
+  var el=document.getElementById("receipt");el.classList.remove("printing");void el.offsetWidth;el.classList.add("printing");
+  setTimeout(function(){
+    lcd("Briefing Nº "+pad3(printedNo)+" impresso");renderMods();combos();renderArch();
+    el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+  },reduce?0:900);
+}
+function openArchived(n){
+  var e=DB.archive.filter(function(a){return a.n===n})[0];if(!e)return;var dd=decode(e.code);if(!dd)return;
+  if(dd.st)st=dd.st;if(dd.sa)sa=dd.sa;setCart(dd.cart,true);printedNo=e.n;printedDate=e.date;
+  setView("sorteio");renderMods();combos();saveHash();loadFonts();
+  renderReceipt(e.n,e.date);lcd("Briefing Nº "+pad3(e.n)+" reaberto");
+  document.getElementById("receipt").scrollIntoView({behavior:"smooth",block:"start"});
+}
+var CART_MSG={full:"Cartucho marca · 6 módulos",exp:"Cartucho marca expresso · 3 módulos",arq:"Cartucho arquitetura · 6 módulos",int:"Marca + arquitetura · 12 módulos integrados"};
+function setCart(c,silent){
+  cart=c;
+  ["full","exp","arq","int"].forEach(function(x){document.getElementById("cart-"+x).classList.toggle("on",x===c)});
+  if(isInt()&&!silent){fixA();fitPorte()}
+  if(!silent){renderMods();combos();saveHash();lcd(CART_MSG[c]);loadFonts()}
+}
+
+var toastT;
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("on")},2000)}
+function copy(text,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){toast(msg)},function(){fallbackCopy(text,msg)})}else fallbackCopy(text,msg);
+}
+function fallbackCopy(text,msg){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(msg)}catch(e){toast("Não foi possível copiar")}ta.remove()}
+function press(el){el.classList.add("down");setTimeout(function(){el.classList.remove("down")},140)}
+
+document.getElementById("btn-roll").addEventListener("click",function(){press(this);rollAll()});
+document.getElementById("btn-print").addEventListener("click",printBriefing);
+document.getElementById("opt-remove").addEventListener("change",function(){DB.remove=this.checked;persist();combos();renderMods();toast(this.checked?"Itens já impressos saem do sorteio":"Todos os itens voltam ao sorteio")});
+["full","exp","arq","int"].forEach(function(c){document.getElementById("cart-"+c).addEventListener("click",function(){setCart(c)})});
+document.getElementById("v-sorteio").addEventListener("click",function(){setView("sorteio")});
+document.getElementById("v-arquivo").addEventListener("click",function(){setView("arquivo")});
+document.getElementById("arch-tab").addEventListener("click",function(){setView(view==="arquivo"?"sorteio":"arquivo");document.getElementById("device").scrollIntoView({behavior:"smooth",block:"start"})});
+document.getElementById("mods").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b||b.disabled)return;
+  if(b.dataset.lock){var k=b.dataset.lock,i=+k[1];locks[k[0]][i]=!locks[k[0]][i];renderMods();combos();lcd(modName(k)+(locks[k[0]][i]?" travado":" liberado"))}
+  else if(b.dataset.roll)rollOne(b.dataset.roll);
+});
+document.getElementById("arch").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.open)openArchived(+b.dataset.open);
+  else if(b.dataset.del){var n=+b.dataset.del;DB.archive=DB.archive.filter(function(a){return a.n!==n});persist();renderArch()}
+});
+document.getElementById("receipt").addEventListener("click",function(e){
+  var c=e.target.closest("[data-hex]");if(c){copy(c.dataset.hex,c.dataset.hex+" copiado");return}
+  var b=e.target.closest("button");if(!b)return;
+  if(b.id==="r-pdf")window.print();
+  else if(b.id==="r-copy")copy(receiptText(),"Texto do briefing copiado");
+  else if(b.id==="r-link")copy(location.href.split("#")[0]+"#"+encode(),"Link copiado");
+  else if(b.id==="r-close"){var r=document.getElementById("receipt");r.hidden=true;document.getElementById("device").scrollIntoView({behavior:"smooth"})}
+});
+var rt;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){drawModCanvas();var r=document.getElementById("receipt");if(!r.hidden&&hasM()){var d=cur(),f=d.t.dw+" "+fontStack(d.t.d).replace("var(--f-display)","Archivo, sans-serif");r.querySelectorAll("canvas[data-k]").forEach(function(cv){drawPattern(cv,d.g.k,d.c.c,d.s,initials(d.n).charAt(0),f)})}},150)});
+
+/* início */
+document.getElementById("opt-remove").checked=!!DB.remove;
+st=freshState();freshA();
+var fromHash=decode(location.hash);
+if(fromHash){if(fromHash.st)st=fromHash.st;if(fromHash.sa)sa=fromHash.sa;setCart(fromHash.cart,true)}
+renderMods();combos();renderArch();saveHash();loadFonts();
+lcd(fromHash?"Combinação carregada do link":"Pronto · escolha o cartucho e aperte sortear");
+
+</script>
+</body>
+</html>
