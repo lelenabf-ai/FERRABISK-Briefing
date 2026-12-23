@@ -697,8 +697,8 @@ var TIPOLOGIAS = [
  {a:"esp",n:"Piscina pública coberta",u:"400 usuários por dia",s:["lote"],cl:["pub"],d:"Complexo aquático com piscina semiolímpica, piscina de aprendizagem e vestiários.",p:"Piscina semiolímpica e entorno:700;Piscina de aprendizagem:150;Vestiários:120;Casa de máquinas:60;Arquibancada:100;Recepção e administração:40"},
  {a:"rur",n:"Vinícola boutique com enoturismo",u:"10 funcionários e 60 visitantes por dia",s:["rural"],cl:["priv"],d:"Vinícola com produção, barricas e um restaurante aberto para os vinhedos.",p:"Vinificação:200;Sala de barricas:150;Loja e degustação:80;Restaurante:120;Escritório:20;Sanitários:30;Doca:40"},
  {a:"rur",n:"Galpão de agricultura familiar",u:"cooperativa de 25 famílias",s:["rural"],cl:["com","pub"],d:"Galpão para beneficiar, armazenar e vender a produção de uma cooperativa.",p:"Beneficiamento:150;Câmara fria:40;Armazém:200;Feira coberta:250;Escritório da cooperativa:25;Sanitários:20"},
- {a:"luz",n:"Iluminação de fachada histórica",u:"pedestres e moradores",s:["patrimonio"],cl:["pub","priv"],d:"Projeto de luz que valoriza a fachada sem agredir o patrimônio nem ofuscar a rua.",p:"Fachada principal:400;Fachadas laterais:300;Entorno imediato:250",o:1},
- {a:"luz",n:"Iluminação de restaurante",u:"60 clientes",s:["existente"],cl:["priv"],d:"Luz em cenas para almoço, jantar e eventos, com conforto visual e economia.",p:"Salão:90;Bar:15;Fachada:20;Sanitários:14",o:1}
+ {a:"luz",nv:1,n:"Iluminação de fachada histórica",u:"pedestres e moradores",s:["patrimonio"],cl:["pub","priv"],d:"Projeto de luz que valoriza a fachada sem agredir o patrimônio nem ofuscar a rua.",p:"Fachada principal:400;Fachadas laterais:300;Entorno imediato:250",o:1},
+ {a:"luz",nv:1,n:"Iluminação de restaurante",u:"60 clientes",s:["existente"],cl:["priv"],d:"Luz em cenas para almoço, jantar e eventos, com conforto visual e economia.",p:"Salão:90;Bar:15;Fachada:20;Sanitários:14",o:1}
 ];
 
 /* Terrenos e contextos. w × l em metros; pav = pavimentos existentes; decl = declividade. */
@@ -954,20 +954,31 @@ function poolA(i,ignoreUsed){
   }
   return out;
 }
-function builtEst(){
-  var t=tipo(),f=PORTES[sa[8]||1].f,u=t.p.split(";").reduce(function(s,x){return s+(+x.split(":")[1])},0)*f;
+function builtEst(t,pi){
+  t=t||tipo();var f=PORTES[pi==null?sa[8]:pi].f,u=t.p.split(";").reduce(function(s,x){return s+(+x.split(":")[1])},0)*f;
   return t.o?u:u*1.25;
 }
-function fits(ter,b){
+/* o programa cabe no terreno? (lote: até 3× a área e no máximo 6 pavimentos; imóvel existente: entre 45% e 100%) */
+function fits(ter,b,t){
+  if(t&&t.nv)return true;
   var site=ter.area||ter.w*ter.l;
-  if(ter.k==="lote"||ter.k==="rural")return b<=site*2.5;
-  if(ter.k==="existente"||ter.k==="patrimonio")return b<=site*(ter.pav||1)*1.05&&b>=site*(ter.pav||1)*.3;
+  if(ter.k==="lote"||ter.k==="rural")return b<=site*3&&b<=site*.7*6;
+  if(ter.k==="existente"||ter.k==="patrimonio"){var ex=site*(ter.pav||1);return b<=ex&&b>=ex*.45}
   return b<=site;
+}
+/* depois do sorteio, ajusta o porte (se não estiver travado) para o programa caber no terreno */
+function fitPorte(){
+  if(locks.a[0])return;var t=tipo(),ter=TERRENOS[sa[1]];
+  if(fits(ter,builtEst(t),t))return;
+  var ok=[0,1,2].filter(function(pi){return fits(ter,builtEst(t,pi),t)});
+  if(ok.length)sa[8]=ok[rnd(ok.length)];
 }
 function drawA(i,cur){
   var p=poolA(i);
-  /* terreno: na maior parte das vezes, prefere os que comportam o programa */
-  if(i===1&&p.length&&Math.random()<.85){var b=builtEst(),q=p.filter(function(v){return fits(TERRENOS[v],b)});if(q.length)p=q}
+  /* terreno: prefere os que comportam o programa (em algum porte) */
+  if(i===1&&p.length){var t=tipo(),q=p.filter(function(v){return [0,1,2].some(function(pi){return fits(TERRENOS[v],builtEst(t,pi),t)})});if(q.length)p=q}
+  /* tipologia com terreno travado: prefere as que cabem nele */
+  if(i===0&&locks.a[1]&&p.length){var T=TERRENOS[sa[1]],q2=p.filter(function(v){var tt=TIPOLOGIAS[v];return [0,1,2].some(function(pi){return fits(T,builtEst(tt,pi),tt)})});if(q2.length)p=q2}
   if(!p.length){p=poolA(i,true);if(p.length&&DB.remove){DB.usedA[i]=[];persist();toast(ACATS[i].n+": todos os compatíveis já foram usados. A lista recomeçou.")}}
   if(!p.length)return cur<0?0:cur;
   if(p.length>1)p=p.filter(function(v){return v!==cur});
@@ -975,7 +986,8 @@ function drawA(i,cur){
 }
 function fixA(){
   var ch=[],t=tipo();
-  if(!okTer(t,TERRENOS[sa[1]])){sa[1]=drawA(1,-1);ch.push("a1")}
+  var ter=TERRENOS[sa[1]],cabe=[0,1,2].some(function(pi){return fits(ter,builtEst(t,pi),t)});
+  if(!okTer(t,ter)||(!cabe&&!locks.a[1])){sa[1]=drawA(1,-1);ch.push("a1")}
   if(!okCli(t,CLIENTES[sa[2]])){sa[2]=drawA(2,-1);ch.push("a2")}
   return ch;
 }
@@ -1035,7 +1047,7 @@ function curA(){
   var prog=t.p.split(";").map(function(x){var q=x.split(":"),m=+q[1]*porte.f;return{n:q[0],m:m<20?Math.round(m*2)/2:Math.round(m)}});
   var util=prog.reduce(function(s,x){return s+x.m},0),built=t.o?util:Math.round(util*1.25);
   var site=ter.area||ter.w*ter.l,exist=site*(ter.pav||1);
-  var TO=.5+Math.floor(r()*5)*.05,CA=[1,1.5,2,2.5,3][Math.floor(r()*5)],rec=[3,4,5][Math.floor(r()*3)];
+  var TO=.5+Math.floor(r()*5)*.05,need=built/site,cas=[1,1.5,2,2.5,3].filter(function(c){return c>=need}),CA=cas.length?cas[Math.floor(r()*cas.length)]:3,rec=[3,4,5][Math.floor(r()*3)];
   var pad=PADROES[cli.p],cm2=Math.round(pad.v*A.cost/10)*10,total=built*cm2;
   var sem=Math.round(4+Math.sqrt(built)/2.2),obra=t.a==="efe"?Math.ceil(built/40)+2+" dias de montagem":Math.min(30,Math.max(1,Math.round(2+built/150)))+" meses de obra";
   var su=SUSTENTAVEL.slice(),sust=[];for(var i=0;i<2;i++)sust.push(su.splice(Math.floor(r()*su.length),1)[0]);
@@ -1177,7 +1189,9 @@ function receiptArq(x,pre){
      '<tr><td>Área útil</td><td>'+fmt(x.util)+'</td></tr><tr><td>Circulação e paredes (+25%)</td><td>'+fmt(x.built-x.util)+'</td></tr><tr class="tot"><td>Área construída estimada</td><td>'+fmt(x.built)+'</td></tr>')+
      '</tfoot></table></div></section>';
   var viab='';
-  if(k==="lote"||k==="rural"){
+  if(t.nv){
+    viab='<dt>Escopo</dt><dd>'+fmt(x.built)+' m² de superfícies e ambientes a iluminar. Taxa de ocupação e coeficiente não se aplicam.</dd>';
+  }else if(k==="lote"||k==="rural"){
     var foot=x.site*x.TO,pav=Math.max(1,Math.ceil(x.built/foot)),over=x.built>x.site*x.CA;
     viab='<dt>Parâmetros</dt><dd>Taxa de ocupação máxima '+Math.round(x.TO*100)+'% · coeficiente de aproveitamento '+num(x.CA,1)+' · recuo frontal '+x.rec+' m</dd>'+
       '<dt>Viabilidade</dt><dd>O programa pede cerca de '+pav+' pavimento'+(pav>1?'s':'')+'.'+(over?' <span class="warn">Passa do coeficiente de aproveitamento: reduza o programa ou estude a outorga onerosa.</span>':'')+'</dd>';
@@ -1280,7 +1294,7 @@ function rollAll(){
   if(hasA()){
     if(!locks.a[0])sa[8]=rnd(PORTES.length);
     ["a0","a1","a2","a3","a4","a5"].forEach(function(k){if(keys.indexOf(k)>=0){var i=+k[1];sa[i]=drawA(i,sa[i])}});
-    keys=keys.concat(fixA());
+    keys=keys.concat(fixA());fitPorte();
     if(!locks.a[1]){sa[6]=rnd(CIDADES.length);sa[7]=rnd(8)}
     if(!locks.a[4])sa[11]=rnd(PSPACE);
     sa[9]=rnd(RESTRICOES_ARQ.length);sa[10]=rnd(46655)+1;
@@ -1292,12 +1306,13 @@ function rollOne(k){
   var i=+k[1],keys=[k];
   if(k[0]==="m"){
     st[i]=drawIdx(i,st[i]);
-    if(i===0){st[9]=rnd(46655)+1;if(isInt())keys=keys.concat(["a0"],fixA())}
+    if(i===0){st[9]=rnd(46655)+1;if(isInt()){keys=keys.concat(["a0"],fixA());fitPorte()}}
     if(i===5)st[10]=pickBody(st[5],rnd(46655)+1);
   }else{
     if(i===0)sa[8]=rnd(PORTES.length);
     sa[i]=drawA(i,sa[i]);
     if(i===0)keys=keys.concat(fixA());
+    fitPorte();
     if(i===1){sa[6]=rnd(CIDADES.length);sa[7]=rnd(8)}
     if(i===4)sa[11]=rnd(PSPACE);
   }
@@ -1337,7 +1352,7 @@ var CART_MSG={full:"Cartucho marca · 6 módulos",exp:"Cartucho marca expresso �
 function setCart(c,silent){
   cart=c;
   ["full","exp","arq","int"].forEach(function(x){document.getElementById("cart-"+x).classList.toggle("on",x===c)});
-  if(isInt()&&!silent)fixA();
+  if(isInt()&&!silent){fixA();fitPorte()}
   if(!silent){renderMods();combos();saveHash();lcd(CART_MSG[c]);loadFonts()}
 }
 

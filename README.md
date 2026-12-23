@@ -28,7 +28,7 @@ Laboratório de experimentação criativa do Ferrabisk Estúdio. Abra o arquivo 
 
 ### Módulos de arquitetura
 1. **Programa**: 61 tipologias em 17 áreas de atuação. São elas: residencial, habitação social, comercial, corporativa, institucional, cultural, saúde, hotelaria, interiores, paisagismo, urbanismo, restauro e patrimônio, efêmera e cenografia, industrial, esporte, rural e luminotécnica. Cada tipologia traz um programa de necessidades com ambientes e m² e um porte (compacto, médio ou ampliado).
-2. **Terreno**: 34 terrenos e contextos (lotes urbanos e rurais, imóveis existentes, imóveis tombados, espaços públicos e pavilhões de evento), combinados com a cidade, a zona bioclimática da NBR 15220-3 e a orientação da frente. O sorteio só oferece terrenos compatíveis com a tipologia e, na maior parte das vezes, prefere os que comportam o programa.
+2. **Terreno**: 34 terrenos e contextos (lotes urbanos e rurais, imóveis existentes, imóveis tombados, espaços públicos e pavilhões de evento), combinados com a cidade, a zona bioclimática da NBR 15220-3 e a orientação da frente. O sorteio só oferece terrenos compatíveis com a tipologia e em que o programa cabe. Se precisar, ajusta o porte (compacto, médio ou ampliado) para o programa caber no terreno.
 3. **Cliente**: 19 contratantes públicos, comunitários e privados, compatíveis com a tipologia, com padrão de obra, orçamento estimado e prazos.
 4. **Sistema construtivo**: 14 sistemas, com vantagem e ponto de atenção.
 5. **Materialidade**: 20 conjuntos de materiais e uma paleta de cores do espaço.
