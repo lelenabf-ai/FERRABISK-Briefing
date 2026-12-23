@@ -2,34 +2,57 @@
 
 | Ferramenta | Arquivo |
 |---|---|
-| **Sorteio de Briefing** — gera briefings aleatórios de projeto de marca, prontos para imprimir | `sorteio-briefing.html` |
+| **Sorteio de Briefing** — gera briefings aleatórios de marca, de arquitetura ou dos dois integrados, prontos para imprimir | `sorteio-briefing.html` |
 | **Diagnóstico de Marca** — diagnóstico e criação de marcas (guia abaixo) | `index.html` |
 
 ---
 
 ## Sorteio de Briefing (`sorteio-briefing.html`)
 
-Laboratório de experimentação criativa para identidade visual, branding, design de logotipo e direção de arte. Abra o arquivo no navegador (sem instalação) e clique em **Sortear briefing**. O aplicativo sorteia:
+Laboratório de experimentação criativa do Ferrabisk Estúdio. Abra o arquivo no navegador (sem instalação), escolha o **cartucho** e aperte **Sortear**. Os sorteios de marca e de arquitetura são separados, e o cartucho integrado junta os dois num só projeto.
 
-1. **Produto** — 55 negócios de 10 segmentos, com descrição.
-2. **Nome da marca** — 90 nomes inventados, com monograma.
-3. **Paleta** — gerada na hora a partir de qualquer cor do espectro: um matiz base de 0 a 360°, um esquema harmônico (monocromática, análoga, complementar, complementar dividida, tríade, tétrade, quadrada ou acento isolado) e um perfil (vibrante, pastel, terrosa, profunda, neon, dessaturada, clássica ou solar). São 5 cores com HEX e papel de cada uma (clique na cor para copiar o HEX).
-4. **Grafismos** — 28 linguagens gráficas, com uma prévia gerada na hora com as cores da paleta sorteada.
-5. **Referência** — 38 movimentos e escolas visuais, com características e o que pesquisar.
-6. **Tipografia** — qualquer uma das 1.835 famílias do Google Fonts com acentos do português (sem serifa, serifada, display, manuscrita e monoespaçada) para títulos, combinada com uma fonte de texto legível, com o nome da marca já aplicado e link para baixar.
+| Cartucho | O que sorteia |
+|---|---|
+| **MRC · Marca** | Os 6 módulos de marca (abaixo) |
+| **EXP · Marca expresso** | Só produto, nome e paleta |
+| **ARQ · Arquitetura** | Os 6 módulos de arquitetura (abaixo) |
+| **INT · Marca + arquitetura** | Os 12 módulos. O programa de arquitetura passa a ser o espaço da marca (definido pelo segmento do produto) e a paleta da marca vai para os materiais do espaço |
 
-Como complemento, cada briefing ganha público-alvo, arquétipo de marca, uma restrição criativa e a lista de entregáveis adequada ao segmento.
+### Módulos de marca
+1. **Produto**: 55 negócios de 10 segmentos, com descrição.
+2. **Nome da marca**: 90 nomes inventados, com monograma.
+3. **Paleta**: gerada na hora a partir de qualquer cor do espectro, com um matiz base de 0 a 360°, 8 esquemas harmônicos e 8 perfis de cor. São 5 cores com HEX e o papel de cada uma.
+4. **Grafismos**: 28 linguagens gráficas, com prévia desenhada nas cores da paleta.
+5. **Referência**: 38 movimentos e escolas visuais.
+6. **Tipografia**: qualquer uma das 1.835 famílias do Google Fonts com acentos do português, combinada com uma fonte de texto.
 
-A tela imita uma máquina de sorteio: cada item aparece num módulo com tela escura de letras âmbar.
+### Módulos de arquitetura
+1. **Programa**: 61 tipologias em 17 áreas de atuação. São elas: residencial, habitação social, comercial, corporativa, institucional, cultural, saúde, hotelaria, interiores, paisagismo, urbanismo, restauro e patrimônio, efêmera e cenografia, industrial, esporte, rural e luminotécnica. Cada tipologia traz um programa de necessidades com ambientes e m² e um porte (compacto, médio ou ampliado).
+2. **Terreno**: 34 terrenos e contextos (lotes urbanos e rurais, imóveis existentes, imóveis tombados, espaços públicos e pavilhões de evento), combinados com a cidade, a zona bioclimática da NBR 15220-3 e a orientação da frente. O sorteio só oferece terrenos compatíveis com a tipologia e, na maior parte das vezes, prefere os que comportam o programa.
+3. **Cliente**: 19 contratantes públicos, comunitários e privados, compatíveis com a tipologia, com padrão de obra, orçamento estimado e prazos.
+4. **Sistema construtivo**: 14 sistemas, com vantagem e ponto de atenção.
+5. **Materialidade**: 20 conjuntos de materiais e uma paleta de cores do espaço.
+6. **Referência**: 28 movimentos e escolas de arquitetura e paisagismo.
 
-- **Travar** mantém aquele item nos próximos sorteios (a luz "TRAVA" acende). **Girar** sorteia de novo só aquele item.
-- **Sortear** (botão redondo laranja) sorteia tudo o que não está travado.
-- **Cartucho**: *Marca completa* usa os 6 módulos; *Expresso* usa só produto, nome e paleta.
-- **Imprimir briefing** faz o briefing sair como um recibo pela fenda da máquina. O recibo traz as 6 seções, um teste de contraste e uso da paleta (60/30/10), público, arquétipo, restrição criativa, entregáveis e um campo de notas. Nele ficam os botões **Imprimir / PDF** (folha A4), **Copiar texto** e **Copiar link**.
-- **Remover sorteados ao imprimir**: com a chave ligada, os itens que já saíram num briefing impresso não voltam ao sorteio. Cada tela mostra quantos itens restam.
-- **Arquivo** guarda os briefings impressos neste navegador para reabrir depois.
+O recibo de arquitetura traz:
+- o quadro de áreas, com área útil, circulação e área construída;
+- a viabilidade no terreno: taxa de ocupação, coeficiente, número de pavimentos ou ocupação do imóvel existente, com alertas quando o programa não cabe;
+- as estratégias bioclimáticas da zona;
+- o orçamento referencial por m² e os prazos de projeto e obra;
+- as normas aplicáveis (NBR 9050, Bombeiros, RDC 50, NBR 15575, IPHAN etc., conforme a área);
+- duas metas de sustentabilidade, uma restrição de projeto e os entregáveis do estudo preliminar.
 
-Para ampliar os bancos de sorteio, edite as listas `PRODUTOS`, `NOMES`, `GRAFISMOS` e `REFERENCIAS` no início do script. As fontes ficam em `FONTS_RAW` (gerada a partir do pacote npm `google-font-metadata`) e as regras das paletas em `ESQUEMAS`, `PERFIS` e `genPalette`.
+No cartucho integrado, o recibo ganha ainda uma seção de **integração marca e espaço** (fachada, cores, grafismo, tipografia na sinalização, experiência e público) e os entregáveis dessa integração.
+
+> Os valores de custo e os parâmetros urbanísticos são referenciais para o exercício. Atualize com o CUB/SINAPI do estado e com a lei de uso do solo do município.
+
+### Controles
+- **Travar** mantém o item nos próximos sorteios (a luz "TRAVA" acende). **Girar** sorteia de novo só aquele item. No cartucho integrado, o módulo Programa fica **vinculado** ao produto.
+- **Imprimir briefing** faz o recibo sair pela fenda da máquina. Nele ficam os botões **Imprimir / PDF** (folha A4), **Copiar texto** e **Copiar link**. O link reabre exatamente a mesma combinação.
+- **Remover sorteados ao imprimir**: com a chave ligada, os itens que já saíram num briefing impresso não voltam ao sorteio.
+- **Arquivo** guarda os briefings impressos neste navegador.
+
+Para ampliar os bancos, edite as listas no início do script. Para marca: `PRODUTOS`, `NOMES`, `GRAFISMOS` e `REFERENCIAS`. Para arquitetura: `AREAS`, `TIPOLOGIAS`, `TERRENOS`, `CIDADES`, `CLIENTES`, `SISTEMAS`, `MATERIALIDADES`, `REF_ARQ` e `INT_TIPO`. As fontes ficam em `FONTS_RAW` e as regras das paletas em `ESQUEMAS`, `PERFIS` e `genPalette`.
 
 ---
 

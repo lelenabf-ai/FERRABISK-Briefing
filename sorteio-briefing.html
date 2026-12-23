@@ -75,6 +75,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mod-h{display:flex;justify-content:space-between;align-items:center;padding:2px 6px 10px;font-size:10.5px;font-weight:600}
 .trava{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--ink-2)}
 .led{width:8px;height:8px;border-radius:50%;background:#4a433e;box-shadow:inset 0 1px 1px rgba(0,0,0,.5)}
+.led.on{background:#7fb36a;box-shadow:0 0 8px rgba(127,179,106,.9)}
+.grp{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:10.5px;font-weight:600;color:var(--ink-2);padding:6px 6px 0}
+.grp::after{content:"";flex:1;height:1px;background:var(--shell-edge)}
+.grp:not(:first-child){margin-top:10px}
+.key:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:0 1px 0 #cdc6bd}
 .mod.locked .led{background:var(--orange);box-shadow:0 0 8px rgba(236,90,42,.9)}
 .scr{position:relative;height:190px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#30261f 0%,#1b1511 58%,#0f0c0a 100%);box-shadow:inset 0 0 0 2px #0b0908,inset 0 6px 18px rgba(0,0,0,.6);color:var(--amber);display:flex;flex-direction:column;padding:12px 14px}
 .scr::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);mix-blend-mode:screen}
@@ -183,6 +188,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .r-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin-top:8px;font-size:13px}
 .r-dl dt{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);padding-top:3px}
 .r-dl dd{margin:0}
+.r-lead{font-size:14px;line-height:1.55;margin:-6px 0 20px;max-width:62ch}
+.r-band{font-family:var(--f-mono);font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:7px 12px;border-radius:6px;margin:26px 0 16px;break-after:avoid}
+.tbl{overflow-x:auto;margin-top:6px}
+.prog{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.prog th,.prog td{padding:5px 0;border-bottom:1px dashed #cfc8bf;text-align:left}
+.prog th:last-child,.prog td:last-child{text-align:right;padding-left:14px;white-space:nowrap}
+.prog thead th{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:500;border-bottom:1.5px solid var(--ink)}
+.prog tfoot td{color:var(--ink-2)}
+.prog tr.tot td{color:var(--ink);font-weight:700;border-bottom:0;border-top:1.5px solid var(--ink)}
+.plain{margin:0;padding-left:16px}
+.plain li{margin:1px 0}
+.warn{color:#b23a17;font-weight:600}
 .r-dl a{color:inherit;text-decoration-color:var(--orange);text-underline-offset:2px}
 .r-hint{font-family:var(--f-mono);font-size:10px;color:var(--ink-2);letter-spacing:.04em;margin:0 0 6px}
 .typo{font-size:44px;line-height:1.05;margin:6px 0 4px;overflow-wrap:anywhere}
@@ -224,8 +241,10 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="cart">
       <span class="mono">Cartucho</span>
       <div class="cart-slot">
-        <button type="button" class="cart-pill on" data-cart="full" id="cart-full"><em>MRC</em>MARCA COMPLETA</button>
-        <button type="button" class="cart-pill" data-cart="exp" id="cart-exp"><em>EXP</em>EXPRESSO</button>
+        <button type="button" class="cart-pill on" data-cart="full" id="cart-full"><em>MRC</em>MARCA</button>
+        <button type="button" class="cart-pill" data-cart="exp" id="cart-exp"><em>EXP</em>MARCA EXPRESSO</button>
+        <button type="button" class="cart-pill" data-cart="arq" id="cart-arq"><em>ARQ</em>ARQUITETURA</button>
+        <button type="button" class="cart-pill" data-cart="int" id="cart-int"><em>INT</em>MARCA + ARQUITETURA</button>
       </div>
     </div>
     <section class="mods" id="mods" aria-live="polite"></section>
@@ -243,7 +262,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button type="button" class="arch-tab" id="arch-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></svg>ARQUIVO · <b id="arch-n">0</b></button>
   </main>
   <div class="feed" id="feed"><article class="receipt" id="receipt" hidden></article></div>
-  <p class="foot-note">Ferrabisk Estúdio · laboratório de identidade visual · sorteie, trave, imprima</p>
+  <p class="foot-note">Ferrabisk Estúdio · laboratório de marca e arquitetura · sorteie, trave, integre, imprima</p>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -594,6 +613,265 @@ function drawPattern(cv,kind,pal,seed,initial,font){
 }
 
 
+/* ═════════ BANCOS DE ARQUITETURA ═════════ */
+/* Áreas de atuação: entregáveis e normas específicas de cada uma. cost = fator sobre o custo de obra por m². */
+var AREAS = {
+ res:{n:"Residencial",cost:1,ent:["Planta de layout com mobiliário","Estudo de ampliação futura"],norm:["NBR 15575 (desempenho de edificações habitacionais)"]},
+ hab:{n:"Habitação de interesse social",cost:.8,ent:["Planta da unidade tipo e da unidade adaptada (PCD)","Estratégia de etapas de obra e expansão"],norm:["NBR 15575 (desempenho de edificações habitacionais)","Regras do programa habitacional que financiar a obra"]},
+ com:{n:"Comercial e varejo",cost:1.05,ent:["Layout de vendas e fluxo de clientes","Fachada com comunicação visual"],norm:["RDC 216/2004 da Anvisa, se houver manipulação de alimentos"]},
+ corp:{n:"Corporativa",cost:1.1,ent:["Plano de ocupação com estações por m²","Estudo acústico das salas de reunião"],norm:["NR 17 (ergonomia)","NBR ISO/CIE 8995-1 (iluminação de ambientes de trabalho)"]},
+ inst:{n:"Institucional e educação",cost:1,ent:["Fluxograma de usos e setorização","Plano de manutenção e durabilidade dos materiais"],norm:["NBR 9077 (saídas de emergência)","Diretrizes do órgão público contratante"]},
+ cult:{n:"Cultural",cost:1.2,ent:["Estudo de percurso expositivo ou de plateia","Pré-dimensionamento de acústica e isóptica"],norm:["NBR 9077 (saídas de emergência)","NBR 12179 (tratamento acústico em recintos fechados)"]},
+ saude:{n:"Saúde",cost:1.35,ent:["Fluxograma de circulação limpa e suja","Quadro de instalações por ambiente (gases, água, elétrica)"],norm:["RDC 50/2002 da Anvisa (projetos de estabelecimentos de saúde)","Vigilância sanitária local"]},
+ hot:{n:"Hotelaria e hospitalidade",cost:1.15,ent:["Planta do quarto tipo em escala 1:25","Fluxo de hóspedes e de serviço separados"],norm:["NBR 9077 (saídas de emergência)","Classificação de meios de hospedagem do Ministério do Turismo (se aplicável)"]},
+ int:{n:"Arquitetura de interiores",cost:.6,ent:["Paginação de piso e planta de forro","Detalhamento de marcenaria","Projeto luminotécnico"],norm:["Regulamento interno do condomínio ou do shopping","NBR 16280 (reformas em edificações)"]},
+ pais:{n:"Paisagismo",cost:.22,ent:["Plano de massas vegetais","Lista de espécies, com prioridade para nativas","Detalhes de piso, irrigação e drenagem"],norm:["Legislação ambiental municipal e manual de arborização"]},
+ urb:{n:"Urbanismo e espaço público",cost:.3,ent:["Mapa de diagnóstico do entorno","Plano de mobilidade, acessibilidade e travessias","Catálogo de mobiliário urbano"],norm:["Plano diretor e lei de uso do solo","Código de trânsito e manuais de desenho viário do município"]},
+ rest:{n:"Restauro e patrimônio",cost:1.25,ent:["Levantamento cadastral e mapa de danos","Diretrizes de intervenção com o que se preserva e o que se acrescenta"],norm:["Exigências do IPHAN ou do órgão estadual/municipal de patrimônio","Carta de Veneza (1964) e demais cartas patrimoniais"]},
+ efe:{n:"Arquitetura efêmera e cenografia",cost:.45,ent:["Planta de montagem e desmontagem","Lista de peças e sistema de encaixe","Plano de reaproveitamento após o evento"],norm:["Regulamento técnico do pavilhão ou do evento","Laudo de estabilidade e ART/RRT de montagem"]},
+ ind:{n:"Industrial e logística",cost:.85,ent:["Fluxograma de produção, docas e expedição","Estudo de layout de máquinas e manutenção"],norm:["NR 12 (segurança em máquinas) e NR 24 (condições sanitárias)","Licenciamento ambiental"]},
+ esp:{n:"Esporte e lazer",cost:1,ent:["Planta das áreas esportivas com medidas oficiais","Estudo de ventilação e iluminação natural da quadra"],norm:["Medidas da federação esportiva da modalidade","NBR 9077 (saídas de emergência)"]},
+ rur:{n:"Rural e agroindústria",cost:.9,ent:["Implantação com acessos, água e energia","Fluxo de produção do campo à venda"],norm:["Licenciamento ambiental e Código Florestal","Normas sanitárias da produção (MAPA ou vigilância local)"]},
+ luz:{n:"Luminotécnica",cost:.12,ent:["Estudo de cenas de iluminação","Planta de pontos e especificação de luminárias","Simulação de níveis de iluminância"],norm:["NBR ISO/CIE 8995-1 (iluminação de ambientes de trabalho)","Exigências do órgão de patrimônio, se o imóvel for tombado"]}
+};
+
+/* Tipologias: a área, o programa de necessidades (ambiente:m²), os tipos de terreno e de cliente compatíveis.
+   s: lote, rural, existente, patrimonio, publico, evento · cl: priv (privado), pub (público), com (comunitário) · o: intervenção a céu aberto */
+var TIPOLOGIAS = [
+ {a:"res",n:"Casa unifamiliar térrea",u:"família de 4 pessoas",s:["lote","rural"],cl:["priv"],d:"Casa térrea para uma família, com espaços sociais integrados e conforto térmico sem depender de ar-condicionado.",p:"Estar e jantar:32;Cozinha:12;Área de serviço:6;Suíte principal:18;Dormitório 1:11;Dormitório 2:11;Banheiro social:4.5;Lavabo:2.5;Varanda:14;Garagem (2 vagas):30"},
+ {a:"res",n:"Sobrado em lote estreito",u:"casal com dois filhos",s:["lote"],cl:["priv"],d:"Casa de dois pavimentos que precisa levar luz e ventilação ao miolo de um lote comprido.",p:"Estar e jantar:26;Cozinha:10;Serviço:5;Lavabo:2;Suíte:16;Dormitório:10;Escritório:9;Banheiro:4;Terraço:12;Vaga coberta:12.5;Escada e circulação:12"},
+ {a:"res",n:"Casa de campo",u:"família que usa a casa nos fins de semana",s:["rural"],cl:["priv"],d:"Refúgio para fins de semana, aberto para a paisagem e fácil de manter fechado durante a semana.",p:"Estar com lareira:35;Cozinha gourmet:15;Suítes (3):54;Varanda:40;Deck:25;Depósito:6;Casa de máquinas:4"},
+ {a:"res",n:"Edifício residencial de 8 unidades",u:"8 famílias e um zelador",s:["lote"],cl:["priv","com"],d:"Pequeno edifício residencial com áreas comuns generosas e unidades de 2 dormitórios.",p:"Apartamentos (8 × 55 m²):440;Hall e circulação:40;Bicicletário:12;Depósito de lixo:6;Área de lazer comum:60;Garagem (8 vagas):100"},
+ {a:"res",n:"Casa compacta (tiny house)",u:"uma pessoa ou um casal",s:["lote","rural"],cl:["priv"],d:"Moradia mínima e completa, pensada para ser pré-fabricada e transportada.",p:"Estar e cozinha integrados:14;Dormitório em mezanino:8;Banheiro:3;Deck:6"},
+ {a:"res",n:"Moradia estudantil (coliving)",u:"24 estudantes",s:["lote","existente"],cl:["priv","pub"],d:"Quartos individuais com convivência coletiva, para estudantes de uma universidade próxima.",p:"Quartos (24 × 12 m²):288;Banheiros:40;Cozinha coletiva:35;Sala de estudos:30;Lavanderia:12;Convivência:45;Bicicletário:15"},
+ {a:"hab",n:"Conjunto de habitação social",u:"16 famílias de baixa renda",s:["lote"],cl:["pub","com"],d:"Casas sobrepostas com espaços coletivos que fortalecem a vida de vizinhança.",p:"Unidades (16 × 45 m²):720;Praça interna:200;Salão comunitário:60;Horta coletiva:80;Estacionamento:150"},
+ {a:"hab",n:"Habitação evolutiva",u:"família de 3 pessoas que vai crescer",s:["lote"],cl:["pub","com"],d:"Casa com um núcleo inicial pronto e espaço previsto para a família ampliar com segurança.",p:"Estar e cozinha:18;Dormitório:9;Banheiro:3.5;Serviço:3;Área de expansão prevista:25"},
+ {a:"com",n:"Cafeteria de bairro",u:"40 clientes por vez e 5 funcionários",s:["lote","existente"],cl:["priv"],d:"Café com balcão aberto e mesas para ficar, que funciona também como ponto de encontro do bairro.",p:"Salão:45;Balcão e bar:12;Cozinha:14;Estoque:6;Sanitários PCD (2):8;Vestiário:6;DML:2;Área externa:20"},
+ {a:"com",n:"Restaurante com cozinha aberta",u:"60 lugares e 14 funcionários",s:["lote","existente"],cl:["priv"],d:"Restaurante em que a cozinha é o palco, com fluxos de serviço bem separados do salão.",p:"Salão (60 lugares):90;Cozinha:35;Câmara fria e estoque:12;Bar:15;Sanitários:16;Vestiários:12;Escritório:6;Depósito de lixo:4"},
+ {a:"com",n:"Loja de rua de moda",u:"20 clientes por vez e 4 vendedores",s:["lote","existente"],cl:["priv"],d:"Loja com vitrine forte e um percurso que conduz o cliente até os provadores.",p:"Área de vendas:70;Provadores:10;Caixa:5;Estoque:20;Copa:6;Sanitário:4;Vitrine:6"},
+ {a:"com",n:"Mercado de bairro",u:"80 clientes por vez e 15 funcionários",s:["lote","existente"],cl:["priv","com"],d:"Mercado de proximidade com produtos locais, açougue e área de pão.",p:"Área de vendas:180;Açougue e frios:20;Padaria:25;Câmara fria:15;Estoque:50;Doca de carga:20;Vestiários:18;Administração:10"},
+ {a:"com",n:"Salão de beleza",u:"6 profissionais e 12 clientes",s:["lote","existente"],cl:["priv"],d:"Salão com postos de atendimento, lavatórios e um ambiente de espera agradável.",p:"Atendimento (6 postos):36;Lavatórios:8;Recepção e espera:12;Bar:6;Estoque:4;Sanitário PCD:4;Copa:4"},
+ {a:"com",n:"Showroom de móveis",u:"30 visitantes e 6 funcionários",s:["lote","existente"],cl:["priv"],d:"Espaço de exposição que simula ambientes reais e tem área para atender projetos.",p:"Exposição:160;Ateliê de amostras:20;Atendimento de projetos:25;Depósito:40;Sanitários:8;Copa:6"},
+ {a:"corp",n:"Escritório para 40 pessoas",u:"40 funcionários",s:["lote","existente"],cl:["priv"],d:"Escritório com trabalho híbrido, salas de foco e uma copa que funciona como coração social.",p:"Estações abertas:160;Salas de reunião (3):45;Cabines de foco (4):12;Recepção:15;Copa e café:25;Sanitários:20;Sala de TI:6;Depósito:6"},
+ {a:"corp",n:"Coworking",u:"90 usuários",s:["lote","existente"],cl:["priv"],d:"Espaço compartilhado com mesas, salas privativas, auditório e café aberto ao público.",p:"Estações compartilhadas:120;Salas privativas (6):72;Auditório:50;Cabines telefônicas:10;Café:30;Armários:8;Sanitários:24;Recepção:15"},
+ {a:"corp",n:"Sede de empresa em galpão",u:"60 funcionários",s:["existente"],cl:["priv"],d:"Escritório criado dentro de um galpão, aproveitando o pé-direito para mezaninos.",p:"Áreas de trabalho:220;Mezanino de reuniões:80;Auditório em arquibancada:70;Cozinha e refeitório:60;Sanitários e vestiários:35;Estúdio de gravação:20;Depósito:25"},
+ {a:"inst",n:"Escola de educação infantil",u:"120 crianças de 0 a 5 anos e 25 educadores",s:["lote"],cl:["pub","com","priv"],d:"Escola que entende o pátio e o brincar como parte do aprendizado.",p:"Salas de atividades (6 × 40 m²):240;Berçário:45;Fraldário:10;Refeitório:70;Cozinha:25;Pátio coberto:120;Parque:150;Administração:30;Sanitários infantis:30"},
+ {a:"inst",n:"Biblioteca de bairro",u:"150 visitantes por dia",s:["lote","existente"],cl:["pub","com"],d:"Biblioteca aberta, com espaços para estudo, crianças e atividades da comunidade.",p:"Acervo:120;Leitura:90;Espaço infantil:40;Sala multiuso:50;Laboratório digital:35;Administração:20;Sanitários:20;Café:25"},
+ {a:"inst",n:"Escola técnica de ofícios",u:"300 alunos por turno",s:["lote","existente"],cl:["pub","com"],d:"Escola com oficinas de marcenaria, elétrica e gastronomia, abertas para a rua.",p:"Oficinas (4 × 80 m²):320;Salas de aula (4 × 50 m²):200;Laboratórios:120;Biblioteca:80;Cantina:60;Administração:50;Sanitários:50"},
+ {a:"inst",n:"Centro comunitário",u:"200 moradores por semana",s:["lote","existente"],cl:["pub","com"],d:"Espaço de encontro para oficinas, festas, reuniões e cozinha comunitária.",p:"Salão multiuso:150;Cozinha comunitária:30;Salas de oficina (3):105;Brinquedoteca:40;Administração:15;Sanitários:24;Horta:60"},
+ {a:"cult",n:"Museu de pequeno porte",u:"300 visitantes por dia",s:["lote","patrimonio"],cl:["pub","com"],d:"Museu regional com exposições, educativo e reserva técnica protegida.",p:"Exposição permanente:300;Exposição temporária:150;Reserva técnica:80;Educativo:50;Auditório:120;Loja:25;Café:40;Administração:40;Sanitários:40"},
+ {a:"cult",n:"Teatro de bolso",u:"120 espectadores",s:["lote","existente"],cl:["pub","com","priv"],d:"Teatro pequeno com boa visibilidade, boa acústica e foyer aberto para a rua.",p:"Plateia (120 lugares):140;Palco e coxias:80;Camarins:30;Foyer:60;Bilheteria:6;Sala de ensaio:70;Cabine técnica:15;Sanitários:30"},
+ {a:"cult",n:"Galeria de arte",u:"80 visitantes por dia",s:["lote","existente","patrimonio"],cl:["priv"],d:"Galeria com paredes neutras, luz controlada e flexibilidade para montagens diferentes.",p:"Salão expositivo:120;Sala de vídeo:30;Reserva:25;Escritório:15;Loja:10;Sanitários:8"},
+ {a:"cult",n:"Escola de música",u:"150 alunos por semana",s:["lote","existente"],cl:["priv","com"],d:"Escola com salas isoladas acusticamente, estúdio e um pequeno auditório.",p:"Salas de aula individuais (8 × 10 m²):80;Sala de prática coletiva:60;Estúdio de gravação:30;Auditório:100;Recepção:15;Sanitários:16;Depósito de instrumentos:12"},
+ {a:"saude",n:"Clínica multiprofissional",u:"6 profissionais e 80 pacientes por dia",s:["lote","existente"],cl:["priv"],d:"Clínica com consultórios, sala de procedimentos e uma espera que acalma.",p:"Recepção e espera:40;Consultórios (6 × 12 m²):72;Sala de procedimentos:15;Sala de vacina:10;Expurgo:6;DML:3;Sanitários:16;Copa:8;Administração:12"},
+ {a:"saude",n:"Unidade básica de saúde",u:"3 equipes de saúde da família",s:["lote"],cl:["pub"],d:"Posto de saúde de bairro, com acolhimento, consultórios e farmácia.",p:"Acolhimento e espera:80;Consultórios (8 × 12 m²):96;Consultório odontológico:18;Sala de vacina:12;Curativos:12;Farmácia:20;Sala de reuniões:25;Expurgo e esterilização:15;Sanitários:30;Administração:20"},
+ {a:"saude",n:"Clínica veterinária",u:"4 veterinários e 40 animais por dia",s:["lote","existente"],cl:["priv"],d:"Clínica com esperas separadas para cães e gatos e área de internação.",p:"Recepção com espera separada para cães e gatos:30;Consultórios (3 × 12 m²):36;Centro cirúrgico:25;Internação:30;Isolamento:12;Banho e tosa:20;Farmácia:8;Sanitários:8"},
+ {a:"saude",n:"Centro de reabilitação",u:"60 pacientes por dia",s:["lote"],cl:["pub","priv"],d:"Centro de fisioterapia com ginásio terapêutico e piscina aquecida.",p:"Ginásio terapêutico:120;Consultórios (4 × 12 m²):48;Hidroterapia:80;Vestiários:30;Recepção:30;Sanitários PCD:16;Administração:15"},
+ {a:"hot",n:"Pousada com 10 quartos",u:"20 hóspedes e 6 funcionários",s:["lote","rural"],cl:["priv"],d:"Pousada pequena com quartos voltados para a paisagem e café da manhã como ponto alto.",p:"Quartos (10 × 22 m²):220;Recepção:20;Café da manhã:50;Cozinha:25;Lavanderia:15;Piscina e deck:80;Estar:40;Depósito:10"},
+ {a:"hot",n:"Hostel urbano",u:"50 hóspedes",s:["lote","existente"],cl:["priv"],d:"Hostel com quartos coletivos e privativos, cozinha comunitária e terraço.",p:"Quartos coletivos (6 × 30 m²):180;Quartos privativos (4 × 14 m²):56;Cozinha comunitária:30;Lounge:50;Lavanderia:10;Recepção:12;Banheiros:40;Terraço:40"},
+ {a:"hot",n:"Hotel boutique",u:"40 hóspedes e 20 funcionários",s:["lote","patrimonio"],cl:["priv"],d:"Hotel de 20 quartos com restaurante aberto à cidade e identidade forte.",p:"Quartos (20 × 28 m²):560;Lobby e bar:80;Restaurante:120;Cozinha:45;Spa:60;Lavanderia:25;Áreas de serviço:40;Administração:25"},
+ {a:"int",n:"Reforma de apartamento de 70 m²",u:"casal com um filho",s:["existente"],cl:["priv"],d:"Reforma completa de um apartamento antigo, integrando sala e cozinha e criando um home office.",p:"Sala integrada:25;Cozinha:9;Suíte:14;Home office:9;Banheiros:7;Serviço:4"},
+ {a:"int",n:"Consultório odontológico",u:"2 dentistas",s:["existente"],cl:["priv"],d:"Interiores de consultório em sala comercial, com clima acolhedor e instalações técnicas bem resolvidas.",p:"Recepção:14;Consultórios (2 × 12 m²):24;Esterilização:6;Raio X:4;Sanitário PCD:4;Copa:4"},
+ {a:"int",n:"Loja conceito de cosméticos",u:"15 clientes por vez",s:["existente"],cl:["priv"],d:"Interiores de loja em que o cliente experimenta os produtos antes de comprar.",p:"Área de experimentação:30;Exposição:35;Caixa:5;Estoque:10;Sala de tratamentos:12"},
+ {a:"int",n:"Interiores de restaurante",u:"50 lugares",s:["existente"],cl:["priv"],d:"Projeto de interiores para um restaurante que funciona num imóvel já existente.",p:"Salão:80;Bar:15;Cozinha (só acabamentos e layout):30;Sanitários:14;Fachada interna:10"},
+ {a:"pais",n:"Jardim residencial",u:"família com crianças e um cachorro",s:["lote","rural"],cl:["priv"],d:"Jardim que produz alimento, recebe as crianças e reduz o calor da casa.",p:"Jardim frontal:40;Quintal com pomar:90;Horta:15;Deck com pergolado:20;Gramado de brincar:35",o:1},
+ {a:"pais",n:"Parque linear às margens de córrego",u:"moradores de 3 bairros",s:["publico"],cl:["pub","com"],d:"Parque que recupera a margem do córrego e liga bairros com caminhos e ciclovia.",p:"Trilha e ciclovia:1800;Áreas de estar:300;Playground:250;Jardins de chuva:500;Academia ao ar livre:150;Mirantes:80",o:1},
+ {a:"pais",n:"Telhado verde de edifício",u:"200 funcionários",s:["existente"],cl:["priv","pub"],d:"Cobertura transformada em jardim de convivência, com drenagem e carga estrutural verificadas.",p:"Jardim extensivo:250;Área de convivência:120;Horta corporativa:40;Pergolado:30",o:1},
+ {a:"pais",n:"Jardim terapêutico de hospital",u:"pacientes, acompanhantes e equipe",s:["lote","existente"],cl:["pub","priv"],d:"Jardim de contemplação e reabilitação, acessível para cadeiras de rodas e macas.",p:"Percurso acessível:200;Áreas de descanso à sombra:80;Canteiros sensoriais:120;Espelho d'água:30",o:1},
+ {a:"urb",n:"Requalificação de praça de bairro",u:"moradores do entorno",s:["publico"],cl:["pub","com"],d:"Praça que volta a ser usada de dia e de noite, com sombra, brincar e feira.",p:"Áreas de estar:400;Playground:200;Quadra:420;Área flexível para feira:500;Arborização e canteiros:600;Sanitários públicos:20",o:1},
+ {a:"urb",n:"Parklet",u:"clientes do comércio e pedestres",s:["publico"],cl:["priv","com"],d:"Extensão da calçada sobre uma vaga de estacionamento, com bancos e vegetação.",p:"Plataforma com bancos:12;Floreiras:4;Bicicletário:3",o:1},
+ {a:"urb",n:"Rua compartilhada",u:"pedestres, ciclistas e moradores",s:["publico"],cl:["pub","com"],d:"Rua que reduz a velocidade dos carros e dá prioridade a quem caminha.",p:"Calçadas ampliadas:900;Faixa compartilhada:1200;Canteiros e jardins de chuva:300;Mobiliário urbano:60",o:1},
+ {a:"urb",n:"Terminal de ônibus de bairro",u:"5 mil passageiros por dia",s:["publico","lote"],cl:["pub"],d:"Terminal com cobertura, comércio e sanitários, integrado às calçadas e ciclovias.",p:"Plataformas cobertas:600;Área de espera:150;Comércio (4 boxes):60;Sanitários:40;Bilheteria e administração:30;Bicicletário:40"},
+ {a:"rest",n:"Restauro de casarão para centro cultural",u:"200 visitantes por dia",s:["patrimonio"],cl:["pub","com","priv"],d:"Restauro de um imóvel tombado para receber exposições, oficinas e um café.",p:"Salas expositivas:180;Oficinas:80;Café:40;Biblioteca:50;Administração:25;Sanitários (novo anexo):30;Circulação vertical acessível:15"},
+ {a:"rest",n:"Retrofit de escritórios em moradia",u:"40 famílias",s:["existente"],cl:["priv","pub"],d:"Conversão de um edifício de escritórios vazio em apartamentos compactos.",p:"Apartamentos (40 × 35 m²):1400;Lavanderia coletiva:40;Bicicletário:30;Terraço comum:120;Portaria:15"},
+ {a:"rest",n:"Galpão industrial em mercado gastronômico",u:"500 visitantes por dia",s:["existente","patrimonio"],cl:["priv","com"],d:"Galpão antigo que ganha boxes de comida, mesas coletivas e um palco.",p:"Boxes gastronômicos (12 × 15 m²):180;Mesas coletivas:400;Palco:40;Sanitários:50;Área técnica e lixo:40;Administração:20"},
+ {a:"efe",n:"Stand de feira",u:"visitantes de uma feira de 4 dias",s:["evento"],cl:["priv"],d:"Stand que precisa atrair de longe, receber reuniões e ser montado em uma noite.",p:"Área de exposição:30;Balcão de atendimento:8;Sala de reuniões:12;Depósito:4;Copa:3",o:1},
+ {a:"efe",n:"Pavilhão temporário para festival",u:"2 mil pessoas por dia",s:["publico","evento"],cl:["priv","pub"],d:"Pavilhão desmontável com palco, sombra e áreas de descanso.",p:"Palco:80;Área coberta:600;Bar:40;Camarim:20;Sanitários químicos:30",o:1},
+ {a:"efe",n:"Cenografia de exposição",u:"300 visitantes por dia",s:["evento","existente"],cl:["pub","priv"],d:"Expografia com percurso, vitrines e painéis, montada dentro de um espaço existente.",p:"Percurso expositivo:250;Sala imersiva:60;Área educativa:40;Loja:15",o:1},
+ {a:"efe",n:"Loja pop-up em contêiner",u:"30 clientes por vez",s:["publico","lote","evento"],cl:["priv"],d:"Loja temporária em contêineres que viaja por cidades diferentes.",p:"Vendas (2 contêineres):30;Provador:3;Caixa:3;Deck de convivência:25"},
+ {a:"ind",n:"Microcervejaria com taproom",u:"8 funcionários e 80 clientes",s:["lote","existente"],cl:["priv"],d:"Produção de cerveja visível para os clientes do bar, com fluxos de carga separados.",p:"Produção:150;Envase:40;Câmara fria:30;Estoque:60;Laboratório:10;Taproom:90;Cozinha:20;Sanitários:20;Doca:30"},
+ {a:"ind",n:"Galpão logístico de última milha",u:"40 funcionários por turno",s:["lote","existente"],cl:["priv"],d:"Centro de distribuição urbana com docas, expedição rápida e conforto para os trabalhadores.",p:"Armazenagem:800;Docas:120;Expedição:150;Escritório:60;Vestiários:50;Refeitório:50;Bicicletário de entregadores:30"},
+ {a:"ind",n:"Fábrica de chocolate artesanal",u:"12 funcionários e visitas guiadas",s:["lote","existente","rural"],cl:["priv"],d:"Fábrica pequena com percurso de visita, loja e salas com temperatura controlada.",p:"Torra e moagem:60;Temperagem e moldagem:50;Embalagem:30;Câmara climatizada:20;Estoque:40;Loja e degustação:45;Vestiários:20;Escritório:12"},
+ {a:"esp",n:"Ginásio poliesportivo escolar",u:"300 alunos e a comunidade nos fins de semana",s:["lote"],cl:["pub","com"],d:"Ginásio coberto que também serve a eventos da comunidade.",p:"Quadra poliesportiva:600;Arquibancada:150;Vestiários:80;Depósito de materiais:30;Sala de professores:15;Sanitários públicos:30"},
+ {a:"esp",n:"Academia de escalada",u:"100 alunos por dia",s:["lote","existente"],cl:["priv"],d:"Ginásio de escalada com paredes de boulder, área de treino e café.",p:"Paredes de boulder:250;Área de treino:80;Recepção e loja:20;Vestiários:30;Café:25;Sala de aula:20"},
+ {a:"esp",n:"Piscina pública coberta",u:"400 usuários por dia",s:["lote"],cl:["pub"],d:"Complexo aquático com piscina semiolímpica, piscina de aprendizagem e vestiários.",p:"Piscina semiolímpica e entorno:700;Piscina de aprendizagem:150;Vestiários:120;Casa de máquinas:60;Arquibancada:100;Recepção e administração:40"},
+ {a:"rur",n:"Vinícola boutique com enoturismo",u:"10 funcionários e 60 visitantes por dia",s:["rural"],cl:["priv"],d:"Vinícola com produção, barricas e um restaurante aberto para os vinhedos.",p:"Vinificação:200;Sala de barricas:150;Loja e degustação:80;Restaurante:120;Escritório:20;Sanitários:30;Doca:40"},
+ {a:"rur",n:"Galpão de agricultura familiar",u:"cooperativa de 25 famílias",s:["rural"],cl:["com","pub"],d:"Galpão para beneficiar, armazenar e vender a produção de uma cooperativa.",p:"Beneficiamento:150;Câmara fria:40;Armazém:200;Feira coberta:250;Escritório da cooperativa:25;Sanitários:20"},
+ {a:"luz",n:"Iluminação de fachada histórica",u:"pedestres e moradores",s:["patrimonio"],cl:["pub","priv"],d:"Projeto de luz que valoriza a fachada sem agredir o patrimônio nem ofuscar a rua.",p:"Fachada principal:400;Fachadas laterais:300;Entorno imediato:250",o:1},
+ {a:"luz",n:"Iluminação de restaurante",u:"60 clientes",s:["existente"],cl:["priv"],d:"Luz em cenas para almoço, jantar e eventos, com conforto visual e economia.",p:"Salão:90;Bar:15;Fachada:20;Sanitários:14",o:1}
+];
+
+/* Terrenos e contextos. w × l em metros; pav = pavimentos existentes; decl = declividade. */
+var TERRENOS = [
+ {k:"lote",n:"Lote de meio de quadra",w:12,l:30,d:"Terreno plano entre vizinhos de dois pavimentos."},
+ {k:"lote",n:"Lote de esquina",w:15,l:30,d:"Duas testadas para a rua, com recuos nas duas frentes."},
+ {k:"lote",n:"Lote estreito",w:5,l:25,d:"Frente mínima: luz e ventilação precisam entrar pelo meio."},
+ {k:"lote",n:"Lote em aclive",w:14,l:35,decl:25,d:"Terreno que sobe a partir da rua, com rocha aflorando no fundo."},
+ {k:"lote",n:"Lote em declive com vista",w:20,l:40,decl:15,d:"Terreno que desce a partir da rua e se abre para um vale."},
+ {k:"lote",n:"Lote triangular",w:24,l:35,area:420,d:"Formato irregular, sobra de um loteamento antigo."},
+ {k:"lote",n:"Lote em área sujeita a alagamento",w:20,l:45,d:"A rua alaga nas chuvas fortes: o térreo precisa conviver com a água."},
+ {k:"lote",n:"Quadra inteira",w:60,l:80,d:"Terreno grande, cercado por quatro ruas de movimentos diferentes."},
+ {k:"lote",n:"Lote em bairro histórico",w:10,l:40,d:"Fica no entorno de um bem tombado: altura e materiais são controlados."},
+ {k:"lote",n:"Lote à beira-mar",w:18,l:40,d:"Vento constante, maresia e sol forte da tarde."},
+ {k:"lote",n:"Lote com árvore centenária",w:20,l:35,d:"Uma figueira protegida ocupa o centro do terreno e não pode ser removida."},
+ {k:"lote",n:"Lote entre empenas cegas",w:8,l:30,d:"Prédios altos nos dois lados: só há luz pela frente e pelos fundos."},
+ {k:"rural",n:"Sítio com nascente",w:100,l:200,d:"Área rural com uma nascente que deve ser protegida."},
+ {k:"rural",n:"Planalto com vento forte",w:150,l:200,d:"Campo aberto, céu limpo e vento predominante do sul."},
+ {k:"rural",n:"Clareira em mata nativa",w:80,l:120,d:"Clareira cercada de mata preservada, com acesso por estrada de terra."},
+ {k:"rural",n:"Encosta de serra com vinhedos",w:120,l:250,decl:20,d:"Encosta voltada para o norte, com vinhedos em curvas de nível."},
+ {k:"existente",n:"Galpão industrial dos anos 1970",w:20,l:50,pav:1,d:"Tesouras metálicas, pé-direito de 8 m e piso de concreto em bom estado."},
+ {k:"existente",n:"Sala comercial dos anos 1980",w:12,l:15,pav:1,d:"Laje com forro rebaixado, janelas em fita e uma prumada de água."},
+ {k:"existente",n:"Loja térrea de rua",w:6,l:25,pav:1,d:"Vão livre comprido, vitrine para a calçada e banheiro no fundo."},
+ {k:"existente",n:"Apartamento de 1975",w:8,l:10,pav:1,d:"Paredes de alvenaria, piso de taco e cozinha fechada."},
+ {k:"existente",n:"Cobertura de edifício",w:20,l:30,pav:1,d:"Laje plana no 12º andar, com casa de máquinas e vista aberta."},
+ {k:"existente",n:"Edifício de escritórios vazio",w:20,l:20,pav:8,d:"Oito andares de lajes livres, fachada de vidro e um núcleo central."},
+ {k:"patrimonio",n:"Casarão eclético de 1910, tombado",w:14,l:30,pav:2,d:"Fachada ornamentada, assoalho de madeira e forro de estuque."},
+ {k:"patrimonio",n:"Antiga estação ferroviária",w:12,l:60,pav:1,d:"Plataforma coberta com estrutura de ferro fundido."},
+ {k:"patrimonio",n:"Fábrica de tecidos de 1920",w:30,l:70,pav:2,d:"Tijolo aparente, sheds na cobertura e uma chaminé preservada."},
+ {k:"publico",n:"Praça degradada",w:70,l:90,d:"Praça de quadra inteira, pouco iluminada e com árvores adultas."},
+ {k:"publico",n:"Margem de córrego canalizado",w:30,l:400,d:"Faixa estreita e comprida entre o córrego e duas avenidas."},
+ {k:"publico",n:"Vaga de estacionamento na rua",w:2.2,l:10,d:"Uma vaga em frente a um comércio, numa rua de movimento médio."},
+ {k:"publico",n:"Rua residencial de 300 m",w:12,l:300,d:"Rua com calçadas estreitas, carros estacionados e uma escola."},
+ {k:"publico",n:"Terreno baldio municipal",w:40,l:50,d:"Área vazia da prefeitura, usada hoje como atalho e descarte de entulho."},
+ {k:"publico",n:"Orla de lagoa",w:25,l:600,d:"Faixa de orla com calçadão antigo e pescadores."},
+ {k:"evento",n:"Lote em pavilhão de feira",w:6,l:10,d:"Área de piso num pavilhão de exposições, com montagem em 24 horas."},
+ {k:"evento",n:"Pavilhão de exposições",w:30,l:40,d:"Espaço fechado com pé-direito de 12 m e pontos de carga no teto."},
+ {k:"evento",n:"Campo aberto de festival",w:100,l:150,d:"Gramado sem infraestrutura, com acesso de caminhões por um lado."}
+];
+
+/* Cidades e zonas bioclimáticas (NBR 15220-3). Confira a zona na versão vigente da norma. */
+var CIDADES = [
+ {n:"Curitiba (PR)",z:1},{n:"Pelotas (RS)",z:2},{n:"Porto Alegre (RS)",z:3},{n:"São Paulo (SP)",z:3},{n:"Florianópolis (SC)",z:3},{n:"Belo Horizonte (MG)",z:3},
+ {n:"Brasília (DF)",z:4},{n:"Goiânia (GO)",z:6},{n:"Campo Grande (MS)",z:6},{n:"Cuiabá (MT)",z:7},{n:"Teresina (PI)",z:7},
+ {n:"Rio de Janeiro (RJ)",z:8},{n:"Salvador (BA)",z:8},{n:"Recife (PE)",z:8},{n:"Fortaleza (CE)",z:8},{n:"Belém (PA)",z:8},{n:"Manaus (AM)",z:8}
+];
+var ZONAS = {
+ 1:["Aquecimento solar passivo no inverno","Vedações internas pesadas (inércia térmica)","Aberturas médias que deixem entrar o sol do inverno"],
+ 2:["Aquecimento solar no inverno","Inércia térmica","Ventilação cruzada no verão"],
+ 3:["Aquecimento solar e vedações internas pesadas no inverno","Ventilação cruzada no verão","Paredes leves refletoras e cobertura leve isolada"],
+ 4:["Aquecimento solar e inércia térmica no inverno","Resfriamento evaporativo e massa térmica no verão","Sombreamento das aberturas"],
+ 5:["Ventilação cruzada no verão","Vedações internas pesadas no inverno","Sombreamento das aberturas"],
+ 6:["Resfriamento evaporativo e massa térmica","Ventilação seletiva nos períodos quentes","Sombreamento das aberturas"],
+ 7:["Resfriamento evaporativo e massa térmica para resfriamento","Paredes e coberturas pesadas","Aberturas pequenas e sombreadas"],
+ 8:["Ventilação cruzada permanente","Paredes e coberturas leves e refletoras","Aberturas grandes e sombreadas"]
+};
+var ORIENT = ["norte","nordeste","leste","sudeste","sul","sudoeste","oeste","noroeste"];
+var PORTES = [{n:"Compacto",f:.8},{n:"Médio",f:1},{n:"Ampliado",f:1.3}];
+
+var CLIENTES = [
+ {t:"pub",n:"Prefeitura municipal",d:"Contratação por licitação, com orçamento fechado e prestação de contas pública.",p:0},
+ {t:"pub",n:"Governo do estado",d:"Projeto que pode virar modelo para outras cidades.",p:1},
+ {t:"pub",n:"Universidade pública",d:"Usuários exigentes e processo de aprovação em conselhos.",p:1},
+ {t:"com",n:"Cooperativa de moradores",d:"Decisões em assembleia: o projeto precisa ser explicado de forma simples.",p:0},
+ {t:"com",n:"Associação de bairro",d:"Recursos de editais e mutirões; manutenção feita pela comunidade.",p:0},
+ {t:"com",n:"Fundação cultural sem fins lucrativos",d:"Busca projeto marcante para atrair patrocínio.",p:1},
+ {t:"com",n:"ONG ambiental",d:"Quer que a obra ensine sobre sustentabilidade.",p:1},
+ {t:"com",n:"Coletivo de artistas",d:"Pouco dinheiro, muita disposição para experimentar.",p:0},
+ {t:"priv",n:"Casal jovem, primeiro imóvel",d:"Orçamento apertado e vontade de participar de cada decisão.",p:0},
+ {t:"priv",n:"Família multigeracional",d:"Avós, pais e netos com rotinas e necessidades diferentes.",p:1},
+ {t:"priv",n:"Casal de aposentados",d:"Quer conforto, acessibilidade e pouca manutenção.",p:2},
+ {t:"priv",n:"Empreendedora individual",d:"Negócio pequeno que precisa abrir rápido e crescer aos poucos.",p:0},
+ {t:"priv",n:"Empresa familiar em expansão",d:"Segunda geração assumindo e querendo modernizar a imagem.",p:1},
+ {t:"priv",n:"Startup com investimento recente",d:"Prazo curto e desejo de um espaço que ajude a contratar talentos.",p:1},
+ {t:"priv",n:"Rede franqueada",d:"O projeto vira padrão e será repetido em outras unidades.",p:1},
+ {t:"priv",n:"Investidor imobiliário",d:"Olha para custo, prazo e valor de revenda.",p:1},
+ {t:"priv",n:"Grupo de amigos sócios",d:"Quatro sócios com opiniões fortes e diferentes.",p:1},
+ {t:"priv",n:"Marca de luxo",d:"Exige acabamento impecável e experiência exclusiva.",p:2},
+ {t:"priv",n:"Herdeiros de um imóvel antigo",d:"Querem dar novo uso ao imóvel sem perder a memória da família.",p:1}
+];
+var PADROES = [{n:"Econômico",v:2300},{n:"Médio",v:3400},{n:"Alto",v:5200}];
+
+var SISTEMAS = [
+ {n:"Concreto armado moldado no local",d:"Pilares, vigas e lajes de concreto feitos na obra.",v:"Liberdade formal e grandes balanços.",c:"Obra úmida, lenta e com muito resíduo."},
+ {n:"Estrutura metálica",d:"Perfis de aço montados com parafusos ou solda.",v:"Grandes vãos, obra rápida e limpa.",c:"Proteção contra fogo e corrosão."},
+ {n:"Madeira engenheirada (MLC e CLT)",d:"Vigas laminadas coladas e painéis de madeira cruzada.",v:"Baixa pegada de carbono e montagem a seco.",c:"Proteção contra umidade e fornecedores certificados."},
+ {n:"Alvenaria estrutural de blocos",d:"As paredes de blocos são a própria estrutura.",v:"Econômica e racional para plantas repetitivas.",c:"Pouca flexibilidade para mudar paredes depois."},
+ {n:"Light steel frame",d:"Perfis leves de aço galvanizado com placas de fechamento.",v:"Leve, rápido e preciso.",c:"Desempenho acústico e térmico depende das camadas."},
+ {n:"Wood frame",d:"Quadros de madeira tratada com placas e isolamento.",v:"Construção seca, leve e com bom isolamento.",c:"Madeira tratada e detalhes contra umidade."},
+ {n:"Taipa de pilão",d:"Paredes de terra compactada em fôrmas.",v:"Inércia térmica, beleza das camadas e material local.",c:"Proteção contra chuva na base e no topo das paredes."},
+ {n:"Adobe e BTC",d:"Tijolos de terra crua ou blocos de terra comprimida.",v:"Material do próprio lugar e conforto térmico.",c:"Mão de obra treinada e proteção contra umidade."},
+ {n:"Bambu estrutural",d:"Colmos tratados unidos por conexões especiais.",v:"Renovável, leve e resistente.",c:"Tratamento, conexões e normas ainda pouco difundidas."},
+ {n:"Contêineres reaproveitados",d:"Módulos marítimos adaptados e combinados.",v:"Rapidez e reaproveitamento.",c:"Isolamento térmico e cortes que enfraquecem a chapa."},
+ {n:"Pré-moldado de concreto",d:"Peças fabricadas em indústria e montadas com guindaste.",v:"Qualidade controlada e obra rápida.",c:"Modulação rígida e transporte das peças."},
+ {n:"Estrutura mista de concreto e aço",d:"Núcleos de concreto com vigas e pilares metálicos.",v:"Combina rigidez e grandes vãos.",c:"Compatibilizar dois fornecedores e dois cronogramas."},
+ {n:"Estrutura tensionada (membranas)",d:"Lonas técnicas e cabos tracionados por mastros.",v:"Cobre grandes áreas com pouco material.",c:"Ancoragens e manutenção da tensão."},
+ {n:"Retrofit da estrutura existente",d:"Reforço e reaproveitamento da estrutura que já existe.",v:"Menos demolição e menos carbono.",c:"Laudo estrutural e surpresas durante a obra."}
+];
+
+var MATERIALIDADES = [
+ {n:"Concreto e luz",m:["Concreto aparente","Vidro incolor","Cimento queimado"]},
+ {n:"Terra e madeira",m:["Taipa ou terra crua","Madeira cumaru","Telha cerâmica"]},
+ {n:"Tijolo e ferro",m:["Tijolo maciço aparente","Aço pintado","Esquadrias de ferro"]},
+ {n:"Cobogó tropical",m:["Cobogó cerâmico","Ladrilho hidráulico","Madeira freijó"]},
+ {n:"Cal e pedra",m:["Pintura a cal","Pedra calcária","Madeira clara"]},
+ {n:"Industrial reaproveitado",m:["Chapa metálica","OSB","Concreto polido"]},
+ {n:"Pedra e vegetação",m:["Quartzito","Jardim vertical","Madeira de reflorestamento"]},
+ {n:"Aço corten",m:["Aço corten","Vidro laminado","Deck de madeira"]},
+ {n:"Bambu e fibras",m:["Bambu tratado","Cobertura de palha ou piaçava","Piso de terra estabilizada"]},
+ {n:"Cerâmica colorida",m:["Revestimento cerâmico esmaltado","Granilite","Serralheria colorida"]},
+ {n:"Madeira nórdica",m:["Painéis de CLT","Lã e feltro","Linóleo"]},
+ {n:"Granilite e latão",m:["Granilite","Latão escovado","Laca acetinada"]},
+ {n:"Transparência controlada",m:["Vidro com controle solar","Alumínio anodizado","Piso de resina"]},
+ {n:"Azulejo e pedra portuguesa",m:["Azulejo","Calçada portuguesa","Cantaria de pedra"]},
+ {n:"Leveza tensionada",m:["Membrana tensionada","Cabos de aço","Madeira roliça"]},
+ {n:"Bruto e de reúso",m:["Tijolos de demolição","Madeira de reúso","Concreto reciclado"]},
+ {n:"Contínuo e monolítico",m:["Microcimento","MDF laminado","Metal preto"]},
+ {n:"Palhinha e madeira",m:["Palhinha natural","Madeira freijó","Linho"]},
+ {n:"Bloco de vidro",m:["Bloco de vidro","Concreto","Aço galvanizado"]},
+ {n:"Policarbonato e metal",m:["Policarbonato alveolar","Estrutura metálica leve","Piso emborrachado"]}
+];
+
+var REF_ARQ = [
+ {n:"Modernismo brasileiro",p:"1930–1960",t:["pilotis","planta livre","brise-soleil","azulejaria"],o:"Edifícios públicos e residências modernistas das capitais brasileiras."},
+ {n:"Brutalismo paulista",p:"1950–1970",t:["concreto aparente","grandes vãos","rampas","cobertura única"],o:"Escolas, faculdades e casas de concreto de São Paulo."},
+ {n:"Escola carioca",p:"1940–1960",t:["curvas","leveza","integração com a paisagem","jardins tropicais"],o:"Conjuntos e edifícios modernos do Rio de Janeiro."},
+ {n:"Arquitetura vernacular brasileira",p:"tradição popular",t:["varandas","telhado cerâmico","taipa","sombra"],o:"Casas rurais, alpendres do sertão e palafitas amazônicas."},
+ {n:"Arquitetura colonial luso-brasileira",p:"séculos XVII–XIX",t:["pátios","beirais largos","muxarabis","cal"],o:"Centros históricos de Ouro Preto, Paraty e Salvador."},
+ {n:"Bauhaus",p:"1919–1933",t:["função","volumes puros","janelas em fita","indústria"],o:"Edifícios da escola e conjuntos habitacionais alemães do período."},
+ {n:"Estilo internacional",p:"1930–1970",t:["pele de vidro","estrutura independente","planta livre","racionalidade"],o:"Torres de escritórios e pavilhões modernos."},
+ {n:"Metabolismo japonês",p:"anos 1960",t:["módulos","cápsulas","crescimento","megaestrutura"],o:"Projetos de cidades flutuantes e torres de cápsulas."},
+ {n:"Regionalismo crítico",p:"anos 1980–",t:["lugar","clima","material local","tectônica"],o:"Arquiteturas modernas que respondem ao clima e à cultura de cada lugar."},
+ {n:"Brutalismo britânico",p:"1950–1975",t:["concreto bruto","habitação coletiva","ruas elevadas","honestidade"],o:"Conjuntos habitacionais e centros culturais britânicos."},
+ {n:"Desconstrutivismo",p:"anos 1980–90",t:["fragmentação","ângulos","tensão","ruptura"],o:"Museus e pavilhões de formas fragmentadas."},
+ {n:"High-tech",p:"anos 1970–90",t:["estrutura exposta","tubulações aparentes","aço","flexibilidade"],o:"Centros culturais e sedes corporativas com instalações à vista."},
+ {n:"Pós-modernismo",p:"anos 1970–90",t:["ironia","cor","referências históricas","ornamento"],o:"Edifícios que misturam colunas clássicas e cores pop."},
+ {n:"Minimalismo",p:"anos 1990–",t:["essencial","luz","materiais puros","silêncio"],o:"Casas e capelas de poucos materiais e luz controlada."},
+ {n:"Arquitetura bioclimática tropical",p:"contemporânea",t:["sombra","ventilação","proteção solar","varandas"],o:"Edifícios em clima quente que dispensam ar-condicionado."},
+ {n:"Design biofílico",p:"contemporâneo",t:["natureza dentro","luz natural","vegetação","materiais naturais"],o:"Escritórios, escolas e hospitais com jardins integrados."},
+ {n:"Arquitetura de terra contemporânea",p:"contemporânea",t:["terra crua","inércia térmica","mão de obra local","textura"],o:"Escolas e centros comunitários de terra na África, na Ásia e na América Latina."},
+ {n:"Arquitetura nórdica",p:"século XX–",t:["madeira","luz difusa","aconchego","artesanato"],o:"Bibliotecas, igrejas e casas de madeira dos países nórdicos."},
+ {n:"Art Déco",p:"1920–1940",t:["geometria","simetria","escalonamento","ornamento"],o:"Edifícios e cinemas Art Déco das cidades brasileiras."},
+ {n:"Art Nouveau",p:"1890–1910",t:["linhas orgânicas","ferro","vitrais","natureza"],o:"Estações, casas e entradas de metrô de ferro trabalhado."},
+ {n:"Arquitetura islâmica",p:"séculos VIII–XVII",t:["pátios","geometria","muxarabis","água"],o:"Palácios, mesquitas e pátios com fontes da Andaluzia e do Oriente Médio."},
+ {n:"Arquitetura japonesa tradicional",p:"séculos XVII–XIX",t:["madeira","engawa","shoji","jardim"],o:"Casas de chá, templos e vilas tradicionais."},
+ {n:"Parametricismo",p:"anos 2000–",t:["formas fluidas","algoritmos","fabricação digital","continuidade"],o:"Pavilhões experimentais e centros culturais de formas fluidas."},
+ {n:"Arquitetura industrial do século XIX",p:"1850–1920",t:["tijolo","ferro fundido","sheds","grandes vãos"],o:"Fábricas, mercados e estações ferroviárias antigas."},
+ {n:"Arquitetura radical dos anos 60",p:"anos 1960–70",t:["infláveis","utopia","mobilidade","pop"],o:"Projetos de cidades móveis e estruturas infláveis experimentais."},
+ {n:"Arquitetura pré-fabricada e modular",p:"século XX–",t:["módulos","montagem a seco","repetição","precisão"],o:"Casas e escolas pré-fabricadas de diferentes épocas."},
+ {n:"Autoconstrução brasileira",p:"contemporânea",t:["lajes","cores","crescimento","inventividade"],o:"Bairros autoconstruídos e suas soluções de ventilação, laje e expansão. Estude com respeito a quem constrói."},
+ {n:"Paisagismo modernista brasileiro",p:"1940–1990",t:["plantas nativas","pisos sinuosos","manchas de cor","escala"],o:"Calçadões, parques e jardins tropicais modernistas."}
+];
+
+var SUSTENTAVEL = ["Captação e reúso de água de chuva","Painéis fotovoltaicos para ao menos 30% do consumo","Ventilação cruzada em todos os ambientes de permanência","Telhado verde ou cobertura ajardinada","Proteção solar dimensionada pela carta solar","Materiais produzidos a até 300 km da obra","Madeira com certificação de origem (FSC)","Luz natural em 80% das áreas de uso","Aquecimento solar de água","Pisos permeáveis em metade da área livre","Reaproveitamento de estruturas e materiais de demolição","Jardins de chuva e biovaletas","Espécies nativas no paisagismo","Construção a seco para reduzir resíduos de obra","Compostagem e gestão de resíduos no uso","Desmontagem planejada: peças que podem ser reaproveitadas"];
+
+var RESTRICOES_ARQ = ["Use um único material na fachada.","Nenhuma janela voltada para oeste sem proteção solar.","A estrutura precisa ficar aparente.","Projete sobre uma malha modular de 1,25 m.","Mantenha ao menos 40% do terreno permeável.","O acesso principal não pode ser pela frente do terreno.","Toda a circulação vertical deve ficar do lado de fora.","No máximo dois pavimentos.","Pé-direito duplo em pelo menos um ambiente coletivo.","Nenhum ambiente de permanência prolongada pode depender de ar-condicionado.","O cobogó deve ser o elemento principal da fachada.","A água da chuva deve ser conduzida de forma visível.","Todo o projeto precisa ser desmontável.","Um pátio interno deve organizar o projeto.","A luz zenital deve ser protagonista.","Reaproveite pelo menos um elemento existente no terreno."];
+
+var ENT_ARQ_BASE = ["Programa de necessidades validado e quadro de áreas","Implantação com estudo de insolação e ventos","Plantas baixas humanizadas (1:100 ou 1:50)","Dois cortes e as fachadas principais","Imagens 3D ou maquete dos espaços-chave","Memorial descritivo de materiais e sistema construtivo"];
+
+/* Espaço da marca: usado no cartucho integrado, a partir do segmento do produto sorteado. */
+var INT_TIPO = {
+ alimento:{a:"com",n:"Loja e salão da marca",u:"40 clientes por vez e 8 funcionários",s:["lote","existente"],cl:["priv"],d:"Ponto de venda com produção à vista, onde o cliente prova e compra.",p:"Salão e balcão:60;Produção à vista:25;Cozinha de apoio:15;Estoque:10;Sanitários PCD (2):8;Vestiário:8;DML:2;Área externa:20"},
+ bebida:{a:"com",n:"Bar de degustação da marca",u:"60 clientes e 6 funcionários",s:["lote","existente","rural"],cl:["priv"],d:"Espaço de degustação ligado à produção, com loja e eventos.",p:"Salão de degustação:80;Balcão de serviço:15;Produção ou adega à vista:40;Loja:15;Estoque refrigerado:20;Sanitários:16;Doca:15"},
+ beleza:{a:"com",n:"Loja conceito com sala de serviços",u:"15 clientes e 4 funcionários",s:["lote","existente"],cl:["priv"],d:"Loja em que o cliente testa os produtos e recebe atendimento.",p:"Área de experimentação:30;Exposição:35;Salas de atendimento (2):20;Caixa:5;Estoque:10;Sanitário PCD:4;Copa:5"},
+ moda:{a:"com",n:"Loja principal (flagship)",u:"30 clientes e 6 vendedores",s:["lote","existente"],cl:["priv"],d:"Loja principal que traduz a marca em espaço, com vitrine forte e provadores especiais.",p:"Área de vendas:110;Provadores:15;Vitrine:10;Caixa e embalagem:8;Estoque:35;Copa e vestiário:10;Sanitário:4"},
+ tech:{a:"corp",n:"Sede e espaço de experiência",u:"30 funcionários e visitantes",s:["lote","existente"],cl:["priv"],d:"Escritório com uma área aberta ao público para demonstrar o produto.",p:"Área de experiência:60;Estações de trabalho:120;Salas de reunião (3):45;Estúdio de conteúdo:20;Copa:25;Sanitários:20"},
+ servico:{a:"com",n:"Espaço de atendimento da marca",u:"equipe de 6 pessoas e clientes",s:["lote","existente"],cl:["priv"],d:"Espaço onde o serviço acontece, com recepção, salas de atendimento e apoio.",p:"Recepção e espera:30;Salas de atendimento (4):60;Sala coletiva:45;Copa:8;Sanitários:12;Administração:10;Depósito:6"},
+ cultura:{a:"cult",n:"Espaço cultural da marca",u:"120 pessoas em eventos",s:["lote","existente","patrimonio"],cl:["priv","com"],d:"Lugar de encontro com programação, loja e café.",p:"Salão de eventos:120;Loja:30;Café:35;Sala de oficinas:40;Camarim e apoio:15;Sanitários:20;Administração:12"},
+ casa:{a:"com",n:"Showroom e ateliê da marca",u:"20 visitantes e 5 artesãos",s:["lote","existente"],cl:["priv"],d:"Showroom com o ateliê à vista, para o cliente ver o produto sendo feito.",p:"Showroom:90;Ateliê de produção:60;Atendimento:15;Depósito:30;Sanitários:8;Copa:6"},
+ pet:{a:"saude",n:"Loja e clínica pet da marca",u:"4 profissionais e 40 animais por dia",s:["lote","existente"],cl:["priv"],d:"Loja com atendimento veterinário leve e área de convivência para os animais.",p:"Loja:50;Consultório:12;Banho e tosa:20;Área de convivência pet:30;Estoque:15;Sanitários:8"},
+ infantil:{a:"com",n:"Loja-brinquedoteca",u:"20 crianças e acompanhantes",s:["lote","existente"],cl:["priv"],d:"Loja em que as crianças brincam com os produtos antes da compra.",p:"Brinquedoteca:45;Exposição e vendas:60;Caixa:5;Estoque:20;Fraldário:6;Sanitário família:6"}
+};
+
 /* Dentro de um artefato do Claude a página roda num quadro que não abre a impressão. */
 var FRAMED=(function(){try{return window.self!==window.top}catch(e){return true}})();
 
@@ -606,20 +884,39 @@ var CATS = [
  {k:"referencia",n:"Referência",list:REFERENCIAS},
  {k:"tipografia",n:"Tipografia",list:FONTS}
 ];
+var ACATS = [
+ {k:"programa",n:"Programa",list:TIPOLOGIAS},
+ {k:"terreno",n:"Terreno",list:TERRENOS},
+ {k:"cliente",n:"Cliente",list:CLIENTES},
+ {k:"sistema",n:"Sistema construtivo",list:SISTEMAS},
+ {k:"material",n:"Materialidade",list:MATERIALIDADES},
+ {k:"refarq",n:"Referência",list:REF_ARQ}
+];
 var EXTRA = [PUBLICOS,ARQUETIPOS,RESTRICOES];
-var st = [];               /* 0-5 módulos, 6 público, 7 arquétipo, 8 restrição, 9 semente */
-var locks = [false,false,false,false,false,false];
-var cart = "full";         /* full = 6 módulos · exp = produto, nome, paleta */
+/* st (marca): 0-5 módulos, 6 público, 7 arquétipo, 8 restrição, 9 semente, 10 fonte de texto
+   sa (arquitetura): 0-5 módulos, 6 cidade, 7 orientação, 8 porte, 9 restrição, 10 semente, 11 paleta */
+var st = [], sa = [];
+var locks = {m:[false,false,false,false,false,false],a:[false,false,false,false,false,false]};
+var cart = "full";         /* full = marca · exp = marca expresso · arq = arquitetura · int = marca + arquitetura */
 var view = "sorteio";
-var DB = {used:[[],[],[],[],[],[]],archive:[],count:0,remove:false};
+var DB = {used:[[],[],[],[],[],[]],usedA:[[],[],[],[],[],[]],archive:[],count:0,remove:false};
 var KEY = "ferrabisk-sorteio-v2";
-try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&saved.used&&saved.used.length===6)DB=saved}catch(e){}
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&saved.used&&saved.used.length===6){DB=saved;if(!DB.usedA)DB.usedA=[[],[],[],[],[],[]]}}catch(e){}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
-function active(){return cart==="exp"?[0,1,2]:[0,1,2,3,4,5]}
+function hasM(){return cart!=="arq"}
+function hasA(){return cart==="arq"||cart==="int"}
+function isInt(){return cart==="int"}
+function mods(){
+  var m=["m0","m1","m2","m3","m4","m5"],a=["a0","a1","a2","a3","a4","a5"];
+  return cart==="exp"?m.slice(0,3):cart==="arq"?a:cart==="int"?m.concat(a):m;
+}
+function linked(k){return isInt()&&k==="a0"}
 
 function rnd(n){return Math.floor(Math.random()*n)}
 function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+/* marca */
 function size(i){return CATS[i].size||CATS[i].list.length}
 function isUsed(i,v){return DB.used[i].indexOf(v)>=0}
 function pool(i){
@@ -640,14 +937,75 @@ function freshState(){
   EXTRA.forEach(function(l){s.push(rnd(l.length))});
   s.push(rnd(46655)+1);s.push(pickBody(s[5],s[9]));return s;
 }
-function encode(){return st.map(function(v){return v.toString(36)}).join("-")+(cart==="exp"?"-x":"")}
+
+/* arquitetura */
+function tipo(){return isInt()?INT_TIPO[PRODUTOS[st[0]].c]:TIPOLOGIAS[sa[0]]}
+function okTer(t,ter){return t.s.indexOf(ter.k)>=0}
+function okCli(t,c){return t.cl.indexOf(c.t)>=0}
+function isUsedA(i,v){return DB.usedA[i].indexOf(v)>=0}
+function poolA(i,ignoreUsed){
+  var L=ACATS[i].list,out=[],t=tipo();
+  for(var v=0;v<L.length;v++){
+    if(!ignoreUsed&&DB.remove&&isUsedA(i,v))continue;
+    if(i===0){if(locks.a[1]&&!okTer(L[v],TERRENOS[sa[1]]))continue;if(locks.a[2]&&!okCli(L[v],CLIENTES[sa[2]]))continue}
+    if(i===1&&!okTer(t,L[v]))continue;
+    if(i===2&&!okCli(t,L[v]))continue;
+    out.push(v);
+  }
+  return out;
+}
+function builtEst(){
+  var t=tipo(),f=PORTES[sa[8]||1].f,u=t.p.split(";").reduce(function(s,x){return s+(+x.split(":")[1])},0)*f;
+  return t.o?u:u*1.25;
+}
+function fits(ter,b){
+  var site=ter.area||ter.w*ter.l;
+  if(ter.k==="lote"||ter.k==="rural")return b<=site*2.5;
+  if(ter.k==="existente"||ter.k==="patrimonio")return b<=site*(ter.pav||1)*1.05&&b>=site*(ter.pav||1)*.3;
+  return b<=site;
+}
+function drawA(i,cur){
+  var p=poolA(i);
+  /* terreno: na maior parte das vezes, prefere os que comportam o programa */
+  if(i===1&&p.length&&Math.random()<.85){var b=builtEst(),q=p.filter(function(v){return fits(TERRENOS[v],b)});if(q.length)p=q}
+  if(!p.length){p=poolA(i,true);if(p.length&&DB.remove){DB.usedA[i]=[];persist();toast(ACATS[i].n+": todos os compatíveis já foram usados. A lista recomeçou.")}}
+  if(!p.length)return cur<0?0:cur;
+  if(p.length>1)p=p.filter(function(v){return v!==cur});
+  return p[rnd(p.length)];
+}
+function fixA(){
+  var ch=[],t=tipo();
+  if(!okTer(t,TERRENOS[sa[1]])){sa[1]=drawA(1,-1);ch.push("a1")}
+  if(!okCli(t,CLIENTES[sa[2]])){sa[2]=drawA(2,-1);ch.push("a2")}
+  return ch;
+}
+function freshA(){
+  sa=[0,0,0,0,0,0,0,0,0,0,0,0];
+  var keep=cart;if(cart==="int")cart="arq";
+  for(var i=0;i<6;i++)sa[i]=drawA(i,-1);
+  cart=keep;
+  sa[6]=rnd(CIDADES.length);sa[7]=rnd(8);sa[8]=rnd(PORTES.length);sa[9]=rnd(RESTRICOES_ARQ.length);sa[10]=rnd(46655)+1;sa[11]=rnd(PSPACE);
+}
+
+/* link da combinação */
+function b36(v){return v.toString(36)}
+function encode(){
+  var m=st.map(b36).join("-"),a=sa.map(b36).join("-");
+  return cart==="arq"?"a-"+a:cart==="int"?"i-"+m+"-"+a:m+(cart==="exp"?"-x":"");
+}
+var LENS_M=function(){return CATS.map(function(c,i){return size(i)}).concat(EXTRA.map(function(l){return l.length}),[46656,FONTS.length])};
+var LENS_A=function(){return ACATS.map(function(c){return c.list.length}).concat([CIDADES.length,8,PORTES.length,RESTRICOES_ARQ.length,46656,PSPACE])};
+function parseArr(p,lens){
+  if(p.length!==lens.length)return null;
+  var out=[];for(var i=0;i<p.length;i++){var v=parseInt(p[i],36);if(isNaN(v)||v<0||v>=lens[i])return null;out.push(v)}
+  return out;
+}
 function decode(h){
-  var p=h.replace(/^#/,"").split("-"),c="full";
-  if(p[p.length-1]==="x"){c="exp";p.pop()}
-  if(p.length!==11)return null;
-  var lens=CATS.map(function(c,i){return size(i)}).concat(EXTRA.map(function(l){return l.length}),[46656,FONTS.length]);
-  var out=[];for(var i=0;i<11;i++){var v=parseInt(p[i],36);if(isNaN(v)||v<0||v>=lens[i])return null;out.push(v)}
-  return {st:out,cart:c};
+  var p=h.replace(/^#/,"").split("-");
+  if(p[0]==="a"&&p.length===13){var a=parseArr(p.slice(1),LENS_A());return a?{cart:"arq",sa:a}:null}
+  if(p[0]==="i"&&p.length===24){var m=parseArr(p.slice(1,12),LENS_M()),a2=parseArr(p.slice(12),LENS_A());return m&&a2?{cart:"int",st:m,sa:a2}:null}
+  var c="full";if(p[p.length-1]==="x"){c="exp";p=p.slice(0,-1)}
+  var s=parseArr(p,LENS_M());return s?{cart:c,st:s}:null;
 }
 function saveHash(){try{history.replaceState(null,"","#"+encode())}catch(e){}}
 
@@ -656,7 +1014,10 @@ function cur(s){s=s||st;return{p:PRODUTOS[s[0]],n:NOMES[s[1]],c:genPalette(s[2])
 function initials(n){var w=n.replace(/[^A-Za-zÀ-ú0-9 ]/g," ").split(/\s+/).filter(Boolean);return(w.length>1?w[0][0]+w[w.length-1][0]:n.slice(0,2)).toUpperCase()}
 function deliverables(d){var r=rng(d.s),l=(ENTREGAVEIS[d.p.c]||[]).slice(),out=[];while(out.length<3&&l.length)out.push(l.splice(Math.floor(r()*l.length),1)[0]);return ENTREGAVEIS.base.concat(out)}
 function pad3(n){return String(n).padStart(3,"0")}
-function fmt(n){return n.toLocaleString("pt-BR")}
+function fmt(n){return Math.round(n).toLocaleString("pt-BR")}
+function num(n,d){return n.toLocaleString("pt-BR",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+function brl(n){return "R$ "+fmt(n)}
+function brlShort(n){return n>=1e6?"R$ "+num(n/1e6,1)+" mi":"R$ "+fmt(n/1e3)+" mil"}
 function ratio(a,b){var A=lum(a),B=lum(b);return (Math.max(A,B)+.05)/(Math.min(A,B)+.05)}
 function onColor(h){return lum(h)>.36?"#1f1b18":"#fbf8f3"}
 function sat(h){var n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return Math.max(r,g,b)-Math.min(r,g,b)}
@@ -668,20 +1029,45 @@ function roles(pal){
 }
 function grade(r){return r>=7?"AAA":r>=4.5?"AA":r>=3?"AA grande":"baixo"}
 
+/* briefing de arquitetura calculado a partir do estado */
+function curA(){
+  var t=tipo(),A=AREAS[t.a],ter=TERRENOS[sa[1]],cli=CLIENTES[sa[2]],porte=PORTES[sa[8]],r=rng(sa[10]*13+sa[0]);
+  var prog=t.p.split(";").map(function(x){var q=x.split(":"),m=+q[1]*porte.f;return{n:q[0],m:m<20?Math.round(m*2)/2:Math.round(m)}});
+  var util=prog.reduce(function(s,x){return s+x.m},0),built=t.o?util:Math.round(util*1.25);
+  var site=ter.area||ter.w*ter.l,exist=site*(ter.pav||1);
+  var TO=.5+Math.floor(r()*5)*.05,CA=[1,1.5,2,2.5,3][Math.floor(r()*5)],rec=[3,4,5][Math.floor(r()*3)];
+  var pad=PADROES[cli.p],cm2=Math.round(pad.v*A.cost/10)*10,total=built*cm2;
+  var sem=Math.round(4+Math.sqrt(built)/2.2),obra=t.a==="efe"?Math.ceil(built/40)+2+" dias de montagem":Math.min(30,Math.max(1,Math.round(2+built/150)))+" meses de obra";
+  var su=SUSTENTAVEL.slice(),sust=[];for(var i=0;i<2;i++)sust.push(su.splice(Math.floor(r()*su.length),1)[0]);
+  var ent=t.o?[ENT_ARQ_BASE[0],ENT_ARQ_BASE[1],"Planta geral de implantação (1:200 ou 1:100)","Cortes e elevações dos elementos principais",ENT_ARQ_BASE[4],ENT_ARQ_BASE[5]]:ENT_ARQ_BASE.slice();
+  var norm=["NBR 9050 (acessibilidade)","Código de obras, plano diretor e lei de uso do solo do município"].concat(t.o?[]:["Normas de segurança contra incêndio do Corpo de Bombeiros do estado"]).concat(A.norm);
+  return {t:t,A:A,ter:ter,cli:cli,sis:SISTEMAS[sa[3]],mat:MATERIALIDADES[sa[4]],ref:REF_ARQ[sa[5]],city:CIDADES[sa[6]],ori:ORIENT[sa[7]],porte:porte,rest:RESTRICOES_ARQ[sa[9]],
+    pal:isInt()?genPalette(st[2]):genPalette(sa[11]),prog:prog,util:util,built:built,site:site,exist:exist,TO:TO,CA:CA,rec:rec,pad:pad,cm2:cm2,total:total,sem:sem,obra:obra,sust:sust,ent:ent.concat(A.ent),norm:norm};
+}
+function dims(ter){return (ter.area?fmt(ter.area)+" m²":num(ter.w,ter.w%1?1:0)+" × "+fmt(ter.l)+" m · "+fmt(ter.w*ter.l)+" m²")}
+
 var IC={
  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
  open:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
- spin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>'
+ spin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>',
+ link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>'
 };
 
 /* ───────── TELAS DOS MÓDULOS ───────── */
-function screenTop(i){
-  var tot=size(i),left=tot-DB.used[i].length;
-  var lbl=i===2?"Paleta":i===3?"Padrão":i===5?"Fonte":"Resultado";
-  return '<div class="scr-top"><span>'+lbl+'</span><span>'+(i===2?'Cores ∞':'Restam '+fmt(left)+'/'+fmt(tot))+'</span></div>';
+function modName(k){return k[0]==="m"?CATS[+k[1]].n:ACATS[+k[1]].n}
+function screenTop(k){
+  var i=+k[1];
+  if(k[0]==="m"){
+    var tot=size(i),left=tot-DB.used[i].length,lbl=i===2?"Paleta":i===3?"Padrão":i===5?"Fonte":"Resultado";
+    return '<div class="scr-top"><span>'+lbl+'</span><span>'+(i===2?'Cores ∞':'Restam '+fmt(left)+'/'+fmt(tot))+'</span></div>';
+  }
+  var lblA=["Programa","Contexto","Contratante","Estrutura","Materiais","Movimento"][i];
+  var right=linked(k)?"Vinculado ao produto":i===4?"Cores ∞":(i===1||i===2?"Compatíveis ":"Restam ")+fmt(poolA(i).length)+"/"+fmt(ACATS[i].list.length);
+  return '<div class="scr-top"><span>'+lblA+'</span><span>'+right+'</span></div>';
 }
-function screenMid(i,d){
-  switch(i){
+function screenMid(k,d,x){
+  var i=+k[1];
+  if(k[0]==="m")switch(i){
   case 0:return '<div class="amb">'+esc(d.p.n)+'</div>';
   case 1:return '<div class="amb xl">'+esc(d.n)+'</div><div class="amb-sub">'+esc(initials(d.n))+' · '+d.n.replace(/\s/g,"").length+' letras</div>';
   case 2:return '<div class="pal">'+d.c.c.map(function(h){return '<span style="background:'+h+'"></span>'}).join("")+'</div><div class="amb" style="font-size:14px">'+esc(d.c.n)+'</div>';
@@ -689,41 +1075,58 @@ function screenMid(i,d){
   case 4:return '<div class="amb">'+esc(d.r.n)+'</div><div class="amb-sub">'+esc(d.r.p)+'</div>';
   case 5:return '<div class="amb xl" style="font-family:'+esc(fontStack(d.t.d))+';font-weight:'+d.t.dw+';font-size:30px">'+esc(d.n)+'</div><div class="amb-sub">'+esc(d.t.d)+' + '+esc(d.t.b)+'</div>';
   }
+  switch(i){
+  case 0:return '<div class="amb-sub">'+esc(x.A.n)+'</div><div class="amb">'+esc(x.t.n)+'</div><div class="amb-sub">≈ '+fmt(x.built)+' m² · porte '+esc(x.porte.n.toLowerCase())+'</div>';
+  case 1:return '<div class="amb">'+esc(x.ter.n)+'</div><div class="amb-sub">'+esc(dims(x.ter))+'<br>'+esc(x.city.n)+' · ZB'+x.city.z+' · frente '+esc(x.ori)+'</div>';
+  case 2:return '<div class="amb">'+esc(x.cli.n)+'</div><div class="amb-sub">Padrão '+esc(x.pad.n.toLowerCase())+' · '+esc(brlShort(x.total))+'</div>';
+  case 3:return '<div class="amb">'+esc(x.sis.n)+'</div><div class="amb-sub">'+esc(x.sis.v)+'</div>';
+  case 4:return '<div class="pal" style="height:46px">'+x.pal.c.map(function(h){return '<span style="background:'+h+'"></span>'}).join("")+'</div><div class="amb" style="font-size:14px">'+esc(x.mat.n)+'</div><div class="amb-sub">'+esc(x.mat.m.join(" · "))+'</div>';
+  case 5:return '<div class="amb">'+esc(x.ref.n)+'</div><div class="amb-sub">'+esc(x.ref.p)+'</div>';
+  }
 }
-function screenBot(i){
-  return '<div class="scr-bot"><span'+(isUsed(i,st[i])?' class="used">● Já usado em briefing':'>● Inédito')+'</span><span></span></div>';
+function screenBot(k){
+  var i=+k[1],u=k[0]==="m"?isUsed(i,st[i]):(!linked(k)&&isUsedA(i,sa[i]));
+  return '<div class="scr-bot"><span'+(u?' class="used">● Já usado em briefing':'>● Inédito')+'</span><span></span></div>';
 }
 function renderMods(){
-  var d=cur(),h="";
-  active().forEach(function(i){
-    var c=CATS[i];
-    h+='<div class="mod'+(locks[i]?' locked':'')+'" id="mod-'+i+'">'+
-      '<div class="mod-h mono"><span>0'+(i+1)+' · '+c.n+'</span><span class="trava">Trava <i class="led"></i></span></div>'+
-      '<div class="scr" id="scr-'+i+'">'+screenTop(i)+'<div class="scr-mid">'+screenMid(i,d)+'</div>'+screenBot(i)+'</div>'+
-      '<div class="keys"><button type="button" class="key" data-lock="'+i+'" aria-pressed="'+locks[i]+'">'+(locks[i]?IC.lock+'Travado':IC.open+'Travar')+'</button>'+
-      '<button type="button" class="key" data-roll="'+i+'">'+IC.spin+'Girar</button></div></div>';
+  var d=hasM()?cur():null,x=hasA()?curA():null,h="";
+  mods().forEach(function(k){
+    var i=+k[1],L=locks[k[0]][i],lk=linked(k),num=(isInt()?(k[0]==="m"?"A":"B"):"")+"0"+(i+1);
+    if(isInt()&&i===0)h+='<div class="grp mono">'+(k[0]==="m"?"Parte A · Marca":"Parte B · Arquitetura")+'</div>';
+    h+='<div class="mod'+(L?' locked':'')+'" id="mod-'+k+'">'+
+      '<div class="mod-h mono"><span>'+num+' · '+modName(k)+'</span><span class="trava">'+(lk?'Vínculo':'Trava')+' <i class="led'+(lk?' on':'')+'"></i></span></div>'+
+      '<div class="scr" id="scr-'+k+'">'+screenTop(k)+'<div class="scr-mid">'+screenMid(k,d,x)+'</div>'+screenBot(k)+'</div>'+
+      '<div class="keys">'+(lk?'<button type="button" class="key" disabled>'+IC.link+'Vinculado</button><button type="button" class="key" disabled>'+IC.spin+'Girar</button>':
+      '<button type="button" class="key" data-lock="'+k+'" aria-pressed="'+L+'">'+(L?IC.lock+'Travado':IC.open+'Travar')+'</button>'+
+      '<button type="button" class="key" data-roll="'+k+'">'+IC.spin+'Girar</button>')+'</div></div>';
   });
   var m=document.getElementById("mods");m.innerHTML=h;m.classList.toggle("exp",cart==="exp");
   drawModCanvas();
 }
 function drawModCanvas(){
+  if(!hasM())return;
   var d=cur(),f=d.t.dw+" "+fontStack(d.t.d).replace("var(--f-display)","Archivo, sans-serif");
-  document.querySelectorAll("canvas[data-k]").forEach(function(cv){drawPattern(cv,d.g.k,d.c.c,d.s,initials(d.n).charAt(0),f)});
+  document.querySelectorAll("#mods canvas[data-k]").forEach(function(cv){drawPattern(cv,d.g.k,d.c.c,d.s,initials(d.n).charAt(0),f)});
 }
 function combos(){
-  var a=active(),lens=a.map(function(i){var p=pool(i);return p?fmt(p.length):"∞"});
+  var lens=mods().map(function(k){var i=+k[1];if(linked(k))return "1";if(k[0]==="m"){var p=pool(i);return p?fmt(p.length):"∞"}return i===4?"∞":fmt(poolA(i).length)});
   document.getElementById("lcd-combos").textContent=lens.join("×")+" = combinações infinitas";
 }
 function lcd(msg){document.getElementById("lcd-msg").textContent=msg}
 
 /* ───────── ARQUIVO ───────── */
+var CART_LBL={full:"marca",exp:"marca expresso",arq:"arquitetura",int:"marca + arquitetura"};
 function renderArch(){
   document.getElementById("arch-n").textContent=DB.archive.length;
   var a=document.getElementById("arch");
   if(!DB.archive.length){a.innerHTML='<h2>Arquivo de briefings impressos</h2><p class="empty">Nenhum briefing impresso ainda. Sorteie e aperte Imprimir briefing.</p>';return}
   a.innerHTML='<h2>Arquivo de briefings impressos · '+DB.archive.length+'</h2><div class="arch-list">'+DB.archive.slice().reverse().map(function(e){
-    var dd=decode(e.code);if(!dd)return "";var d=cur(dd.st);
-    return '<div class="arch-row"><span class="no">Nº '+pad3(e.n)+'</span><div style="min-width:0"><b>'+esc(d.n)+'</b><small>'+esc(d.p.n)+' · '+esc(e.date)+(dd.cart==="exp"?' · expresso':'')+'</small><div class="sw5">'+d.c.c.map(function(c){return '<i style="background:'+c+'"></i>'}).join("")+'</div></div>'+
+    var dd=decode(e.code);if(!dd)return "";
+    var title,sub,pal;
+    if(dd.st){var d=cur(dd.st);title=d.n;sub=d.p.n;pal=d.c.c}
+    if(dd.sa){var T=dd.cart==="int"?INT_TIPO[PRODUTOS[dd.st[0]].c]:TIPOLOGIAS[dd.sa[0]];
+      if(dd.cart==="arq"){title=T.n;sub=TERRENOS[dd.sa[1]].n+" · "+CIDADES[dd.sa[6]].n;pal=genPalette(dd.sa[11]).c}else sub+=" · "+T.n}
+    return '<div class="arch-row"><span class="no">Nº '+pad3(e.n)+'</span><div style="min-width:0"><b>'+esc(title)+'</b><small>'+esc(sub)+' · '+esc(e.date)+' · '+CART_LBL[dd.cart]+'</small><div class="sw5">'+pal.map(function(c){return '<i style="background:'+c+'"></i>'}).join("")+'</div></div>'+
       '<div class="acts"><button type="button" class="mini" data-open="'+e.n+'">Abrir</button><button type="button" class="mini" data-del="'+e.n+'" aria-label="Apagar do arquivo">✕</button></div></div>';
   }).join("")+'</div>';
 }
@@ -738,82 +1141,180 @@ function setView(v){
 
 /* ───────── RECIBO ───────── */
 var printedNo=null,printedDate=null;
-function renderReceipt(no,date){
-  var d=cur(),full=cart==="full",R=roles(d.c.c);
-  var fd=fontStack(d.t.d),fb="\""+d.t.b+"\", var(--f-body)";
+var APLIC_GRAF=["um painel de revestimento cerâmico","o desenho do cobogó da fachada","uma serigrafia nos vidros","o desenho do piso","o recorte dos brises","um painel de marcenaria perfurada"];
+function swatches(pal){
+  return '<div class="r-sw">'+pal.c.map(function(c){return '<div style="background:'+c+';color:'+onColor(c)+'" data-hex="'+c+'" title="Copiar '+c+'">'+c+'</div>'}).join("")+'</div>'+
+    '<div class="r-roles">'+(pal.r||PAPEIS).map(function(r){return '<span>'+esc(r)+'</span>'}).join("")+'</div>';
+}
+function receiptMarca(d,full,pre){
+  var R=roles(d.c.c),fd=fontStack(d.t.d),fb="\""+d.t.b+"\", var(--f-body)";
   var nameStyle=full?'font-family:'+esc(fd)+';font-weight:'+d.t.dw:'font-family:var(--f-display);font-weight:800';
   var h='';
-  h+='<header class="r-head"><div class="t">FERRABISK ESTÚDIO<i></i></div><div class="m">Briefing Nº '+pad3(no)+'<br>'+esc(date)+'<br>'+(full?'Cartucho MRC':'Cartucho EXP')+'</div></header>';
-  h+='<section class="r-sec"><p class="r-k"><b>01</b> — Produto</p><p class="r-v">'+esc(d.p.n)+'</p><p class="r-p">'+esc(d.p.d)+'</p></section>';
-  h+='<section class="r-sec"><p class="r-k"><b>02</b> — Nome</p><h2 class="r-name" style="'+nameStyle+'">'+esc(d.n)+'</h2></section>';
-  h+='<section class="r-sec"><p class="r-k"><b>03</b> — Paleta · '+esc(d.c.n)+'</p><div class="r-sw">'+d.c.c.map(function(c){return '<div style="background:'+c+';color:'+onColor(c)+'" data-hex="'+c+'" title="Copiar '+c+'">'+c+'</div>'}).join("")+'</div>'+
-     '<div class="r-roles">'+(d.c.r||PAPEIS).map(function(r){return '<span>'+esc(r)+'</span>'}).join("")+'</div><p class="r-cap">Esquema '+esc(d.c.esquema.toLowerCase())+' · perfil '+esc(d.c.perfil)+' · matiz base '+d.c.hue+'° ('+esc(hueName(d.c.hue))+')</p></section>';
+  h+='<section class="r-sec"><p class="r-k"><b>'+pre+'01</b> — Produto</p><p class="r-v">'+esc(d.p.n)+'</p><p class="r-p">'+esc(d.p.d)+'</p></section>';
+  h+='<section class="r-sec"><p class="r-k"><b>'+pre+'02</b> — Nome</p><h2 class="r-name" style="'+nameStyle+'">'+esc(d.n)+'</h2></section>';
+  h+='<section class="r-sec"><p class="r-k"><b>'+pre+'03</b> — Paleta · '+esc(d.c.n)+'</p>'+swatches(d.c)+'<p class="r-cap">Esquema '+esc(d.c.esquema.toLowerCase())+' · perfil '+esc(d.c.perfil)+' · matiz base '+d.c.hue+'° ('+esc(hueName(d.c.hue))+')</p></section>';
   h+='<section class="r-sec"><p class="r-k">Contraste &amp; uso da paleta</p><div class="mock" style="background:'+R.base+'">'+
      '<div class="mock-bar" style="background:'+R.text+';color:'+R.base+'"><span style="font-family:var(--f-display);font-size:15px;font-weight:800;letter-spacing:0">'+esc(d.n)+'</span><span>MENU · SOBRE</span></div>'+
      '<div class="mock-body" style="color:'+R.text+';border-color:'+R.text+'"><div><div class="aa" style="font-family:'+esc(fd)+'">Aa</div><small style="font-family:'+esc(fb)+'">'+esc(d.p.n)+'</small></div><span class="mock-btn" style="background:'+R.accent+';color:'+onColor(R.accent)+'">COMPRAR</span></div></div>'+
      '<p class="r-cap">60% base '+R.base+' · 30% texto '+R.text+' · 10% destaque '+R.accent+'</p>'+
-     '<div class="ctr">'+[[R.text,R.base],[R.base,R.text],[onColor(R.accent),R.accent]].map(function(p){var r=ratio(p[0],p[1]);return '<div style="background:'+p[1]+';color:'+p[0]+'"><b>Aa</b><small>'+r.toFixed(1)+':1<br>'+grade(r)+'</small></div>'}).join("")+'</div></section>';
+     '<div class="ctr">'+[[R.text,R.base],[R.base,R.text],[onColor(R.accent),R.accent]].map(function(p){var r=ratio(p[0],p[1]);return '<div style="background:'+p[1]+';color:'+p[0]+'"><b>Aa</b><small>'+num(r,1)+':1<br>'+grade(r)+'</small></div>'}).join("")+'</div></section>';
   if(full){
-    h+='<section class="r-sec"><p class="r-k"><b>04</b> — Grafismos · '+esc(d.g.n)+'</p><canvas data-k="receipt"></canvas><p class="r-p">'+esc(d.g.d)+' <b>Desafio:</b> '+esc(d.g.x)+'</p></section>';
-    h+='<section class="r-sec"><p class="r-k"><b>05</b> — Referência</p><p class="r-v">'+esc(d.r.n)+'</p><p class="r-p">'+esc(d.r.p)+'</p><div class="chips">'+d.r.t.map(function(t){return '<span class="chip">'+esc(t)+'</span>'}).join("")+'</div><dl class="r-dl"><dt>Pesquise</dt><dd>'+esc(d.r.o)+'</dd></dl></section>';
-    h+='<section class="r-sec"><p class="r-k"><b>06</b> — Tipografia · '+esc(d.t.c)+'</p><p class="typo" style="font-family:'+esc(fd)+';font-weight:'+d.t.dw+'">'+esc(d.n)+'</p><p class="r-p" style="font-family:'+esc(fb)+'">'+esc(d.p.d)+'</p><dl class="r-dl"><dt>Títulos</dt><dd>'+esc(d.t.d)+'</dd><dt>Texto</dt><dd>'+esc(d.t.b)+'</dd><dt>Nota</dt><dd>'+esc(d.t.x)+'</dd><dt>Baixar</dt><dd><a href="https://fonts.google.com/specimen/'+encodeURIComponent(d.t.d).replace(/%20/g,"+")+'" target="_blank" rel="noopener">'+esc(d.t.d)+'</a> · <a href="https://fonts.google.com/specimen/'+encodeURIComponent(d.t.b).replace(/%20/g,"+")+'" target="_blank" rel="noopener">'+esc(d.t.b)+'</a></dd></dl></section>';
+    h+='<section class="r-sec"><p class="r-k"><b>'+pre+'04</b> — Grafismos · '+esc(d.g.n)+'</p><canvas data-k="receipt"></canvas><p class="r-p">'+esc(d.g.d)+' <b>Desafio:</b> '+esc(d.g.x)+'</p></section>';
+    h+='<section class="r-sec"><p class="r-k"><b>'+pre+'05</b> — Referência</p><p class="r-v">'+esc(d.r.n)+'</p><p class="r-p">'+esc(d.r.p)+'</p><div class="chips">'+d.r.t.map(function(t){return '<span class="chip">'+esc(t)+'</span>'}).join("")+'</div><dl class="r-dl"><dt>Pesquise</dt><dd>'+esc(d.r.o)+'</dd></dl></section>';
+    h+='<section class="r-sec"><p class="r-k"><b>'+pre+'06</b> — Tipografia · '+esc(d.t.c)+'</p><p class="typo" style="font-family:'+esc(fd)+';font-weight:'+d.t.dw+'">'+esc(d.n)+'</p><p class="r-p" style="font-family:'+esc(fb)+'">'+esc(d.p.d)+'</p><dl class="r-dl"><dt>Títulos</dt><dd>'+esc(d.t.d)+'</dd><dt>Texto</dt><dd>'+esc(d.t.b)+'</dd><dt>Nota</dt><dd>'+esc(d.t.x)+'</dd><dt>Baixar</dt><dd><a href="https://fonts.google.com/specimen/'+encodeURIComponent(d.t.d).replace(/%20/g,"+")+'" target="_blank" rel="noopener">'+esc(d.t.d)+'</a> · <a href="https://fonts.google.com/specimen/'+encodeURIComponent(d.t.b).replace(/%20/g,"+")+'" target="_blank" rel="noopener">'+esc(d.t.b)+'</a></dd></dl></section>';
   }
   h+='<section class="r-sec r-two"><div><p class="r-k">Público</p><p class="r-p">'+esc(d.a.charAt(0).toUpperCase()+d.a.slice(1))+'.</p></div><div><p class="r-k">Arquétipo</p><p class="r-p">'+esc(d.q.n)+': '+esc(d.q.t)+'.</p></div></section>';
-  h+='<section class="r-sec"><p class="r-k">Restrição criativa</p><div class="rule">'+esc(d.x)+'</div></section>';
-  h+='<section class="r-sec"><p class="r-k">Entregáveis</p><ul class="checks">'+(full?deliverables(d):["Logotipo principal","Paleta aplicada com proporções de uso"].concat(deliverables(d).slice(5,7))).map(function(e){return '<li>'+esc(e)+'</li>'}).join("")+'</ul></section>';
-  h+='<section class="r-sec"><p class="r-k">Notas (opcional)</p><div class="notes" id="notes" contenteditable="true" data-ph="Escreva ideias, palavras-chave, primeiros rascunhos…"></div></section>';
+  h+='<section class="r-sec"><p class="r-k">Restrição criativa da marca</p><div class="rule">'+esc(d.x)+'</div></section>';
+  h+='<section class="r-sec"><p class="r-k">Entregáveis da marca</p><ul class="checks">'+(full?deliverables(d):["Logotipo principal","Paleta aplicada com proporções de uso"].concat(deliverables(d).slice(5,7))).map(function(e){return '<li>'+esc(e)+'</li>'}).join("")+'</ul></section>';
+  return h;
+}
+function receiptArq(x,pre){
+  var h='',t=x.t,ter=x.ter,k=ter.k;
+  h+='<section class="r-sec"><p class="r-k"><b>'+pre+'01</b> — Área de atuação · '+esc(x.A.n)+'</p><p class="r-v">'+esc(t.n)+'</p><p class="r-p">'+esc(t.d)+'</p><dl class="r-dl"><dt>Usuários</dt><dd>'+esc(t.u.charAt(0).toUpperCase()+t.u.slice(1))+'</dd><dt>Porte</dt><dd>'+esc(x.porte.n)+(x.porte.f!==1?' (programa '+(x.porte.f>1?'ampliado':'reduzido')+' em '+Math.round(Math.abs(x.porte.f-1)*100)+'%)':'')+'</dd></dl></section>';
+  h+='<section class="r-sec"><p class="r-k">Programa de necessidades</p><div class="tbl"><table class="prog"><thead><tr><th>Ambiente</th><th>m²</th></tr></thead><tbody>'+
+     x.prog.map(function(p){return '<tr><td>'+esc(p.n)+'</td><td>'+num(p.m,p.m%1?1:0)+'</td></tr>'}).join("")+'</tbody><tfoot>'+
+     (t.o?'<tr class="tot"><td>Área total de intervenção</td><td>'+fmt(x.built)+'</td></tr>':
+     '<tr><td>Área útil</td><td>'+fmt(x.util)+'</td></tr><tr><td>Circulação e paredes (+25%)</td><td>'+fmt(x.built-x.util)+'</td></tr><tr class="tot"><td>Área construída estimada</td><td>'+fmt(x.built)+'</td></tr>')+
+     '</tfoot></table></div></section>';
+  var viab='';
+  if(k==="lote"||k==="rural"){
+    var foot=x.site*x.TO,pav=Math.max(1,Math.ceil(x.built/foot)),over=x.built>x.site*x.CA;
+    viab='<dt>Parâmetros</dt><dd>Taxa de ocupação máxima '+Math.round(x.TO*100)+'% · coeficiente de aproveitamento '+num(x.CA,1)+' · recuo frontal '+x.rec+' m</dd>'+
+      '<dt>Viabilidade</dt><dd>O programa pede cerca de '+pav+' pavimento'+(pav>1?'s':'')+'.'+(over?' <span class="warn">Passa do coeficiente de aproveitamento: reduza o programa ou estude a outorga onerosa.</span>':'')+'</dd>';
+  }else if(k==="existente"||k==="patrimonio"){
+    var oc=Math.round(x.built/x.exist*100);
+    viab='<dt>Área existente</dt><dd>'+fmt(x.exist)+' m² em '+(ter.pav||1)+' pavimento'+((ter.pav||1)>1?'s':'')+'</dd><dt>Viabilidade</dt><dd>O programa ocupa '+oc+'% da área existente.'+(oc>100?' <span class="warn">Não cabe: priorize ambientes, crie mezaninos ou um anexo.</span>':oc<45?' Sobra espaço: proponha usos extras ou áreas livres.':'')+'</dd>';
+  }else{
+    var oc2=Math.round(x.built/x.site*100);
+    viab='<dt>Viabilidade</dt><dd>A intervenção ocupa '+oc2+'% da área disponível.'+(oc2>100?' <span class="warn">Não cabe: reduza ou distribua o programa.</span>':'')+'</dd>';
+  }
+  h+='<section class="r-sec"><p class="r-k"><b>'+pre+'02</b> — Terreno e contexto</p><p class="r-v">'+esc(ter.n)+'</p><p class="r-p">'+esc(ter.d)+'</p><dl class="r-dl"><dt>Dimensões</dt><dd>'+esc(dims(ter))+(ter.decl?' · declividade de '+ter.decl+'%':'')+'</dd><dt>Local</dt><dd>'+esc(x.city.n)+' · frente voltada para '+esc(x.ori)+'</dd>'+viab+
+     '<dt>Clima</dt><dd>Zona bioclimática '+x.city.z+' (NBR 15220-3). Estratégias: '+esc(ZONAS[x.city.z].join("; ").toLowerCase())+'.</dd></dl><p class="r-cap">Parâmetros urbanísticos de exercício. Confira a lei de uso do solo do município e a zona na versão vigente da norma.</p></section>';
+  h+='<section class="r-sec"><p class="r-k"><b>'+pre+'03</b> — Cliente, orçamento e prazo</p><p class="r-v">'+esc(x.cli.n)+'</p><p class="r-p">'+esc(x.cli.d)+'</p><dl class="r-dl"><dt>Padrão</dt><dd>'+esc(x.pad.n)+'</dd><dt>Custo de obra</dt><dd>'+brl(x.cm2)+'/m² (referencial)</dd><dt>Orçamento</dt><dd>'+brl(x.total)+' para '+fmt(x.built)+' m²</dd><dt>Prazos</dt><dd>Cerca de '+x.sem+' semanas de projeto e '+esc(x.obra)+'</dd></dl><p class="r-cap">Valores de referência para o exercício. Atualize com o CUB ou o SINAPI do seu estado.</p></section>';
+  h+='<section class="r-sec"><p class="r-k"><b>'+pre+'04</b> — Sistema construtivo</p><p class="r-v">'+esc(x.sis.n)+'</p><p class="r-p">'+esc(x.sis.d)+'</p><dl class="r-dl"><dt>Vantagem</dt><dd>'+esc(x.sis.v)+'</dd><dt>Atenção</dt><dd>'+esc(x.sis.c)+'</dd></dl></section>';
+  h+='<section class="r-sec"><p class="r-k"><b>'+pre+'05</b> — Materialidade · '+esc(x.mat.n)+'</p><div class="chips">'+x.mat.m.map(function(m){return '<span class="chip">'+esc(m)+'</span>'}).join("")+'</div>'+
+     '<p class="r-k" style="margin-top:12px">'+(isInt()?'Paleta da marca aplicada ao espaço':'Paleta do espaço · '+esc(x.pal.n))+'</p>'+swatches(x.pal)+'<p class="r-cap">Neutro claro nos grandes planos, cores principais em esquadrias, marcenaria e mobiliário, destaque em poucos pontos.</p></section>';
+  h+='<section class="r-sec"><p class="r-k"><b>'+pre+'06</b> — Referência</p><p class="r-v">'+esc(x.ref.n)+'</p><p class="r-p">'+esc(x.ref.p)+'</p><div class="chips">'+x.ref.t.map(function(t){return '<span class="chip">'+esc(t)+'</span>'}).join("")+'</div><dl class="r-dl"><dt>Pesquise</dt><dd>'+esc(x.ref.o)+'</dd></dl></section>';
+  h+='<section class="r-sec"><p class="r-k">Requisitos técnicos</p><dl class="r-dl"><dt>Normas</dt><dd><ul class="plain">'+x.norm.map(function(n){return '<li>'+esc(n)+'</li>'}).join("")+'</ul></dd><dt>Sustentabilidade</dt><dd><ul class="plain">'+x.sust.map(function(n){return '<li>'+esc(n)+'</li>'}).join("")+'</ul></dd></dl></section>';
+  h+='<section class="r-sec"><p class="r-k">Restrição de projeto</p><div class="rule">'+esc(x.rest)+'</div></section>';
+  h+='<section class="r-sec"><p class="r-k">Entregáveis de arquitetura (estudo preliminar)</p><ul class="checks">'+x.ent.map(function(e){return '<li>'+esc(e)+'</li>'}).join("")+'</ul></section>';
+  return h;
+}
+function receiptInt(d,x){
+  var R=roles(d.c.c),r=rng(st[9]+sa[10]),ap=APLIC_GRAF[Math.floor(r()*APLIC_GRAF.length)];
+  var items=[
+    ["Fachada","Logotipo de "+d.n+" aplicado sobre "+x.mat.m[0].toLowerCase()+", legível da calçada e com iluminação própria."],
+    ["Cor","Base "+R.base+" nos grandes planos, "+R.text+" em esquadrias e serralheria, destaque "+R.accent+" em até 10%: sinalização, porta de entrada e um mobiliário-chave."],
+    ["Grafismo",d.g.n+" vira "+ap+"."],
+    ["Tipografia","Sinalização e wayfinding em "+d.t.d+"; textos de apoio em "+d.t.b+"."],
+    ["Experiência","Arquétipo "+d.q.n+": o espaço deve parecer "+d.q.t+". Isso orienta a luz, o som e o ritmo do atendimento."],
+    ["Público","Pensado para "+d.a+": balcão, mobiliário e fluxo devem servir a essas pessoas."]
+  ];
+  return '<section class="r-sec"><p class="r-k"><b>A+B</b> — Integração marca e espaço</p><dl class="r-dl">'+items.map(function(i){return '<dt>'+i[0]+'</dt><dd>'+esc(i[1])+'</dd>'}).join("")+'</dl></section>'+
+    '<section class="r-sec"><p class="r-k">Entregáveis da integração</p><ul class="checks">'+["Fachada com aplicação da marca","Projeto de sinalização e wayfinding","Elevação do ponto focal (balcão ou vitrine) com materiais e cores da marca","Prancha de materiais e cores do espaço"].map(function(e){return '<li>'+esc(e)+'</li>'}).join("")+'</ul></section>';
+}
+function renderReceipt(no,date){
+  var d=hasM()?cur():null,x=hasA()?curA():null;
+  var kind=cart==="arq"?"Briefing de arquitetura":cart==="int"?"Briefing integrado":"Briefing de marca";
+  var h='<header class="r-head"><div class="t">FERRABISK ESTÚDIO<i></i></div><div class="m">'+kind+' Nº '+pad3(no)+'<br>'+esc(date)+'<br>Cartucho '+({full:"MRC",exp:"EXP",arq:"ARQ",int:"INT"})[cart]+'</div></header>';
+  if(isInt())h+='<p class="r-lead">Projeto completo: criar a marca <b>'+esc(d.n)+'</b> ('+esc(d.p.n.toLowerCase())+') e o espaço em que ela vai funcionar: '+esc(x.t.n.toLowerCase())+', em '+esc(x.city.n)+'. Terreno: '+esc(x.ter.n.toLowerCase())+'.</p>';
+  if(hasM()){if(isInt())h+='<div class="r-band">Parte A · Marca</div>';h+=receiptMarca(d,cart!=="exp",isInt()?"A":"")}
+  if(hasA()){if(isInt())h+='<div class="r-band">Parte B · Arquitetura</div>';h+=receiptArq(x,isInt()?"B":"")}
+  if(isInt()){h+='<div class="r-band">Integração</div>';h+=receiptInt(d,x)}
+  h+='<section class="r-sec"><p class="r-k">Notas (opcional)</p><div class="notes" id="notes" contenteditable="true" data-ph="Escreva ideias, palavras-chave, primeiros croquis…"></div></section>';
   h+='<div class="r-acts no-print"><button type="button" class="key" id="r-pdf"'+(FRAMED?' hidden':'')+'>Imprimir / PDF</button><button type="button" class="key" id="r-copy">Copiar texto</button><button type="button" class="key" id="r-link">Copiar link</button><button type="button" class="key" id="r-close">Fechar</button></div>';
   if(FRAMED)h+='<p class="r-hint no-print">Para imprimir em A4 ou salvar PDF, baixe o arquivo sorteio-briefing.html e abra no navegador.</p>';
   h+='<footer class="r-foot"><span>Ferrabisk Estúdio · projeto de portfólio</span><span>Código '+esc(encode())+'</span></footer>';
   var el=document.getElementById("receipt");el.innerHTML=h;el.hidden=false;
-  var f=d.t.dw+" "+fontStack(d.t.d).replace("var(--f-display)","Archivo, sans-serif");
-  el.querySelectorAll("canvas[data-k]").forEach(function(cv){drawPattern(cv,d.g.k,d.c.c,d.s,initials(d.n).charAt(0),f)});
+  if(d){var f=d.t.dw+" "+fontStack(d.t.d).replace("var(--f-display)","Archivo, sans-serif");
+    el.querySelectorAll("canvas[data-k]").forEach(function(cv){drawPattern(cv,d.g.k,d.c.c,d.s,initials(d.n).charAt(0),f)})}
 }
 function receiptText(){
-  var d=cur(),full=cart==="full",L=[];
-  L.push("FERRABISK ESTÚDIO · BRIEFING Nº "+pad3(printedNo||DB.count));
-  L.push("01 — PRODUTO: "+d.p.n+". "+d.p.d);
-  L.push("02 — NOME: "+d.n);
-  L.push("03 — PALETA: "+d.c.n+" ("+d.c.c.join(", ")+")");
-  if(full){L.push("04 — GRAFISMOS: "+d.g.n+". "+d.g.d);L.push("05 — REFERÊNCIA: "+d.r.n+" ("+d.r.p+")");L.push("06 — TIPOGRAFIA: "+d.t.c+" · "+d.t.d+" + "+d.t.b)}
-  L.push("PÚBLICO: "+d.a);L.push("ARQUÉTIPO: "+d.q.n+" ("+d.q.t+")");L.push("RESTRIÇÃO: "+d.x);
+  var L=[],kind=cart==="arq"?"ARQUITETURA":cart==="int"?"INTEGRADO":"MARCA";
+  L.push("FERRABISK ESTÚDIO · BRIEFING DE "+kind+" Nº "+pad3(printedNo||DB.count));
+  if(hasM()){var d=cur(),full=cart!=="exp";
+    L.push("","— MARCA —","PRODUTO: "+d.p.n+". "+d.p.d,"NOME: "+d.n,"PALETA: "+d.c.n+" ("+d.c.c.join(", ")+")");
+    if(full)L.push("GRAFISMOS: "+d.g.n+". "+d.g.d,"REFERÊNCIA: "+d.r.n+" ("+d.r.p+")","TIPOGRAFIA: "+d.t.d+" + "+d.t.b);
+    L.push("PÚBLICO: "+d.a,"ARQUÉTIPO: "+d.q.n+" ("+d.q.t+")","RESTRIÇÃO: "+d.x)}
+  if(hasA()){var x=curA();
+    L.push("","— ARQUITETURA —","ÁREA: "+x.A.n,"TIPOLOGIA: "+x.t.n+". "+x.t.d,"USUÁRIOS: "+x.t.u,"PROGRAMA ("+x.porte.n.toLowerCase()+"):");
+    x.prog.forEach(function(p){L.push("  · "+p.n+": "+num(p.m,p.m%1?1:0)+" m²")});
+    L.push((x.t.o?"ÁREA DE INTERVENÇÃO: ":"ÁREA CONSTRUÍDA ESTIMADA: ")+fmt(x.built)+" m²");
+    L.push("TERRENO: "+x.ter.n+" ("+dims(x.ter)+") · "+x.city.n+" · ZB"+x.city.z+" · frente "+x.ori);
+    L.push("CLIENTE: "+x.cli.n+" · padrão "+x.pad.n.toLowerCase()+" · "+brl(x.total)+" · "+x.sem+" semanas de projeto");
+    L.push("SISTEMA CONSTRUTIVO: "+x.sis.n,"MATERIALIDADE: "+x.mat.m.join(", "),"PALETA: "+x.pal.c.join(", "),"REFERÊNCIA: "+x.ref.n+" ("+x.ref.p+")");
+    L.push("NORMAS: "+x.norm.join("; "),"SUSTENTABILIDADE: "+x.sust.join("; "),"RESTRIÇÃO: "+x.rest,"ENTREGÁVEIS: "+x.ent.join("; "))}
   return L.join("\n");
 }
 
 /* ───────── AÇÕES ───────── */
 var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 var busy=false;
-function spin(idxs,done){
-  if(reduce||!idxs.length){done();return}
+function flicker(k){
+  var i=+k[1];
+  if(k==="m2"||k==="a4"){var g=genPalette(rnd(PSPACE));return '<div class="pal">'+g.c.map(function(h){return '<span style="background:'+h+'"></span>'}).join("")+'</div><div class="amb" style="font-size:14px">'+esc(g.n)+'</div>'}
+  var it=k[0]==="m"?(i===5?FONTS[rnd(FONTS.length)].f:CATS[i].list[rnd(size(i))]):ACATS[i].list[rnd(ACATS[i].list.length)];
+  return '<div class="amb">'+esc(typeof it==="string"?it:it.n)+'</div>';
+}
+function spin(keys,done){
+  keys=keys.filter(function(k,i){return keys.indexOf(k)===i});
+  if(reduce||!keys.length){done();return}
   busy=true;var ticks=0,max=12;
-  idxs.forEach(function(i){var s=document.getElementById("scr-"+i);if(s)s.classList.add("spin")});
+  keys.forEach(function(k){var s=document.getElementById("scr-"+k);if(s)s.classList.add("spin")});
   var iv=setInterval(function(){
     ticks++;
-    idxs.forEach(function(i){
-      var s=document.getElementById("scr-"+i);if(!s)return;var mid=s.querySelector(".scr-mid"),it=i===2?genPalette(rnd(PSPACE)):i===5?FONTS[rnd(FONTS.length)].f:CATS[i].list[rnd(size(i))];
-      if(i===2)mid.innerHTML='<div class="pal">'+it.c.map(function(h){return '<span style="background:'+h+'"></span>'}).join("")+'</div><div class="amb" style="font-size:14px">'+esc(it.n)+'</div>';
-      else mid.innerHTML='<div class="amb">'+esc(typeof it==="string"?it:(it.n||it.d))+'</div>';
-    });
+    keys.forEach(function(k){var s=document.getElementById("scr-"+k);if(s)s.querySelector(".scr-mid").innerHTML=flicker(k)});
     if(ticks>=max){clearInterval(iv);busy=false;done()}
   },65);
 }
 function afterRoll(){renderMods();combos();saveHash();lcd("Combinação pronta · aperte imprimir");loadFonts()}
 function rollAll(){
   if(busy)return;
-  var idx=active().filter(function(i){return !locks[i]});
-  idx.forEach(function(i){st[i]=drawIdx(i,st[i])});
-  for(var e=0;e<3;e++)st[6+e]=rnd(EXTRA[e].length);
-  st[9]=rnd(46655)+1;
-  if(!locks[5])st[10]=pickBody(st[5],st[9]);
-  lcd("Sorteando…");spin(idx,afterRoll);
+  var keys=mods().filter(function(k){return !locks[k[0]][+k[1]]&&!linked(k)});
+  if(hasM()){
+    keys.forEach(function(k){if(k[0]==="m"){var i=+k[1];st[i]=drawIdx(i,st[i])}});
+    for(var e=0;e<3;e++)st[6+e]=rnd(EXTRA[e].length);
+    st[9]=rnd(46655)+1;
+    if(!locks.m[5])st[10]=pickBody(st[5],st[9]);
+  }
+  if(hasA()){
+    if(!locks.a[0])sa[8]=rnd(PORTES.length);
+    ["a0","a1","a2","a3","a4","a5"].forEach(function(k){if(keys.indexOf(k)>=0){var i=+k[1];sa[i]=drawA(i,sa[i])}});
+    keys=keys.concat(fixA());
+    if(!locks.a[1]){sa[6]=rnd(CIDADES.length);sa[7]=rnd(8)}
+    if(!locks.a[4])sa[11]=rnd(PSPACE);
+    sa[9]=rnd(RESTRICOES_ARQ.length);sa[10]=rnd(46655)+1;
+  }
+  lcd("Sorteando…");spin(keys,afterRoll);
 }
-function rollOne(i){if(busy)return;st[i]=drawIdx(i,st[i]);if(i===0)st[9]=rnd(46655)+1;if(i===5)st[10]=pickBody(st[5],rnd(46655)+1);lcd("Girando "+CATS[i].n.toLowerCase()+"…");spin([i],afterRoll)}
-function loadFonts(){var d=cur();loadFont(d.t.d,d.t.dw).then(function(){drawModCanvas();if(!document.getElementById("receipt").hidden)renderReceipt(printedNo,printedDate)});loadFont(d.t.b,d.t.bw)}
+function rollOne(k){
+  if(busy)return;
+  var i=+k[1],keys=[k];
+  if(k[0]==="m"){
+    st[i]=drawIdx(i,st[i]);
+    if(i===0){st[9]=rnd(46655)+1;if(isInt())keys=keys.concat(["a0"],fixA())}
+    if(i===5)st[10]=pickBody(st[5],rnd(46655)+1);
+  }else{
+    if(i===0)sa[8]=rnd(PORTES.length);
+    sa[i]=drawA(i,sa[i]);
+    if(i===0)keys=keys.concat(fixA());
+    if(i===1){sa[6]=rnd(CIDADES.length);sa[7]=rnd(8)}
+    if(i===4)sa[11]=rnd(PSPACE);
+  }
+  lcd("Girando "+modName(k).toLowerCase()+"…");spin(keys,afterRoll);
+}
+function loadFonts(){
+  if(!hasM())return;
+  var d=cur();loadFont(d.t.d,d.t.dw).then(function(){drawModCanvas();if(!document.getElementById("receipt").hidden)renderReceipt(printedNo,printedDate)});loadFont(d.t.b,d.t.bw);
+}
 
 function printBriefing(){
   if(busy)return;
   DB.count++;printedNo=DB.count;printedDate=new Date().toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"});
-  active().forEach(function(i){if(i!==2&&!isUsed(i,st[i]))DB.used[i].push(st[i])});
+  mods().forEach(function(k){var i=+k[1];
+    if(k[0]==="m"){if(i!==2&&!isUsed(i,st[i]))DB.used[i].push(st[i])}
+    else if(!linked(k)&&!isUsedA(i,sa[i]))DB.usedA[i].push(sa[i]);
+  });
   DB.archive.push({n:printedNo,code:encode(),date:printedDate});
   if(DB.archive.length>60)DB.archive.shift();
   persist();
@@ -827,16 +1328,17 @@ function printBriefing(){
 }
 function openArchived(n){
   var e=DB.archive.filter(function(a){return a.n===n})[0];if(!e)return;var dd=decode(e.code);if(!dd)return;
-  st=dd.st;setCart(dd.cart,true);printedNo=e.n;printedDate=e.date;
+  if(dd.st)st=dd.st;if(dd.sa)sa=dd.sa;setCart(dd.cart,true);printedNo=e.n;printedDate=e.date;
   setView("sorteio");renderMods();combos();saveHash();loadFonts();
   renderReceipt(e.n,e.date);lcd("Briefing Nº "+pad3(e.n)+" reaberto");
   document.getElementById("receipt").scrollIntoView({behavior:"smooth",block:"start"});
 }
+var CART_MSG={full:"Cartucho marca · 6 módulos",exp:"Cartucho marca expresso · 3 módulos",arq:"Cartucho arquitetura · 6 módulos",int:"Marca + arquitetura · 12 módulos integrados"};
 function setCart(c,silent){
   cart=c;
-  document.getElementById("cart-full").classList.toggle("on",c==="full");
-  document.getElementById("cart-exp").classList.toggle("on",c==="exp");
-  if(!silent){renderMods();combos();saveHash();lcd(c==="exp"?"Cartucho expresso · 3 módulos":"Cartucho marca completa · 6 módulos")}
+  ["full","exp","arq","int"].forEach(function(x){document.getElementById("cart-"+x).classList.toggle("on",x===c)});
+  if(isInt()&&!silent)fixA();
+  if(!silent){renderMods();combos();saveHash();lcd(CART_MSG[c]);loadFonts()}
 }
 
 var toastT;
@@ -849,16 +1351,15 @@ function press(el){el.classList.add("down");setTimeout(function(){el.classList.r
 
 document.getElementById("btn-roll").addEventListener("click",function(){press(this);rollAll()});
 document.getElementById("btn-print").addEventListener("click",printBriefing);
-document.getElementById("opt-remove").addEventListener("change",function(){DB.remove=this.checked;persist();combos();toast(this.checked?"Itens já impressos saem do sorteio":"Todos os itens voltam ao sorteio")});
-document.getElementById("cart-full").addEventListener("click",function(){setCart("full")});
-document.getElementById("cart-exp").addEventListener("click",function(){setCart("exp")});
+document.getElementById("opt-remove").addEventListener("change",function(){DB.remove=this.checked;persist();combos();renderMods();toast(this.checked?"Itens já impressos saem do sorteio":"Todos os itens voltam ao sorteio")});
+["full","exp","arq","int"].forEach(function(c){document.getElementById("cart-"+c).addEventListener("click",function(){setCart(c)})});
 document.getElementById("v-sorteio").addEventListener("click",function(){setView("sorteio")});
 document.getElementById("v-arquivo").addEventListener("click",function(){setView("arquivo")});
 document.getElementById("arch-tab").addEventListener("click",function(){setView(view==="arquivo"?"sorteio":"arquivo");document.getElementById("device").scrollIntoView({behavior:"smooth",block:"start"})});
 document.getElementById("mods").addEventListener("click",function(e){
-  var b=e.target.closest("button");if(!b)return;
-  if(b.dataset.lock!=null){var i=+b.dataset.lock;locks[i]=!locks[i];renderMods();lcd(CATS[i].n+(locks[i]?" travado":" liberado"))}
-  else if(b.dataset.roll!=null)rollOne(+b.dataset.roll);
+  var b=e.target.closest("button");if(!b||b.disabled)return;
+  if(b.dataset.lock){var k=b.dataset.lock,i=+k[1];locks[k[0]][i]=!locks[k[0]][i];renderMods();combos();lcd(modName(k)+(locks[k[0]][i]?" travado":" liberado"))}
+  else if(b.dataset.roll)rollOne(b.dataset.roll);
 });
 document.getElementById("arch").addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
@@ -873,14 +1374,15 @@ document.getElementById("receipt").addEventListener("click",function(e){
   else if(b.id==="r-link")copy(location.href.split("#")[0]+"#"+encode(),"Link copiado");
   else if(b.id==="r-close"){var r=document.getElementById("receipt");r.hidden=true;document.getElementById("device").scrollIntoView({behavior:"smooth"})}
 });
-var rt;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){drawModCanvas();var r=document.getElementById("receipt");if(!r.hidden){var d=cur(),f=d.t.dw+" "+fontStack(d.t.d).replace("var(--f-display)","Archivo, sans-serif");r.querySelectorAll("canvas[data-k]").forEach(function(cv){drawPattern(cv,d.g.k,d.c.c,d.s,initials(d.n).charAt(0),f)})}},150)});
+var rt;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){drawModCanvas();var r=document.getElementById("receipt");if(!r.hidden&&hasM()){var d=cur(),f=d.t.dw+" "+fontStack(d.t.d).replace("var(--f-display)","Archivo, sans-serif");r.querySelectorAll("canvas[data-k]").forEach(function(cv){drawPattern(cv,d.g.k,d.c.c,d.s,initials(d.n).charAt(0),f)})}},150)});
 
 /* início */
 document.getElementById("opt-remove").checked=!!DB.remove;
+st=freshState();freshA();
 var fromHash=decode(location.hash);
-if(fromHash){st=fromHash.st;setCart(fromHash.cart,true)}else st=freshState();
+if(fromHash){if(fromHash.st)st=fromHash.st;if(fromHash.sa)sa=fromHash.sa;setCart(fromHash.cart,true)}
 renderMods();combos();renderArch();saveHash();loadFonts();
-lcd(fromHash?"Combinação carregada do link":"Pronto · aperte sortear");
+lcd(fromHash?"Combinação carregada do link":"Pronto · escolha o cartucho e aperte sortear");
 
 </script>
 </body>
