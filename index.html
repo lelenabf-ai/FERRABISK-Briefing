@@ -1018,7 +1018,7 @@ function buildAIPrompt(a){
 
 async function callAI(a, promptOverride){
   var prompt = promptOverride || buildAIPrompt(a);
-  var text = await aiCompleteRetry(prompt, 3000, false, 2, [2500]); // 2 tentativas: o usuário está esperando essa parte
+  var text = await aiCompleteRetry(prompt, 3000, false, 3, [2000,3500]); // 3 tentativas: o usuário está esperando essa parte, mas vale uma chance a mais
   text = String(text).replace(/```json/gi,"").replace(/```/g,"").trim();
   var f=text.indexOf("{"), l=text.lastIndexOf("}");
   if(f<0||l<0) throw new Error("formato inesperado");
@@ -1371,12 +1371,12 @@ async function runSintese(force){
   if(state.result && state.result.sintese && !force) return;
   state.sinteseLoading = true; state.sinteseError = ""; render();
   try{
-    // até 5 tentativas, com pausas crescentes: roda em segundo plano (não
-    // trava a tela do usuário), então vale insistir bastante — os provedores
-    // gratuitos costumam estar mais ocupados logo depois da consulta do
-    // diagnóstico principal, e alguns só liberam de novo depois de alguns
-    // segundos de limite de uso.
-    var txt = await aiCompleteRetry(buildSintesePrompt(), 2200, false, 5);
+    // até 8 tentativas, com pausas crescentes (até 20s): roda em segundo
+    // plano (não trava a tela do usuário), então vale insistir bastante — os
+    // provedores gratuitos costumam estar mais ocupados logo depois da
+    // consulta do diagnóstico principal, e alguns só liberam de novo depois
+    // de algumas dezenas de segundos de limite de uso.
+    var txt = await aiCompleteRetry(buildSintesePrompt(), 2200, false, 8, [2000,4000,7000,12000,16000,20000,20000]);
     txt = String(txt).replace(/```json/gi,"").replace(/```/g,"").trim();
     var f = txt.indexOf("{"), l = txt.lastIndexOf("}");
     if(f<0||l<0) throw new Error("formato inesperado");
