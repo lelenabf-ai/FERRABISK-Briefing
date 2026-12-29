@@ -27,7 +27,7 @@ Laboratório de experimentação criativa do Ferrabisk Estúdio. Abra o arquivo 
 6. **Tipografia**: qualquer uma das 1.835 famílias do Google Fonts com acentos do português, combinada com uma fonte de texto.
 
 ### Módulos de arquitetura
-1. **Programa**: 61 tipologias em 17 áreas de atuação. São elas: residencial, habitação social, comercial, corporativa, institucional, cultural, saúde, hotelaria, interiores, paisagismo, urbanismo, restauro e patrimônio, efêmera e cenografia, industrial, esporte, rural e luminotécnica. Cada tipologia traz um programa de necessidades com ambientes e m², um porte (compacto, médio ou ampliado) e uma cidade com a zona bioclimática da NBR 15220-3.
+1. **Programa**: 61 tipologias em 17 áreas de atuação. São elas: residencial, habitação social, comercial, corporativa, institucional, cultural, saúde, hotelaria, interiores, paisagismo, urbanismo, restauro e patrimônio, efêmera e cenografia, industrial, esporte, rural e luminotécnica. Cada tipologia traz um programa de necessidades com ambientes e m² e um porte (compacto, médio ou ampliado).
 2. **Cliente**: 19 contratantes públicos, comunitários e privados, compatíveis com a tipologia, com padrão de obra, orçamento estimado e prazos.
 3. **Sistema construtivo**: 14 sistemas, com vantagem e ponto de atenção.
 4. **Materialidade**: 20 conjuntos de materiais e uma paleta de cores do espaço.
@@ -35,7 +35,6 @@ Laboratório de experimentação criativa do Ferrabisk Estúdio. Abra o arquivo 
 
 O recibo de arquitetura traz:
 - o quadro de áreas, com área útil, circulação e área construída;
-- o local e as estratégias bioclimáticas da zona;
 - o orçamento referencial por m² e os prazos de projeto e obra;
 - as normas aplicáveis (NBR 9050, Bombeiros, RDC 50, NBR 15575, IPHAN etc., conforme a área);
 - duas metas de sustentabilidade, uma restrição de projeto e os entregáveis do estudo preliminar.
@@ -50,7 +49,7 @@ No cartucho integrado, o recibo ganha ainda uma seção de **integração marca 
 - **Remover sorteados ao imprimir**: com a chave ligada, os itens que já saíram num briefing impresso não voltam ao sorteio.
 - **Arquivo** guarda os briefings impressos neste navegador.
 
-Para ampliar os bancos, edite as listas no início do script. Para marca: `PRODUTOS`, `NOMES`, `GRAFISMOS` e `REFERENCIAS`. Para arquitetura: `AREAS`, `TIPOLOGIAS`, `CIDADES`, `CLIENTES`, `SISTEMAS`, `MATERIALIDADES`, `REF_ARQ` e `INT_TIPO`. As fontes ficam em `FONTS_RAW` e as regras das paletas em `ESQUEMAS`, `PERFIS` e `genPalette`.
+Para ampliar os bancos, edite as listas no início do script. Para marca: `PRODUTOS`, `NOMES`, `GRAFISMOS` e `REFERENCIAS`. Para arquitetura: `AREAS`, `TIPOLOGIAS`, `CLIENTES`, `SISTEMAS`, `MATERIALIDADES`, `REF_ARQ` e `INT_TIPO`. As fontes ficam em `FONTS_RAW` e as regras das paletas em `ESQUEMAS`, `PERFIS` e `genPalette`.
 
 ---
 

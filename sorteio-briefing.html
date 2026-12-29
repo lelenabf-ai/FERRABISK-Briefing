@@ -701,22 +701,6 @@ var TIPOLOGIAS = [
  {a:"luz",n:"Iluminação de restaurante",u:"60 clientes",cl:["priv"],d:"Luz em cenas para almoço, jantar e eventos, com conforto visual e economia.",p:"Salão:90;Bar:15;Fachada:20;Sanitários:14",o:1}
 ];
 
-/* Cidades e zonas bioclimáticas (NBR 15220-3). Confira a zona na versão vigente da norma. */
-var CIDADES = [
- {n:"Curitiba (PR)",z:1},{n:"Pelotas (RS)",z:2},{n:"Porto Alegre (RS)",z:3},{n:"São Paulo (SP)",z:3},{n:"Florianópolis (SC)",z:3},{n:"Belo Horizonte (MG)",z:3},
- {n:"Brasília (DF)",z:4},{n:"Goiânia (GO)",z:6},{n:"Campo Grande (MS)",z:6},{n:"Cuiabá (MT)",z:7},{n:"Teresina (PI)",z:7},
- {n:"Rio de Janeiro (RJ)",z:8},{n:"Salvador (BA)",z:8},{n:"Recife (PE)",z:8},{n:"Fortaleza (CE)",z:8},{n:"Belém (PA)",z:8},{n:"Manaus (AM)",z:8}
-];
-var ZONAS = {
- 1:["Aquecimento solar passivo no inverno","Vedações internas pesadas (inércia térmica)","Aberturas médias que deixem entrar o sol do inverno"],
- 2:["Aquecimento solar no inverno","Inércia térmica","Ventilação cruzada no verão"],
- 3:["Aquecimento solar e vedações internas pesadas no inverno","Ventilação cruzada no verão","Paredes leves refletoras e cobertura leve isolada"],
- 4:["Aquecimento solar e inércia térmica no inverno","Resfriamento evaporativo e massa térmica no verão","Sombreamento das aberturas"],
- 5:["Ventilação cruzada no verão","Vedações internas pesadas no inverno","Sombreamento das aberturas"],
- 6:["Resfriamento evaporativo e massa térmica","Ventilação seletiva nos períodos quentes","Sombreamento das aberturas"],
- 7:["Resfriamento evaporativo e massa térmica para resfriamento","Paredes e coberturas pesadas","Aberturas pequenas e sombreadas"],
- 8:["Ventilação cruzada permanente","Paredes e coberturas leves e refletoras","Aberturas grandes e sombreadas"]
-};
 var PORTES = [{n:"Compacto",f:.8},{n:"Médio",f:1},{n:"Ampliado",f:1.3}];
 
 var CLIENTES = [
@@ -815,7 +799,7 @@ var REF_ARQ = [
 
 var SUSTENTAVEL = ["Captação e reúso de água de chuva","Painéis fotovoltaicos para ao menos 30% do consumo","Ventilação cruzada em todos os ambientes de permanência","Telhado verde ou cobertura ajardinada","Proteção solar dimensionada pela carta solar","Materiais produzidos a até 300 km da obra","Madeira com certificação de origem (FSC)","Luz natural em 80% das áreas de uso","Aquecimento solar de água","Pisos permeáveis em metade da área livre","Reaproveitamento de estruturas e materiais de demolição","Jardins de chuva e biovaletas","Espécies nativas no paisagismo","Construção a seco para reduzir resíduos de obra","Compostagem e gestão de resíduos no uso","Desmontagem planejada: peças que podem ser reaproveitadas"];
 
-var RESTRICOES_ARQ = ["Use um único material na fachada.","Nenhuma janela voltada para oeste sem proteção solar.","A estrutura precisa ficar aparente.","Projete sobre uma malha modular de 1,25 m.","Mantenha ao menos 40% do terreno permeável.","O acesso principal não pode ser pela frente do terreno.","Toda a circulação vertical deve ficar do lado de fora.","No máximo dois pavimentos.","Pé-direito duplo em pelo menos um ambiente coletivo.","Nenhum ambiente de permanência prolongada pode depender de ar-condicionado.","O cobogó deve ser o elemento principal da fachada.","A água da chuva deve ser conduzida de forma visível.","Todo o projeto precisa ser desmontável.","Um pátio interno deve organizar o projeto.","A luz zenital deve ser protagonista.","Reaproveite pelo menos um elemento existente no terreno."];
+var RESTRICOES_ARQ = ["Use um único material na fachada.","Nenhuma janela voltada para oeste sem proteção solar.","A estrutura precisa ficar aparente.","Projete sobre uma malha modular de 1,25 m.","Mantenha ao menos 40% da área livre permeável.","O acesso principal não pode ser pela fachada principal.","Toda a circulação vertical deve ficar do lado de fora.","No máximo dois pavimentos.","Pé-direito duplo em pelo menos um ambiente coletivo.","Nenhum ambiente de permanência prolongada pode depender de ar-condicionado.","O cobogó deve ser o elemento principal da fachada.","A água da chuva deve ser conduzida de forma visível.","Todo o projeto precisa ser desmontável.","Um pátio interno deve organizar o projeto.","A luz zenital deve ser protagonista.","Reaproveite pelo menos um elemento construído que já existe."];
 
 var ENT_ARQ_BASE = ["Programa de necessidades validado e quadro de áreas","Implantação com estudo de insolação e ventos","Plantas baixas humanizadas (1:100 ou 1:50)","Dois cortes e as fachadas principais","Imagens 3D ou maquete dos espaços-chave","Memorial descritivo de materiais e sistema construtivo"];
 
@@ -855,7 +839,7 @@ var ACATS = [
 ];
 var EXTRA = [PUBLICOS,ARQUETIPOS,RESTRICOES];
 /* st (marca): 0-5 módulos, 6 público, 7 arquétipo, 8 restrição, 9 semente, 10 fonte de texto
-   sa (arquitetura): 0 programa, 1 (livre), 2 cliente, 3 sistema, 4 materialidade, 5 referência, 6 cidade, 7 (livre), 8 porte, 9 restrição, 10 semente, 11 paleta */
+   sa (arquitetura): 0 programa, 1 (livre), 2 cliente, 3 sistema, 4 materialidade, 5 referência, 6 (livre), 7 (livre), 8 porte, 9 restrição, 10 semente, 11 paleta */
 var st = [], sa = [];
 var locks = {m:[false,false,false,false,false,false],a:[false,false,false,false,false,false]};
 var cart = "full";         /* full = marca · exp = marca expresso · arq = arquitetura · int = marca + arquitetura */
@@ -930,7 +914,7 @@ function freshA(){
   var keep=cart;if(cart==="int")cart="arq";
   for(var i=0;i<6;i++)if(i!==1)sa[i]=drawA(i,-1);
   cart=keep;
-  sa[6]=rnd(CIDADES.length);sa[7]=rnd(8);sa[8]=rnd(PORTES.length);sa[9]=rnd(RESTRICOES_ARQ.length);sa[10]=rnd(46655)+1;sa[11]=rnd(PSPACE);
+  sa[8]=rnd(PORTES.length);sa[9]=rnd(RESTRICOES_ARQ.length);sa[10]=rnd(46655)+1;sa[11]=rnd(PSPACE);
 }
 
 /* link da combinação */
@@ -940,7 +924,7 @@ function encode(){
   return cart==="arq"?"a-"+a:cart==="int"?"i-"+m+"-"+a:m+(cart==="exp"?"-x":"");
 }
 var LENS_M=function(){return CATS.map(function(c,i){return size(i)}).concat(EXTRA.map(function(l){return l.length}),[46656,FONTS.length])};
-var LENS_A=function(){return ACATS.map(function(c,i){return i===1?46656:c.list.length}).concat([CIDADES.length,46656,PORTES.length,RESTRICOES_ARQ.length,46656,PSPACE])};
+var LENS_A=function(){return ACATS.map(function(c,i){return i===1?46656:c.list.length}).concat([46656,46656,PORTES.length,RESTRICOES_ARQ.length,46656,PSPACE])};
 function parseArr(p,lens){
   if(p.length!==lens.length)return null;
   var out=[];for(var i=0;i<p.length;i++){var v=parseInt(p[i],36);if(isNaN(v)||v<0||v>=lens[i])return null;out.push(v)}
@@ -985,7 +969,7 @@ function curA(){
   var su=SUSTENTAVEL.slice(),sust=[];for(var i=0;i<2;i++)sust.push(su.splice(Math.floor(r()*su.length),1)[0]);
   var ent=t.o?[ENT_ARQ_BASE[0],ENT_ARQ_BASE[1],"Planta geral de implantação (1:200 ou 1:100)","Cortes e elevações dos elementos principais",ENT_ARQ_BASE[4],ENT_ARQ_BASE[5]]:ENT_ARQ_BASE.slice();
   var norm=["NBR 9050 (acessibilidade)","Código de obras, plano diretor e lei de uso do solo do município"].concat(t.o?[]:["Normas de segurança contra incêndio do Corpo de Bombeiros do estado"]).concat(A.norm);
-  return {t:t,A:A,cli:cli,sis:SISTEMAS[sa[3]],mat:MATERIALIDADES[sa[4]],ref:REF_ARQ[sa[5]],city:CIDADES[sa[6]],porte:porte,rest:RESTRICOES_ARQ[sa[9]],
+  return {t:t,A:A,cli:cli,sis:SISTEMAS[sa[3]],mat:MATERIALIDADES[sa[4]],ref:REF_ARQ[sa[5]],porte:porte,rest:RESTRICOES_ARQ[sa[9]],
     pal:isInt()?genPalette(st[2]):genPalette(sa[11]),prog:prog,util:util,built:built,pad:pad,cm2:cm2,total:total,sem:sem,obra:obra,sust:sust,ent:ent.concat(A.ent),norm:norm};
 }
 
@@ -1019,7 +1003,7 @@ function screenMid(k,d,x){
   case 5:return '<div class="amb xl" style="font-family:'+esc(fontStack(d.t.d))+';font-weight:'+d.t.dw+';font-size:30px">'+esc(d.n)+'</div><div class="amb-sub">'+esc(d.t.d)+' + '+esc(d.t.b)+'</div>';
   }
   switch(i){
-  case 0:return '<div class="amb-sub">'+esc(x.A.n)+'</div><div class="amb">'+esc(x.t.n)+'</div><div class="amb-sub">≈ '+fmt(x.built)+' m² · porte '+esc(x.porte.n.toLowerCase())+'<br>'+esc(x.city.n)+' · ZB'+x.city.z+'</div>';
+  case 0:return '<div class="amb-sub">'+esc(x.A.n)+'</div><div class="amb">'+esc(x.t.n)+'</div><div class="amb-sub">≈ '+fmt(x.built)+' m² · porte '+esc(x.porte.n.toLowerCase())+'</div>';
   case 2:return '<div class="amb">'+esc(x.cli.n)+'</div><div class="amb-sub">Padrão '+esc(x.pad.n.toLowerCase())+' · '+esc(brlShort(x.total))+'</div>';
   case 3:return '<div class="amb">'+esc(x.sis.n)+'</div><div class="amb-sub">'+esc(x.sis.v)+'</div>';
   case 4:return '<div class="pal" style="height:46px">'+x.pal.c.map(function(h){return '<span style="background:'+h+'"></span>'}).join("")+'</div><div class="amb" style="font-size:14px">'+esc(x.mat.n)+'</div><div class="amb-sub">'+esc(x.mat.m.join(" · "))+'</div>';
@@ -1067,7 +1051,7 @@ function renderArch(){
     var title,sub,pal;
     if(dd.st){var d=cur(dd.st);title=d.n;sub=d.p.n;pal=d.c.c}
     if(dd.sa){var T=dd.cart==="int"?INT_TIPO[PRODUTOS[dd.st[0]].c]:TIPOLOGIAS[dd.sa[0]];
-      if(dd.cart==="arq"){title=T.n;sub=AREAS[T.a].n+" · "+CIDADES[dd.sa[6]].n;pal=genPalette(dd.sa[11]).c}else sub+=" · "+T.n}
+      if(dd.cart==="arq"){title=T.n;sub=AREAS[T.a].n;pal=genPalette(dd.sa[11]).c}else sub+=" · "+T.n}
     return '<div class="arch-row"><span class="no">Nº '+pad3(e.n)+'</span><div style="min-width:0"><b>'+esc(title)+'</b><small>'+esc(sub)+' · '+esc(e.date)+' · '+CART_LBL[dd.cart]+'</small><div class="sw5">'+pal.map(function(c){return '<i style="background:'+c+'"></i>'}).join("")+'</div></div>'+
       '<div class="acts"><button type="button" class="mini" data-open="'+e.n+'">Abrir</button><button type="button" class="mini" data-del="'+e.n+'" aria-label="Apagar do arquivo">✕</button></div></div>';
   }).join("")+'</div>';
@@ -1112,7 +1096,7 @@ function receiptMarca(d,full,pre){
 }
 function receiptArq(x,pre){
   var h='',t=x.t;
-  h+='<section class="r-sec"><p class="r-k"><b>'+pre+'01</b> — Área de atuação · '+esc(x.A.n)+'</p><p class="r-v">'+esc(t.n)+'</p><p class="r-p">'+esc(t.d)+'</p><dl class="r-dl"><dt>Usuários</dt><dd>'+esc(t.u.charAt(0).toUpperCase()+t.u.slice(1))+'</dd><dt>Porte</dt><dd>'+esc(x.porte.n)+(x.porte.f!==1?' (programa '+(x.porte.f>1?'ampliado':'reduzido')+' em '+Math.round(Math.abs(x.porte.f-1)*100)+'%)':'')+'</dd><dt>Local</dt><dd>'+esc(x.city.n)+'</dd><dt>Clima</dt><dd>Zona bioclimática '+x.city.z+' (NBR 15220-3). Estratégias: '+esc(ZONAS[x.city.z].join("; ").toLowerCase())+'.</dd></dl><p class="r-cap">Confira a zona bioclimática na versão vigente da norma.</p></section>';
+  h+='<section class="r-sec"><p class="r-k"><b>'+pre+'01</b> — Área de atuação · '+esc(x.A.n)+'</p><p class="r-v">'+esc(t.n)+'</p><p class="r-p">'+esc(t.d)+'</p><dl class="r-dl"><dt>Usuários</dt><dd>'+esc(t.u.charAt(0).toUpperCase()+t.u.slice(1))+'</dd><dt>Porte</dt><dd>'+esc(x.porte.n)+(x.porte.f!==1?' (programa '+(x.porte.f>1?'ampliado':'reduzido')+' em '+Math.round(Math.abs(x.porte.f-1)*100)+'%)':'')+'</dd></dd></dl></section>';
   h+='<section class="r-sec"><p class="r-k">Programa de necessidades</p><div class="tbl"><table class="prog"><thead><tr><th>Ambiente</th><th>m²</th></tr></thead><tbody>'+
      x.prog.map(function(p){return '<tr><td>'+esc(p.n)+'</td><td>'+num(p.m,p.m%1?1:0)+'</td></tr>'}).join("")+'</tbody><tfoot>'+
      (t.o?'<tr class="tot"><td>Área total de intervenção</td><td>'+fmt(x.built)+'</td></tr>':
@@ -1145,7 +1129,7 @@ function renderReceipt(no,date){
   var d=hasM()?cur():null,x=hasA()?curA():null;
   var kind=cart==="arq"?"Briefing de arquitetura":cart==="int"?"Briefing integrado":"Briefing de marca";
   var h='<header class="r-head"><div class="t">FERRABISK ESTÚDIO<i></i></div><div class="m">'+kind+' Nº '+pad3(no)+'<br>'+esc(date)+'<br>Cartucho '+({full:"MRC",exp:"EXP",arq:"ARQ",int:"INT"})[cart]+'</div></header>';
-  if(isInt())h+='<p class="r-lead">Projeto completo: criar a marca <b>'+esc(d.n)+'</b> ('+esc(d.p.n.toLowerCase())+') e o espaço em que ela vai funcionar: '+esc(x.t.n.toLowerCase())+', em '+esc(x.city.n)+'.</p>';
+  if(isInt())h+='<p class="r-lead">Projeto completo: criar a marca <b>'+esc(d.n)+'</b> ('+esc(d.p.n.toLowerCase())+') e o espaço em que ela vai funcionar: '+esc(x.t.n.toLowerCase())+'.</p>';
   if(hasM()){if(isInt())h+='<div class="r-band">Parte A · Marca</div>';h+=receiptMarca(d,cart!=="exp",isInt()?"A":"")}
   if(hasA()){if(isInt())h+='<div class="r-band">Parte B · Arquitetura</div>';h+=receiptArq(x,isInt()?"B":"")}
   if(isInt()){h+='<div class="r-band">Integração</div>';h+=receiptInt(d,x)}
@@ -1168,7 +1152,6 @@ function receiptText(){
     L.push("","— ARQUITETURA —","ÁREA: "+x.A.n,"TIPOLOGIA: "+x.t.n+". "+x.t.d,"USUÁRIOS: "+x.t.u,"PROGRAMA ("+x.porte.n.toLowerCase()+"):");
     x.prog.forEach(function(p){L.push("  · "+p.n+": "+num(p.m,p.m%1?1:0)+" m²")});
     L.push((x.t.o?"ÁREA DE INTERVENÇÃO: ":"ÁREA CONSTRUÍDA ESTIMADA: ")+fmt(x.built)+" m²");
-    L.push("LOCAL: "+x.city.n+" · zona bioclimática "+x.city.z);
     L.push("CLIENTE: "+x.cli.n+" · padrão "+x.pad.n.toLowerCase()+" · "+brl(x.total)+" · "+x.sem+" semanas de projeto");
     L.push("SISTEMA CONSTRUTIVO: "+x.sis.n,"MATERIALIDADE: "+x.mat.m.join(", "),"PALETA: "+x.pal.c.join(", "),"REFERÊNCIA: "+x.ref.n+" ("+x.ref.p+")");
     L.push("NORMAS: "+x.norm.join("; "),"SUSTENTABILIDADE: "+x.sust.join("; "),"RESTRIÇÃO: "+x.rest,"ENTREGÁVEIS: "+x.ent.join("; "))}
@@ -1209,7 +1192,6 @@ function rollAll(){
     if(!locks.a[0])sa[8]=rnd(PORTES.length);
     ["a0","a2","a3","a4","a5"].forEach(function(k){if(keys.indexOf(k)>=0){var i=+k[1];sa[i]=drawA(i,sa[i])}});
     keys=keys.concat(fixA());
-    if(!locks.a[0])sa[6]=rnd(CIDADES.length);
     if(!locks.a[4])sa[11]=rnd(PSPACE);
     sa[9]=rnd(RESTRICOES_ARQ.length);sa[10]=rnd(46655)+1;
   }
@@ -1225,7 +1207,7 @@ function rollOne(k){
   }else{
     if(i===0)sa[8]=rnd(PORTES.length);
     sa[i]=drawA(i,sa[i]);
-    if(i===0){keys=keys.concat(fixA());sa[6]=rnd(CIDADES.length)}
+    if(i===0)keys=keys.concat(fixA());
     if(i===4)sa[11]=rnd(PSPACE);
   }
   lcd("Girando "+modName(k).toLowerCase()+"…");spin(keys,afterRoll);
