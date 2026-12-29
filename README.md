@@ -15,8 +15,8 @@ Laboratório de experimentação criativa do Ferrabisk Estúdio. Abra o arquivo 
 |---|---|
 | **MRC · Marca** | Os 6 módulos de marca (abaixo) |
 | **EXP · Marca expresso** | Só produto, nome e paleta |
-| **ARQ · Arquitetura** | Os 6 módulos de arquitetura (abaixo) |
-| **INT · Marca + arquitetura** | Os 12 módulos. O programa de arquitetura passa a ser o espaço da marca (definido pelo segmento do produto) e a paleta da marca vai para os materiais do espaço |
+| **ARQ · Arquitetura** | Os 5 módulos de arquitetura (abaixo) |
+| **INT · Marca + arquitetura** | Os 11 módulos. O programa de arquitetura passa a ser o espaço da marca (definido pelo segmento do produto) e a paleta da marca vai para os materiais do espaço |
 
 ### Módulos de marca
 1. **Produto**: 55 negócios de 10 segmentos, com descrição.
@@ -27,24 +27,22 @@ Laboratório de experimentação criativa do Ferrabisk Estúdio. Abra o arquivo 
 6. **Tipografia**: qualquer uma das 1.835 famílias do Google Fonts com acentos do português, combinada com uma fonte de texto.
 
 ### Módulos de arquitetura
-1. **Programa**: 61 tipologias em 17 áreas de atuação. São elas: residencial, habitação social, comercial, corporativa, institucional, cultural, saúde, hotelaria, interiores, paisagismo, urbanismo, restauro e patrimônio, efêmera e cenografia, industrial, esporte, rural e luminotécnica. Cada tipologia traz um programa de necessidades com ambientes e m² e um porte (compacto, médio ou ampliado).
-2. **Terreno**: 34 terrenos e contextos (lotes urbanos e rurais, imóveis existentes, imóveis tombados, espaços públicos e pavilhões de evento), combinados com a cidade, a zona bioclimática da NBR 15220-3 e a orientação da frente. O sorteio só oferece terrenos compatíveis com a tipologia e em que o programa cabe. Se precisar, ajusta o porte (compacto, médio ou ampliado) para o programa caber no terreno.
-3. **Cliente**: 19 contratantes públicos, comunitários e privados, compatíveis com a tipologia, com padrão de obra, orçamento estimado e prazos.
-4. **Sistema construtivo**: 14 sistemas, com vantagem e ponto de atenção.
-5. **Materialidade**: 20 conjuntos de materiais e uma paleta de cores do espaço.
-6. **Referência**: 28 movimentos e escolas de arquitetura e paisagismo.
+1. **Programa**: 61 tipologias em 17 áreas de atuação. São elas: residencial, habitação social, comercial, corporativa, institucional, cultural, saúde, hotelaria, interiores, paisagismo, urbanismo, restauro e patrimônio, efêmera e cenografia, industrial, esporte, rural e luminotécnica. Cada tipologia traz um programa de necessidades com ambientes e m², um porte (compacto, médio ou ampliado) e uma cidade com a zona bioclimática da NBR 15220-3.
+2. **Cliente**: 19 contratantes públicos, comunitários e privados, compatíveis com a tipologia, com padrão de obra, orçamento estimado e prazos.
+3. **Sistema construtivo**: 14 sistemas, com vantagem e ponto de atenção.
+4. **Materialidade**: 20 conjuntos de materiais e uma paleta de cores do espaço.
+5. **Referência**: 28 movimentos e escolas de arquitetura e paisagismo.
 
 O recibo de arquitetura traz:
 - o quadro de áreas, com área útil, circulação e área construída;
-- a viabilidade no terreno: taxa de ocupação, coeficiente, número de pavimentos ou ocupação do imóvel existente, com alertas quando o programa não cabe;
-- as estratégias bioclimáticas da zona;
+- o local e as estratégias bioclimáticas da zona;
 - o orçamento referencial por m² e os prazos de projeto e obra;
 - as normas aplicáveis (NBR 9050, Bombeiros, RDC 50, NBR 15575, IPHAN etc., conforme a área);
 - duas metas de sustentabilidade, uma restrição de projeto e os entregáveis do estudo preliminar.
 
 No cartucho integrado, o recibo ganha ainda uma seção de **integração marca e espaço** (fachada, cores, grafismo, tipografia na sinalização, experiência e público) e os entregáveis dessa integração.
 
-> Os valores de custo e os parâmetros urbanísticos são referenciais para o exercício. Atualize com o CUB/SINAPI do estado e com a lei de uso do solo do município.
+> Os valores de custo são referenciais para o exercício. Atualize com o CUB/SINAPI do estado.
 
 ### Controles
 - **Travar** mantém o item nos próximos sorteios (a luz "TRAVA" acende). **Girar** sorteia de novo só aquele item. No cartucho integrado, o módulo Programa fica **vinculado** ao produto.
@@ -52,7 +50,7 @@ No cartucho integrado, o recibo ganha ainda uma seção de **integração marca 
 - **Remover sorteados ao imprimir**: com a chave ligada, os itens que já saíram num briefing impresso não voltam ao sorteio.
 - **Arquivo** guarda os briefings impressos neste navegador.
 
-Para ampliar os bancos, edite as listas no início do script. Para marca: `PRODUTOS`, `NOMES`, `GRAFISMOS` e `REFERENCIAS`. Para arquitetura: `AREAS`, `TIPOLOGIAS`, `TERRENOS`, `CIDADES`, `CLIENTES`, `SISTEMAS`, `MATERIALIDADES`, `REF_ARQ` e `INT_TIPO`. As fontes ficam em `FONTS_RAW` e as regras das paletas em `ESQUEMAS`, `PERFIS` e `genPalette`.
+Para ampliar os bancos, edite as listas no início do script. Para marca: `PRODUTOS`, `NOMES`, `GRAFISMOS` e `REFERENCIAS`. Para arquitetura: `AREAS`, `TIPOLOGIAS`, `CIDADES`, `CLIENTES`, `SISTEMAS`, `MATERIALIDADES`, `REF_ARQ` e `INT_TIPO`. As fontes ficam em `FONTS_RAW` e as regras das paletas em `ESQUEMAS`, `PERFIS` e `genPalette`.
 
 ---
 
