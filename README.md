@@ -16,7 +16,7 @@ Laboratório de experimentação criativa do Ferrabisk Estúdio. Abra o arquivo 
 | **MRC · Marca** | Os 6 módulos de marca (abaixo) |
 | **EXP · Marca expresso** | Só produto, nome e paleta |
 | **ARQ · Arquitetura** | Os 5 módulos de arquitetura (abaixo) |
-| **INT · Marca + arquitetura** | Os 11 módulos. O programa de arquitetura passa a ser o espaço da marca (definido pelo segmento do produto) e a paleta da marca vai para os materiais do espaço |
+| **INT · Marca + arquitetura** | Os 11 módulos, com os temas alinhados (veja abaixo) |
 
 ### Módulos de marca
 1. **Produto**: 55 negócios de 10 segmentos, com descrição.
@@ -42,6 +42,16 @@ O recibo de arquitetura traz:
 No cartucho integrado, o recibo ganha ainda uma seção de **integração marca e espaço** (fachada, cores, grafismo, tipografia na sinalização, experiência e público) e os entregáveis dessa integração.
 
 > Os valores de custo são referenciais para o exercício. Atualize com o CUB/SINAPI do estado.
+
+### Alinhamento no cartucho integrado
+No cartucho integrado, a arquitetura segue a marca em cadeia:
+- **Programa:** o espaço da marca, definido pelo segmento do produto.
+- **Referência de arquitetura:** sai de uma lista ligada à referência da marca (por exemplo, Tropicália → Escola carioca, arquitetura bioclimática tropical ou paisagismo modernista; Wabi-sabi → arquitetura japonesa tradicional ou de terra).
+- **Materialidade:** combina com a referência de arquitetura; o **sistema construtivo** combina com a materialidade.
+- **Cliente:** é sempre um dono de negócio compatível com o arquétipo e o público da marca (marcas de arquétipo Governante ou Amante, ou de público de alta renda, recebem padrão médio ou alto; as de arquétipo simples, padrão econômico ou médio).
+- **Paleta:** é a mesma da marca.
+
+Se você travar um módulo de arquitetura, o lado da marca e os outros módulos se adaptam a ele. Se a trava deixar algum módulo fora do tema, a tela e o recibo avisam. O recibo traz uma seção **Alinhamento de temas** que explica cada ligação. As tabelas ficam em `REF_LINK`, `MAT_LINK`, `SIS_LINK` e `CLI_MARCA`.
 
 ### Controles
 - **Travar** mantém o item nos próximos sorteios (a luz "TRAVA" acende). **Girar** sorteia de novo só aquele item. No cartucho integrado, o módulo Programa fica **vinculado** ao produto.

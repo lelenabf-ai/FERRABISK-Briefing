@@ -817,6 +817,125 @@ var INT_TIPO = {
  infantil:{a:"com",n:"Loja-brinquedoteca",u:"20 crianças e acompanhantes",cl:["priv"],d:"Loja em que as crianças brincam com os produtos antes da compra.",p:"Brinquedoteca:45;Exposição e vendas:60;Caixa:5;Estoque:20;Fraldário:6;Sanitário família:6"}
 };
 
+/* ═════════ ALINHAMENTO DE TEMAS (cartucho integrado) ═════════
+   Cadeia: referência da marca → referência de arquitetura → materialidade → sistema construtivo.
+   O cliente vem do arquétipo e do público da marca. */
+var REF_LINK = {
+ "Bauhaus":["Bauhaus","Estilo internacional","Arquitetura pré-fabricada e modular"],
+ "Escola Suíça":["Estilo internacional","Minimalismo","Bauhaus"],
+ "Art Déco":["Art Déco"],
+ "Art Nouveau":["Art Nouveau","Arquitetura industrial do século XIX"],
+ "Construtivismo russo":["Desconstrutivismo","Brutalismo britânico","High-tech"],
+ "Concretismo brasileiro":["Modernismo brasileiro","Brutalismo paulista","Minimalismo"],
+ "Tropicália":["Escola carioca","Arquitetura bioclimática tropical","Paisagismo modernista brasileiro","Autoconstrução brasileira"],
+ "Modernismo brasileiro":["Modernismo brasileiro","Escola carioca","Paisagismo modernista brasileiro"],
+ "Memphis":["Pós-modernismo"],
+ "Psicodelia dos anos 60":["Arquitetura radical dos anos 60","Pós-modernismo"],
+ "Pop Art":["Pós-modernismo","Arquitetura radical dos anos 60"],
+ "Op Art":["Parametricismo","Minimalismo","Modernismo brasileiro"],
+ "Brutalismo digital":["Brutalismo paulista","Brutalismo britânico"],
+ "Estética Y2K":["Parametricismo","High-tech","Arquitetura radical dos anos 60"],
+ "Wabi-sabi":["Arquitetura japonesa tradicional","Arquitetura de terra contemporânea","Regionalismo crítico"],
+ "Minimalismo japonês":["Arquitetura japonesa tradicional","Minimalismo"],
+ "Ukiyo-e":["Arquitetura japonesa tradicional","Metabolismo japonês"],
+ "Xilogravura de cordel":["Arquitetura vernacular brasileira","Regionalismo crítico"],
+ "Azulejaria portuguesa":["Arquitetura colonial luso-brasileira","Modernismo brasileiro"],
+ "Letreiramento popular":["Autoconstrução brasileira","Arquitetura vernacular brasileira"],
+ "Punk e fanzines":["Brutalismo britânico","Desconstrutivismo","Arquitetura industrial do século XIX"],
+ "Futurismo italiano":["Desconstrutivismo","High-tech","Parametricismo"],
+ "De Stijl":["Bauhaus","Estilo internacional","Minimalismo"],
+ "Arts and Crafts":["Arquitetura nórdica","Arquitetura vernacular brasileira","Art Nouveau"],
+ "Rótulos de boticário":["Arquitetura industrial do século XIX","Art Nouveau","Arquitetura colonial luso-brasileira"],
+ "Ilustração botânica":["Design biofílico","Paisagismo modernista brasileiro"],
+ "Cartazes de viagem dos anos 30":["Art Déco","Estilo internacional"],
+ "Design escandinavo":["Arquitetura nórdica","Minimalismo"],
+ "Neo-brutalismo web":["Brutalismo paulista","Brutalismo britânico","High-tech"],
+ "Arte cinética":["Parametricismo","Modernismo brasileiro","High-tech"],
+ "Grafite e street art":["Autoconstrução brasileira","Arquitetura industrial do século XIX","Brutalismo britânico"],
+ "Cerâmica marajoara":["Arquitetura de terra contemporânea","Arquitetura vernacular brasileira","Regionalismo crítico"],
+ "Sinalização de metrô":["High-tech","Estilo internacional","Arquitetura pré-fabricada e modular"],
+ "Era Atômica":["Arquitetura radical dos anos 60","Pós-modernismo","Modernismo brasileiro"],
+ "Embalagens dos anos 70":["Pós-modernismo","Arquitetura radical dos anos 60","Brutalismo paulista"],
+ "Vaporwave":["Pós-modernismo","Parametricismo"],
+ "Cartografia antiga":["Arquitetura colonial luso-brasileira","Arquitetura islâmica"],
+ "Grunge editorial dos anos 90":["Desconstrutivismo","Arquitetura industrial do século XIX","Brutalismo britânico"]
+};
+var MAT_LINK = {
+ "Modernismo brasileiro":["Concreto e luz","Azulejo e pedra portuguesa","Cobogó tropical","Granilite e latão"],
+ "Brutalismo paulista":["Concreto e luz","Contínuo e monolítico","Bruto e de reúso"],
+ "Escola carioca":["Cobogó tropical","Azulejo e pedra portuguesa","Pedra e vegetação","Concreto e luz"],
+ "Arquitetura vernacular brasileira":["Terra e madeira","Bambu e fibras","Cal e pedra"],
+ "Arquitetura colonial luso-brasileira":["Cal e pedra","Azulejo e pedra portuguesa","Terra e madeira"],
+ "Bauhaus":["Concreto e luz","Transparência controlada","Tijolo e ferro","Policarbonato e metal"],
+ "Estilo internacional":["Transparência controlada","Concreto e luz","Granilite e latão"],
+ "Metabolismo japonês":["Concreto e luz","Policarbonato e metal","Contínuo e monolítico"],
+ "Regionalismo crítico":["Tijolo e ferro","Terra e madeira","Cal e pedra","Pedra e vegetação"],
+ "Brutalismo britânico":["Concreto e luz","Bruto e de reúso","Bloco de vidro"],
+ "Desconstrutivismo":["Aço corten","Transparência controlada","Contínuo e monolítico"],
+ "High-tech":["Transparência controlada","Policarbonato e metal","Leveza tensionada","Industrial reaproveitado"],
+ "Pós-modernismo":["Cerâmica colorida","Granilite e latão","Bloco de vidro"],
+ "Minimalismo":["Cal e pedra","Contínuo e monolítico","Concreto e luz"],
+ "Arquitetura bioclimática tropical":["Cobogó tropical","Bambu e fibras","Terra e madeira","Pedra e vegetação"],
+ "Design biofílico":["Pedra e vegetação","Madeira nórdica","Palhinha e madeira","Bambu e fibras"],
+ "Arquitetura de terra contemporânea":["Terra e madeira","Bambu e fibras","Cal e pedra"],
+ "Arquitetura nórdica":["Madeira nórdica","Palhinha e madeira","Cal e pedra"],
+ "Art Déco":["Granilite e latão","Cerâmica colorida","Bloco de vidro"],
+ "Art Nouveau":["Tijolo e ferro","Cerâmica colorida","Bloco de vidro"],
+ "Arquitetura islâmica":["Cerâmica colorida","Cal e pedra","Cobogó tropical","Azulejo e pedra portuguesa"],
+ "Arquitetura japonesa tradicional":["Madeira nórdica","Palhinha e madeira","Terra e madeira"],
+ "Parametricismo":["Contínuo e monolítico","Leveza tensionada","Transparência controlada"],
+ "Arquitetura industrial do século XIX":["Tijolo e ferro","Industrial reaproveitado","Bruto e de reúso"],
+ "Arquitetura radical dos anos 60":["Leveza tensionada","Policarbonato e metal","Cerâmica colorida"],
+ "Arquitetura pré-fabricada e modular":["Policarbonato e metal","Madeira nórdica","Industrial reaproveitado"],
+ "Autoconstrução brasileira":["Bruto e de reúso","Cerâmica colorida","Tijolo e ferro"],
+ "Paisagismo modernista brasileiro":["Pedra e vegetação","Azulejo e pedra portuguesa","Cobogó tropical"]
+};
+var SIS_LINK = {
+ "Concreto e luz":["Concreto armado moldado no local","Pré-moldado de concreto","Estrutura mista de concreto e aço","Retrofit da estrutura existente"],
+ "Terra e madeira":["Taipa de pilão","Adobe e BTC","Madeira engenheirada (MLC e CLT)","Wood frame"],
+ "Tijolo e ferro":["Alvenaria estrutural de blocos","Estrutura metálica","Retrofit da estrutura existente"],
+ "Cobogó tropical":["Concreto armado moldado no local","Alvenaria estrutural de blocos","Estrutura mista de concreto e aço"],
+ "Cal e pedra":["Alvenaria estrutural de blocos","Adobe e BTC","Concreto armado moldado no local","Retrofit da estrutura existente"],
+ "Industrial reaproveitado":["Estrutura metálica","Contêineres reaproveitados","Retrofit da estrutura existente"],
+ "Pedra e vegetação":["Concreto armado moldado no local","Madeira engenheirada (MLC e CLT)","Estrutura mista de concreto e aço"],
+ "Aço corten":["Estrutura metálica","Estrutura mista de concreto e aço"],
+ "Bambu e fibras":["Bambu estrutural","Adobe e BTC","Taipa de pilão"],
+ "Cerâmica colorida":["Alvenaria estrutural de blocos","Concreto armado moldado no local","Retrofit da estrutura existente"],
+ "Madeira nórdica":["Madeira engenheirada (MLC e CLT)","Wood frame"],
+ "Granilite e latão":["Concreto armado moldado no local","Estrutura mista de concreto e aço","Retrofit da estrutura existente"],
+ "Transparência controlada":["Estrutura metálica","Estrutura mista de concreto e aço","Light steel frame"],
+ "Azulejo e pedra portuguesa":["Alvenaria estrutural de blocos","Concreto armado moldado no local","Retrofit da estrutura existente"],
+ "Leveza tensionada":["Estrutura tensionada (membranas)","Estrutura metálica"],
+ "Bruto e de reúso":["Retrofit da estrutura existente","Alvenaria estrutural de blocos","Contêineres reaproveitados"],
+ "Contínuo e monolítico":["Concreto armado moldado no local","Pré-moldado de concreto","Light steel frame"],
+ "Palhinha e madeira":["Madeira engenheirada (MLC e CLT)","Wood frame","Light steel frame"],
+ "Bloco de vidro":["Concreto armado moldado no local","Alvenaria estrutural de blocos","Estrutura metálica"],
+ "Policarbonato e metal":["Estrutura metálica","Light steel frame","Contêineres reaproveitados"]
+};
+/* clientes que fazem sentido como dono de uma marca */
+var CLI_MARCA = ["Empreendedora individual","Empresa familiar em expansão","Startup com investimento recente","Rede franqueada","Grupo de amigos sócios","Marca de luxo","Herdeiros de um imóvel antigo","Fundação cultural sem fins lucrativos","Coletivo de artistas"];
+function luxo(d){return d.q.n==="Governante"||d.q.n==="Amante"||/alta renda|exclusividade/.test(d.a)}
+function simples(d){return ["Inocente","Cara comum","Bobo da corte","Cuidador"].indexOf(d.q.n)>=0}
+function okAlign(i,v){
+  if(!isInt())return true;
+  if(i===5)return (REF_LINK[REFERENCIAS[st[4]].n]||[]).indexOf(REF_ARQ[v].n)>=0;
+  if(i===4)return (MAT_LINK[REF_ARQ[sa[5]].n]||[]).indexOf(MATERIALIDADES[v].n)>=0;
+  if(i===3)return (SIS_LINK[MATERIALIDADES[sa[4]].n]||[]).indexOf(SISTEMAS[v].n)>=0;
+  if(i===2){var c=CLIENTES[v],d=cur();if(CLI_MARCA.indexOf(c.n)<0)return false;if(luxo(d))return c.p>=1;if(simples(d))return c.p<=1;return c.n!=="Marca de luxo"}
+  return true;
+}
+/* módulos travados mais adiante na cadeia: o que vem antes se adapta a eles */
+function canMat(m){return !locks.a[3]||(SIS_LINK[m]||[]).indexOf(SISTEMAS[sa[3]].n)>=0}
+function canRef(r){var ms=MAT_LINK[r]||[];return locks.a[4]?ms.indexOf(MATERIALIDADES[sa[4]].n)>=0&&canMat(MATERIALIDADES[sa[4]].n):ms.some(canMat)}
+function canBrand(b){var rs=REF_LINK[b]||[];return locks.a[5]?rs.indexOf(REF_ARQ[sa[5]].n)>=0&&canRef(REF_ARQ[sa[5]].n):rs.some(canRef)}
+/* depois de um sorteio no integrado, alinha os módulos de arquitetura que não estão travados */
+function alignInt(){
+  if(!isInt())return [];
+  var ch=[];
+  [5,4,3,2].forEach(function(i){if(!locks.a[i]&&!okAlign(i,sa[i])){sa[i]=drawA(i,-1);ch.push("a"+i)}});
+  return ch;
+}
+
 /* Dentro de um artefato do Claude a página roda num quadro que não abre a impressão. */
 var FRAMED=(function(){try{return window.self!==window.top}catch(e){return true}})();
 
@@ -874,6 +993,8 @@ function drawIdx(i,cur){
   if(i===2)return rnd(PSPACE);
   var p=pool(i);
   if(!p.length){DB.used[i]=[];persist();toast(CATS[i].n+": todos já foram usados. A lista recomeçou.");p=pool(i)}
+  /* integrado com a referência de arquitetura travada: a referência da marca acompanha */
+  if(i===4&&isInt()){var q=p.filter(function(v){return canBrand(REFERENCIAS[v].n)});if(q.length)p=q}
   if(p.length>1)p=p.filter(function(v){return v!==cur});
   return p[rnd(p.length)];
 }
@@ -893,6 +1014,10 @@ function poolA(i,ignoreUsed){
     if(!ignoreUsed&&DB.remove&&isUsedA(i,v))continue;
     if(i===0&&locks.a[2]&&!okCli(L[v],CLIENTES[sa[2]]))continue;
     if(i===2&&!okCli(t,L[v]))continue;
+    if(isInt()&&i>=2&&!okAlign(i,v))continue;
+    /* módulo seguinte da cadeia travado: este se adapta a ele */
+    if(isInt()&&i===5&&!canRef(L[v].n))continue;
+    if(isInt()&&i===4&&!canMat(L[v].n))continue;
     out.push(v);
   }
   return out;
@@ -989,7 +1114,7 @@ function screenTop(k){
     return '<div class="scr-top"><span>'+lbl+'</span><span>'+(i===2?'Cores ∞':'Restam '+fmt(left)+'/'+fmt(tot))+'</span></div>';
   }
   var lblA=["Programa","","Contratante","Estrutura","Materiais","Movimento"][i];
-  var right=linked(k)?"Vinculado ao produto":i===4?"Cores ∞":(i===2?"Compatíveis ":"Restam ")+fmt(poolA(i).length)+"/"+fmt(ACATS[i].list.length);
+  var right=linked(k)?"Vinculado ao produto":isInt()&&i>=2?"Alinhados "+fmt(poolA(i,true).length)+"/"+fmt(ACATS[i].list.length):i===4?"Cores ∞":(i===2?"Compatíveis ":"Restam ")+fmt(poolA(i).length)+"/"+fmt(ACATS[i].list.length);
   return '<div class="scr-top"><span>'+lblA+'</span><span>'+right+'</span></div>';
 }
 function screenMid(k,d,x){
@@ -1012,7 +1137,8 @@ function screenMid(k,d,x){
 }
 function screenBot(k){
   var i=+k[1],u=k[0]==="m"?isUsed(i,st[i]):(!linked(k)&&isUsedA(i,sa[i]));
-  return '<div class="scr-bot"><span'+(u?' class="used">● Já usado em briefing':'>● Inédito')+'</span><span></span></div>';
+  var al=isInt()&&k[0]==="a"&&i>=2?(okAlign(i,sa[i])?'<span>Alinhado à marca</span>':'<span class="used">Fora do tema</span>'):'<span></span>';
+  return '<div class="scr-bot"><span'+(u?' class="used">● Já usado em briefing':'>● Inédito')+'</span>'+al+'</div>';
 }
 function renderMods(){
   var d=hasM()?cur():null,x=hasA()?curA():null,h="";
@@ -1122,7 +1248,16 @@ function receiptInt(d,x){
     ["Experiência","Arquétipo "+d.q.n+": o espaço deve parecer "+d.q.t+". Isso orienta a luz, o som e o ritmo do atendimento."],
     ["Público","Pensado para "+d.a+": balcão, mobiliário e fluxo devem servir a essas pessoas."]
   ];
-  return '<section class="r-sec"><p class="r-k"><b>A+B</b> — Integração marca e espaço</p><dl class="r-dl">'+items.map(function(i){return '<dt>'+i[0]+'</dt><dd>'+esc(i[1])+'</dd>'}).join("")+'</dl></section>'+
+  var foraT=function(i){return okAlign(i,sa[i])?'':' (módulo travado fora do tema)'};
+  var al=[
+    ["Referências","A marca parte de "+d.r.n+" ("+d.r.t.slice(0,3).join(", ")+") e o espaço, de "+x.ref.n+" ("+x.ref.t.slice(0,3).join(", ")+"): as duas linguagens falam a mesma língua."+foraT(5)],
+    ["Materiais",x.mat.n+" ("+x.mat.m.join(", ")+") combina com "+x.ref.n+"."+foraT(4)],
+    ["Estrutura",x.sis.n+" é o sistema que combina com a materialidade "+x.mat.n+"."+foraT(3)],
+    ["Cliente",x.cli.n+", padrão "+x.pad.n.toLowerCase()+", combina com o arquétipo "+d.q.n+" e com o público da marca."+foraT(2)],
+    ["Cores","O espaço usa a mesma paleta da marca ("+d.c.n+")."]
+  ];
+  return '<section class="r-sec"><p class="r-k"><b>A+B</b> — Alinhamento de temas</p><dl class="r-dl">'+al.map(function(i){return '<dt>'+i[0]+'</dt><dd>'+esc(i[1])+'</dd>'}).join("")+'</dl></section>'+
+    '<section class="r-sec"><p class="r-k"><b>A+B</b> — Integração marca e espaço</p><dl class="r-dl">'+items.map(function(i){return '<dt>'+i[0]+'</dt><dd>'+esc(i[1])+'</dd>'}).join("")+'</dl></section>'+
     '<section class="r-sec"><p class="r-k">Entregáveis da integração</p><ul class="checks">'+["Fachada com aplicação da marca","Projeto de sinalização e wayfinding","Elevação do ponto focal (balcão ou vitrine) com materiais e cores da marca","Prancha de materiais e cores do espaço"].map(function(e){return '<li>'+esc(e)+'</li>'}).join("")+'</ul></section>';
 }
 function renderReceipt(no,date){
@@ -1190,8 +1325,8 @@ function rollAll(){
   }
   if(hasA()){
     if(!locks.a[0])sa[8]=rnd(PORTES.length);
-    ["a0","a2","a3","a4","a5"].forEach(function(k){if(keys.indexOf(k)>=0){var i=+k[1];sa[i]=drawA(i,sa[i])}});
-    keys=keys.concat(fixA());
+    ["a0","a5","a4","a3","a2"].forEach(function(k){if(keys.indexOf(k)>=0){var i=+k[1];sa[i]=drawA(i,sa[i])}});
+    keys=keys.concat(fixA(),alignInt());
     if(!locks.a[4])sa[11]=rnd(PSPACE);
     sa[9]=rnd(RESTRICOES_ARQ.length);sa[10]=rnd(46655)+1;
   }
@@ -1210,6 +1345,7 @@ function rollOne(k){
     if(i===0)keys=keys.concat(fixA());
     if(i===4)sa[11]=rnd(PSPACE);
   }
+  if(isInt())keys=keys.concat(alignInt());
   lcd("Girando "+modName(k).toLowerCase()+"…");spin(keys,afterRoll);
 }
 function loadFonts(){
@@ -1246,7 +1382,7 @@ var CART_MSG={full:"Cartucho marca · 6 módulos",exp:"Cartucho marca expresso �
 function setCart(c,silent){
   cart=c;
   ["full","exp","arq","int"].forEach(function(x){document.getElementById("cart-"+x).classList.toggle("on",x===c)});
-  if(isInt()&&!silent)fixA();
+  if(isInt()&&!silent){fixA();alignInt()}
   if(!silent){renderMods();combos();saveHash();lcd(CART_MSG[c]);loadFonts()}
 }
 
