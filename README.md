@@ -1,4 +1,69 @@
-# Ferrabisk Estúdio — Diagnóstico de Marca
+# Ferrabisk Estúdio — Ferramentas
+
+| Ferramenta | Arquivo |
+|---|---|
+| **Sorteio de Briefing** — gera briefings aleatórios de marca, de arquitetura ou dos dois integrados, prontos para imprimir | `sorteio-briefing.html` |
+| **Diagnóstico de Marca** — diagnóstico e criação de marcas (guia abaixo) | `index.html` |
+
+---
+
+## Sorteio de Briefing (`sorteio-briefing.html`)
+
+Laboratório de experimentação criativa do Ferrabisk Estúdio. Abra o arquivo no navegador (sem instalação), escolha o **cartucho** e aperte **Sortear**. Os sorteios de marca e de arquitetura são separados, e o cartucho integrado junta os dois num só projeto.
+
+| Cartucho | O que sorteia |
+|---|---|
+| **MRC · Marca** | Os 6 módulos de marca (abaixo) |
+| **EXP · Marca expresso** | Só produto, nome e paleta |
+| **ARQ · Arquitetura** | Os 5 módulos de arquitetura (abaixo) |
+| **INT · Marca + arquitetura** | Os 11 módulos, com os temas alinhados (veja abaixo) |
+
+### Módulos de marca
+1. **Produto**: 55 negócios de 10 segmentos, com descrição.
+2. **Nome da marca**: 90 nomes inventados, com monograma.
+3. **Paleta**: gerada na hora a partir de qualquer cor do espectro, com um matiz base de 0 a 360°, 8 esquemas harmônicos e 8 perfis de cor. São 5 cores com HEX e o papel de cada uma.
+4. **Grafismos**: 28 linguagens gráficas, com prévia desenhada nas cores da paleta.
+5. **Referência**: 38 movimentos e escolas visuais.
+6. **Tipografia**: qualquer uma das 1.835 famílias do Google Fonts com acentos do português, combinada com uma fonte de texto.
+
+### Módulos de arquitetura
+1. **Programa**: 61 tipologias em 17 áreas de atuação. São elas: residencial, habitação social, comercial, corporativa, institucional, cultural, saúde, hotelaria, interiores, paisagismo, urbanismo, restauro e patrimônio, efêmera e cenografia, industrial, esporte, rural e luminotécnica. Cada tipologia traz um programa de necessidades com ambientes e m² e um porte (compacto, médio ou ampliado).
+2. **Cliente**: 19 contratantes públicos, comunitários e privados, compatíveis com a tipologia, com padrão de obra, orçamento estimado e prazos.
+3. **Sistema construtivo**: 14 sistemas, com vantagem e ponto de atenção.
+4. **Materialidade**: 20 conjuntos de materiais e uma paleta de cores do espaço.
+5. **Referência**: 28 movimentos e escolas de arquitetura e paisagismo.
+
+O recibo de arquitetura traz:
+- o quadro de áreas, com área útil, circulação e área construída;
+- o orçamento referencial por m² e os prazos de projeto e obra;
+- as normas aplicáveis (NBR 9050, Bombeiros, RDC 50, NBR 15575, IPHAN etc., conforme a área);
+- duas metas de sustentabilidade, uma restrição de projeto e os entregáveis do estudo preliminar.
+
+No cartucho integrado, o recibo ganha ainda uma seção de **integração marca e espaço** (fachada, cores, grafismo, tipografia na sinalização, experiência e público) e os entregáveis dessa integração.
+
+> Os valores de custo são referenciais para o exercício. Atualize com o CUB/SINAPI do estado.
+
+### Alinhamento no cartucho integrado
+No cartucho integrado, a arquitetura segue a marca em cadeia:
+- **Programa:** o espaço da marca, definido pelo segmento do produto.
+- **Referência de arquitetura:** sai de uma lista ligada à referência da marca (por exemplo, Tropicália → Escola carioca, arquitetura bioclimática tropical ou paisagismo modernista; Wabi-sabi → arquitetura japonesa tradicional ou de terra).
+- **Materialidade:** combina com a referência de arquitetura; o **sistema construtivo** combina com a materialidade.
+- **Cliente:** é sempre um dono de negócio compatível com o arquétipo e o público da marca (marcas de arquétipo Governante ou Amante, ou de público de alta renda, recebem padrão médio ou alto; as de arquétipo simples, padrão econômico ou médio).
+- **Paleta:** é a mesma da marca.
+
+Se você travar um módulo de arquitetura, o lado da marca e os outros módulos se adaptam a ele. Se a trava deixar algum módulo fora do tema, a tela e o recibo avisam. O recibo traz uma seção **Alinhamento de temas** que explica cada ligação. As tabelas ficam em `REF_LINK`, `MAT_LINK`, `SIS_LINK` e `CLI_MARCA`.
+
+### Controles
+- **Travar** mantém o item nos próximos sorteios (a luz "TRAVA" acende). **Girar** sorteia de novo só aquele item. No cartucho integrado, o módulo Programa fica **vinculado** ao produto.
+- **Imprimir briefing** faz o recibo sair pela fenda da máquina. Nele ficam os botões **Imprimir / PDF** (folha A4), **Copiar texto** e **Copiar link**. O link reabre exatamente a mesma combinação.
+- **Remover sorteados ao imprimir**: com a chave ligada, os itens que já saíram num briefing impresso não voltam ao sorteio.
+- **Arquivo** guarda os briefings impressos neste navegador.
+
+Para ampliar os bancos, edite as listas no início do script. Para marca: `PRODUTOS`, `NOMES`, `GRAFISMOS` e `REFERENCIAS`. Para arquitetura: `AREAS`, `TIPOLOGIAS`, `CLIENTES`, `SISTEMAS`, `MATERIALIDADES`, `REF_ARQ` e `INT_TIPO`. As fontes ficam em `FONTS_RAW` e as regras das paletas em `ESQUEMAS`, `PERFIS` e `genPalette`.
+
+---
+
+## Diagnóstico de Marca
 
 Ferramenta do **Ferrabisk Estúdio** para diagnóstico e criação de marcas. Um único arquivo HTML, autônomo, que abre em qualquer navegador — sem instalação e sem servidor obrigatório.
 
